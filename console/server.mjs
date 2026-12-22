@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 import { createApi } from './api.mjs'
-import { HttpError, allowedWrite, expectedHost, hostAllowed, readJsonBody, sendRedirect, sendResponse, viaLocalhost } from './guard.mjs'
+import { HttpError, allowedWrite, expectedHost, homeAddress, hostAllowed, isHomePage, readJsonBody, sendRedirect, sendResponse, viaLocalhost } from './guard.mjs'
 
 export { allowedWrite } from './guard.mjs'
 
@@ -34,13 +34,13 @@ const refuseHost = request => new HttpError(403, `Use the loopback address ${exp
 async function route(api, request, response) {
   const localhost = viaLocalhost(request)
   if (!localhost && !hostAllowed(request)) throw refuseHost(request)
-  const { pathname, search } = new URL(request.url, `http://${request.headers.host}`)
-  const isApi = pathname.startsWith('/api/')
   if (localhost) {
-    // The redirect is built from the socket's own address and port, so no header can steer it elsewhere.
-    if (request.method !== 'GET' || isApi) throw refuseHost(request)
-    return sendRedirect(response, `http://${expectedHost(request)}${pathname}${search}`)
+    // The redirect is one fixed address from the socket's own port: nothing in the request can steer it elsewhere.
+    if (!isHomePage(request)) throw refuseHost(request)
+    return sendRedirect(response, homeAddress(request))
   }
+  const { pathname } = new URL(request.url, `http://${request.headers.host}`)
+  const isApi = pathname.startsWith('/api/')
   if (request.method === 'GET' && !isApi) return serveStatic(response, pathname)
   if (!isApi) throw new HttpError(404, 'Not found.')
   if (request.method === 'GET') return sendResponse(response, 200, await api.handle('GET', pathname))

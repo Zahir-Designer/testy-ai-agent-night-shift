@@ -1,6 +1,6 @@
 // A website test in two clicks. First: Tirion writes a Playwright test from what the person said, and TESTY shows it.
 // Second: TESTY repeats that test the chosen number of times, with a pause between runs, and reports how steady it is.
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { HttpError, onlyFields } from './guard.mjs'
 import { newId } from './ids.mjs'
@@ -9,9 +9,36 @@ import { runInBackground } from './jobs.mjs'
 import { parseRepetitions, repeatRuns, summarizeRuns } from './repeat.mjs'
 import { CONFIG_SOURCE, SITE_TEST_SOURCE, SPEC_FILE, buildTask, checkSpec } from './website-spec.mjs'
 import { parseWebsiteInput } from './website-input.mjs'
+import { readChecks, withoutChecksComments } from './website-checks.mjs'
 
 const WRITE_TIMEOUT_MS = 10 * 60_000
+// The first try, and one more that is told what was wrong with the first.
+const WRITE_ATTEMPTS = 2
 const MISSING_TIRION = 'Tirion is not set up, so it cannot write the test. Open Setup and follow the step for Tirion.'
+
+// One round with Tirion. `problems` is empty the first time, and names what was wrong the second time.
+async function askTirion({ ctx, job, suite, signal, problems }) {
+  const task = buildTask({ url: job.target.url, goal: job.goal, expected: job.expected, problems })
+  // An old file must not be mistaken for a new one if Tirion writes nothing this time.
+  await rm(join(suite, SPEC_FILE), { force: true })
+  const result = await ctx.deps.runTirion({ settings: ctx.deps.tirionSettings, task, cwd: suite, timeoutMs: WRITE_TIMEOUT_MS, signal })
+  if (result.status !== 'succeeded') throw new Error(`Tirion did not finish the test${result.error ? `: ${result.error}` : '.'}`)
+  return readFile(join(suite, SPEC_FILE), 'utf8').catch(() => { throw new Error('Tirion finished but wrote no test file.') })
+}
+
+// Unsafe code is refused at once. A test that does not say what it checks gets one more try, told what was wrong.
+async function writeCheckedTest({ ctx, job, suite, signal }) {
+  let problems = []
+  for (let attempt = 1; attempt <= WRITE_ATTEMPTS; attempt++) {
+    const source = await askTirion({ ctx, job, suite, signal, problems })
+    const unsafe = checkSpec(withoutChecksComments(source), job.target.origin)
+    if (unsafe.length > 0) throw new Error(`Tirion wrote a test that TESTY will not run, because ${unsafe.join(' and ')}. Nothing was run.`)
+    const read = readChecks(source, job.expected)
+    if (read.problems.length === 0) return { source, checks: read.checks }
+    problems = read.problems
+  }
+  throw new Error(`Tirion wrote a test twice that does not say clearly what it checks, because ${problems.join(' and ')}. Nothing was run. Try again, or write what should appear as a few short, separate things.`)
+}
 
 async function writeTest({ ctx, job, signal }) {
   const { jobs, deps } = ctx
@@ -20,12 +47,8 @@ async function writeTest({ ctx, job, signal }) {
   await mkdir(suite, { recursive: true })
   await writeFile(join(suite, 'site-test.mjs'), SITE_TEST_SOURCE)
   await writeFile(join(suite, 'playwright.config.mjs'), CONFIG_SOURCE)
-  const result = await deps.runTirion({ settings: deps.tirionSettings, task: buildTask(job.target), cwd: suite, timeoutMs: WRITE_TIMEOUT_MS, signal })
-  if (result.status !== 'succeeded') throw new Error(`Tirion did not finish the test${result.error ? `: ${result.error}` : '.'}`)
-  const source = await readFile(join(suite, SPEC_FILE), 'utf8').catch(() => { throw new Error('Tirion finished but wrote no test file.') })
-  const problems = checkSpec(source, job.target.origin)
-  if (problems.length > 0) throw new Error(`Tirion wrote a test that TESTY will not run, because ${problems.join(' and ')}. Nothing was run.`)
-  Object.assign(job, { status: 'review', test: source })
+  const { source, checks } = await writeCheckedTest({ ctx, job, suite, signal })
+  Object.assign(job, { status: 'review', test: source, checks })
   jobs.save(job)
 }
 

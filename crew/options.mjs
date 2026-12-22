@@ -11,9 +11,10 @@ export function parseDuration(text) {
   return Math.round(Number(match[1]) * UNIT_MS[match[2] ?? 's'])
 }
 
-function positiveInteger(text, name, max = Number.MAX_SAFE_INTEGER) {
-  const value = Number(text)
-  if (!Number.isInteger(value) || value < 1 || value > max) throw new Error(`${name} must be a whole number from 1 to ${max}`)
+// An empty text is refused too: Number('') is 0, which would pass for a value the person never wrote.
+function wholeNumber(text, name, { min = 1, max = Number.MAX_SAFE_INTEGER } = {}) {
+  const value = text.trim() === '' ? Number.NaN : Number(text)
+  if (!Number.isInteger(value) || value < min || value > max) throw new Error(`${name} must be a whole number from ${min} to ${max}`)
   return value
 }
 
@@ -36,10 +37,11 @@ const OPTIONS = {
 const CONVERTERS = {
   duration: value => ['durationMs', parseDuration(value)],
   interval: value => ['intervalMs', parseDuration(value)],
-  repetitions: value => ['repetitions', positiveInteger(value, '--repetitions')],
-  patrols: value => ['maxPatrols', positiveInteger(value, '--patrols')],
-  'proof-runs': value => ['proofRuns', positiveInteger(value, '--proof-runs', MAX_PROOF_RUNS)],
-  'max-tirion-calls': value => ['maxTirionCalls', Number(value)],
+  repetitions: value => ['repetitions', wholeNumber(value, '--repetitions')],
+  patrols: value => ['maxPatrols', wholeNumber(value, '--patrols')],
+  'proof-runs': value => ['proofRuns', wholeNumber(value, '--proof-runs', { max: MAX_PROOF_RUNS })],
+  // 0 is allowed: it means "never call Tirion this shift".
+  'max-tirion-calls': value => ['maxTirionCalls', wholeNumber(value, '--max-tirion-calls', { min: 0 })],
   'tirion-timeout': value => ['tirionTimeoutMs', parseDuration(value)],
   'tirion-reconnect-wait': value => ['tirionReconnectWaitMs', parseDuration(value)],
   'sonar-wait': value => ['sonarWaitMs', parseDuration(value)],

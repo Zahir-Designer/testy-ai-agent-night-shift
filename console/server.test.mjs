@@ -37,9 +37,30 @@ test('a page opened as localhost is sent on to 127.0.0.1 on the same port', asyn
     assert.equal(home.status, 302)
     assert.equal(home.headers.location, `http://127.0.0.1:${site.port}/`)
     assert.equal(home.headers['cache-control'], 'no-store')
-    const page = await site.call('GET', '/style.css?x=1', undefined, localhost)
-    assert.equal(page.headers.location, `http://127.0.0.1:${site.port}/style.css?x=1`)
-    assert.equal((await site.call('GET', '//evil.example/path', undefined, localhost)).headers.location, `http://127.0.0.1:${site.port}/path`, 'the address never leaves the console')
+    for (const path of ['/index.html', '/?x=1']) {
+      const page = await site.call('GET', path, undefined, localhost)
+      assert.equal(page.status, 302, path)
+      assert.equal(page.headers.location, `http://127.0.0.1:${site.port}/`, 'the address is fixed and ends in a slash')
+    }
+  } finally { await site.close() }
+})
+
+test('through localhost no part of the request reaches the redirect, and other paths are refused', async () => {
+  const site = await startConsole()
+  const localhost = { host: `localhost:${site.port}` }
+  try {
+    const paths = ['//example.com', '//example.com/x', '/\\example.com', '/%5Cexample.com', '/%5cexample.com', '/%2F%2Fexample.com', '/%2fexample.com', '/%2e%2e/', '/index.html/', '/style.css', '/style.css?x=1', '/app.js', '/index.html%00', 'http://example.com/', '*']
+    for (const path of paths) {
+      const answer = await site.call('GET', path, undefined, localhost)
+      assert.equal(answer.status, 403, path)
+      assert.equal(answer.headers.location, undefined, path)
+    }
+    for (const method of ['HEAD', 'POST']) assert.equal((await site.call(method, '/', undefined, localhost)).status, 403, method)
+    for (const host of [`localhost:${site.port + 1}`, 'localhost', `localhost:${site.port}.evil.example`, `evil.example:${site.port}`]) {
+      const answer = await site.call('GET', '/', undefined, { host })
+      assert.equal(answer.status, 403, host)
+      assert.equal(answer.headers.location, undefined, host)
+    }
   } finally { await site.close() }
 })
 

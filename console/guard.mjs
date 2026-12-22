@@ -22,6 +22,15 @@ export const hostAllowed = (request, host = expectedHost(request)) => request.he
 // host name is the only one the console answers. Only the console's own port counts; anything else stays refused.
 export const viaLocalhost = request => request.headers.host === `localhost:${request.socket?.localPort ?? DEFAULT_PORT}`
 
+// Screens live after `#`, which never reaches the server, so the redirect needs nothing from the request: only a GET for
+// the home page is sent on, to one fixed address. The raw target is compared as written, never parsed, so `//host`,
+// `/\host` and their encoded forms are plain unknown paths.
+const HOME_PATHS = new Set(['/', '/index.html'])
+
+export const isHomePage = request => request.method === 'GET' && HOME_PATHS.has(String(request.url).split('?')[0])
+
+export const homeAddress = request => `http://${expectedHost(request)}/`
+
 export function sendRedirect(response, location) {
   response.writeHead(302, { Location: location, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Length': 0 })
   response.end()

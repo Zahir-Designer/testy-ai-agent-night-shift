@@ -8,13 +8,18 @@ const GOOD = `import { test, expect } from './site-test.mjs'
 
 test('yearly plan shows a price', async ({ page }) => {
   await page.goto('https://example.com/pricing')
+  // Checks: "A yearly price appears."
   await expect(page.getByText('per year')).toBeVisible()
 })
 `
+const NO_COMMENT = GOOD.replace('  // Checks: "A yearly price appears."\n', '')
+const INVENTED_QUOTE = GOOD.replace('A yearly price appears.', 'A Buy button appears.')
 const REQUEST = { url: 'https://example.com/pricing', goal: 'Open pricing and choose yearly.', expected: 'A yearly price appears.', confirmed: true }
 
+// `source` is one file, or a list of files handed out in turn: the first for Tirion's first try, and so on.
 function fakes({ source = GOOD, results = [] } = {}) {
   const seen = { tasks: [], specs: [] }
+  const sourceFor = turn => (Array.isArray(source) ? source[Math.min(turn, source.length - 1)] : source)
   return {
     seen,
     deps: {
@@ -22,7 +27,7 @@ function fakes({ source = GOOD, results = [] } = {}) {
       gapMs: 1,
       runTirion: async ({ task, cwd }) => {
         seen.tasks.push(task)
-        await writeFile(join(cwd, 'site.spec.mjs'), source)
+        await writeFile(join(cwd, 'site.spec.mjs'), sourceFor(seen.tasks.length - 1))
         return { status: 'succeeded' }
       },
       runSpec: async options => {
@@ -53,6 +58,71 @@ test('Tirion writes the test, the person reads it, and nothing runs until a seco
     assert.equal((await site.call('POST', `/api/website-tests/${id}/run`, { repetitions: 99, confirmed: true })).status, 400)
     assert.equal((await site.call('POST', `/api/website-tests/${id}/run`, { repetitions: 1, confirmed: true })).status, 400)
     assert.equal(seen.specs.length, 0)
+  } finally { await site.close() }
+})
+
+test('the task handed to Tirion holds the address, the goal and the expected result exactly as typed', async () => {
+  const { deps, seen } = fakes()
+  const site = await startConsole({ deps })
+  try {
+    const typed = { url: 'https://example.com/claims/7', goal: 'Open the claim, then read the "status" line.', expected: 'The claim\'s status says Pending, and there is an "Approve" button and a "Reject" button' }
+    const { id } = (await site.call('POST', '/api/website-tests', { ...REQUEST, ...typed })).json()
+    await waitFor(jobStatus(site, id), 'the test to be written')
+    for (const [name, value] of Object.entries(typed)) assert.ok(seen.tasks[0].includes(JSON.stringify(value)), `the task must hold the ${name} exactly as typed`)
+  } finally { await site.close() }
+})
+
+test('the review lists what the test checks, taken from its Checks comments', async () => {
+  const { deps } = fakes()
+  const site = await startConsole({ deps })
+  try {
+    const { id } = (await site.call('POST', '/api/website-tests', REQUEST)).json()
+    const job = await waitFor(jobStatus(site, id), 'the test to be written')
+    assert.deepEqual(job.checks, ['A yearly price appears.'])
+    assert.equal(job.expected, REQUEST.expected)
+  } finally { await site.close() }
+})
+
+test('a test with a missing or invented Checks comment gets one more try that names the problem', async () => {
+  for (const [what, first, problem] of [['missing', NO_COMMENT, /no \\"\/\/ Checks:\\" comment right before it/], ['invented', INVENTED_QUOTE, /quotes words that were not written: \\"A Buy button appears\./]]) {
+    const { deps, seen } = fakes({ source: [first, GOOD] })
+    const site = await startConsole({ deps })
+    try {
+      const { id } = (await site.call('POST', '/api/website-tests', REQUEST)).json()
+      const job = await waitFor(jobStatus(site, id), 'the test to be written')
+      assert.equal(job.status, 'review', what)
+      assert.equal(seen.tasks.length, 2, what)
+      assert.doesNotMatch(seen.tasks[0], /previous file was rejected/, what)
+      assert.match(seen.tasks[1], problem, what)
+      assert.equal(job.test, GOOD, what)
+    } finally { await site.close() }
+  }
+})
+
+test('a test that is still not clear after the second try is stopped with a clear message', async () => {
+  const { deps, seen } = fakes({ source: [NO_COMMENT, INVENTED_QUOTE] })
+  const site = await startConsole({ deps })
+  try {
+    const { id } = (await site.call('POST', '/api/website-tests', REQUEST)).json()
+    const job = await waitFor(jobStatus(site, id), 'the test to be refused')
+    assert.equal(job.status, 'error')
+    assert.equal(seen.tasks.length, 2, 'one automatic second attempt, and no third')
+    assert.match(job.error, /twice/)
+    assert.match(job.error, /quotes words that were not written/)
+    assert.match(job.error, /Nothing was run/)
+    assert.equal(seen.specs.length, 0)
+    assert.equal(job.test, null)
+  } finally { await site.close() }
+})
+
+test('a Checks comment that quotes words such as "process." is not mistaken for unsafe code', async () => {
+  const expected = 'The order process. Then a yearly price appears.'
+  const source = GOOD.replace('A yearly price appears.', 'The order process.')
+  const { deps } = fakes({ source })
+  const site = await startConsole({ deps })
+  try {
+    const { id } = (await site.call('POST', '/api/website-tests', { ...REQUEST, expected })).json()
+    assert.equal((await waitFor(jobStatus(site, id), 'the test to be written')).status, 'review')
   } finally { await site.close() }
 })
 

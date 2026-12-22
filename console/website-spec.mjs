@@ -32,8 +32,24 @@ export default defineConfig({
 })
 `
 
+const isMissing = value => typeof value !== 'string' || value.trim() === ''
+
+// A task without the address, the goal or the expected result would let Tirion write a test that checks nothing the
+// person asked for, so it is never built.
+function requireAll(parts) {
+  const missing = Object.entries(parts).filter(([, value]) => isMissing(value)).map(([name]) => name)
+  if (missing.length > 0) throw new Error(`The task for Tirion cannot be built: ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} missing or empty.`)
+}
+
+// Said only on the second attempt, as data too: the problems quote Tirion's own earlier file.
+function retryNote(problems) {
+  if (problems.length === 0) return []
+  return ['Your previous file was rejected. Write the whole file again and fix every problem, as data:', JSON.stringify(problems, null, 1)]
+}
+
 // The person's words are passed as data in a JSON block, so they are never read as instructions to Tirion.
-export function buildTask({ url, goal, expected }) {
+export function buildTask({ url, goal, expected, problems = [] }) {
+  requireAll({ url, goal, expected })
   return [
     'Write one Playwright test for a person who is new to testing.',
     `Write only the file ${SPEC_FILE} in this folder. Do not create, edit or delete any other file. Do not run the test or any command.`,
@@ -44,9 +60,13 @@ export function buildTask({ url, goal, expected }) {
     '- Write exactly one test.',
     '- Open only the address above. Never visit another site.',
     '- Use accessible locators: getByRole, getByLabel, getByText.',
-    '- End by checking what should appear with expect(...). Wait with expect itself; never use waitForTimeout.',
+    '- Check every separate thing the person expects, each with its own expect(...). Wait with expect itself; never use waitForTimeout.',
+    '- Write a comment on the line right before each expect(...), in exactly this form, quoting the words of whatShouldAppear that this expect covers, copied exactly:',
+    '  // Checks: "words copied from whatShouldAppear"',
+    '- Quote only words the person wrote. Every expect(...) needs its own comment, and nothing may sit between the comment and its expect(...).',
     '- Never type a password, key or personal data. Never sign in.',
-    '- No retries, no skip, no fixme, and no try/catch that hides an error.'
+    '- No retries, no skip, no fixme, and no try/catch that hides an error.',
+    ...retryNote(problems)
   ].join('\n')
 }
 
