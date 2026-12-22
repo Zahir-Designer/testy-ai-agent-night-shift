@@ -1,7 +1,7 @@
 // The live shift: five agents as stages, what is happening now, how long it has worked unattended, and the log.
 import { api } from './api.js'
 import { h, notice, pill, setPage, showLoadError } from './dom.js'
-import { SHIFT_STATUS, dateTime, duration } from './format.js'
+import { SHIFT_STATUS, dateTime, duration, plainText, plural } from './format.js'
 import { poll } from './poll.js'
 
 const STAGE_STATE = { done: ['Done', 'good'], working: ['Working now', 'live'], waiting: ['Waiting', ''] }
@@ -12,7 +12,7 @@ function stageCard(stage, index) {
     h('h3', null, `${index + 1}. ${stage.name}`),
     pill(text, kind),
     h('p', null, stage.does),
-    stage.latest ? h('p', { class: 'latest' }, stage.latest.message) : null)
+    stage.result ? h('p', { class: 'latest' }, stage.result) : null)
 }
 
 function facts(live) {
@@ -25,11 +25,27 @@ function facts(live) {
   return h('dl', { class: 'facts' }, rows.map(([name, value]) => h('div', { class: 'fact' }, h('dt', null, name), h('dd', null, value))))
 }
 
+// Whether the log shows the workflow engine's own bookkeeping lines. It is kept here so the choice survives the
+// screen being drawn again while the shift runs.
+let showTechnical = false
+
+function logText(log) {
+  const shown = showTechnical ? log : log.filter(entry => !entry.technical)
+  return shown.length > 0 ? shown.map(entry => `${dateTime(entry.at)}  ${entry.role.padEnd(12)}  ${plainText(entry.message)}`).join('\n') : 'Nothing has been logged yet.'
+}
+
 function logBlock(log) {
-  const text = log.length > 0 ? log.map(entry => `${dateTime(entry.at)}  ${entry.role.padEnd(12)}  ${entry.message}`).join('\n') : 'Nothing has been logged yet.'
-  const block = h('pre', { class: 'log', id: 'log', tabindex: '0', role: 'region', 'aria-label': 'Shift log' }, h('code', null, text))
-  queueMicrotask(() => { block.scrollTop = block.scrollHeight })
-  return block
+  const block = h('pre', { class: 'log', id: 'log', tabindex: '0', role: 'region', 'aria-label': 'Shift log' }, h('code', null, logText(log)))
+  const scrollToEnd = () => { block.scrollTop = block.scrollHeight }
+  queueMicrotask(scrollToEnd)
+  const hidden = log.filter(entry => entry.technical).length
+  const toggle = h('input', { type: 'checkbox', id: 'show-technical', checked: showTechnical, onchange: event => {
+    showTechnical = event.target.checked
+    block.firstChild.textContent = logText(log)
+    scrollToEnd()
+  } })
+  const label = h('label', { for: 'show-technical' }, `Show technical lines (${plural(hidden, 'line')})`)
+  return h('div', { class: 'stack' }, h('div', { class: 'check' }, toggle, label), block)
 }
 
 async function act(path, body, problem) {
@@ -50,7 +66,7 @@ function draw(root, live, error) {
   setPage(root,
     h('div', { class: 'stack' },
       h('div', { class: 'row-between' }, h('h1', null, `Shift ${live.id}`), pill(statusText, kind)),
-      h('p', { class: 'lead', role: 'status' }, live.activity),
+      h('p', { class: 'lead', role: 'status' }, plainText(live.activity)),
       h('div', { class: 'row' },
         live.status === 'running' ? h('button', { class: 'btn danger', type: 'button', id: 'stop', onclick: () => act('/api/stop', {}, problem) }, 'Stop the shift') : null,
         resumable ? h('button', { class: 'btn', type: 'button', id: 'resume', onclick: () => act('/api/shifts', { resumeId: live.id, confirmed: true }, problem) }, 'Resume the shift') : null,

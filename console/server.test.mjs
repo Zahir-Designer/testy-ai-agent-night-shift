@@ -21,8 +21,40 @@ test('a request that names another host is refused, for reading and for writing'
   const site = await startConsole()
   try {
     assert.equal((await site.call('GET', '/api/overview', undefined, { host: 'evil.example' })).status, 403)
-    assert.equal((await site.call('GET', '/', undefined, { host: `localhost:${site.port}` })).status, 403)
+    assert.equal((await site.call('GET', '/', undefined, { host: `evil.example:${site.port}` })).status, 403)
+    assert.equal((await site.call('GET', '/', undefined, { host: `localhost.evil.example:${site.port}` })).status, 403)
+    assert.equal((await site.call('GET', '/', undefined, { host: `localhost:${site.port + 1}` })).status, 403, 'only the console\'s own port')
+    assert.equal((await site.call('GET', '/', undefined, { host: 'localhost' })).status, 403)
     assert.equal((await site.call('POST', '/api/stop', {}, { host: 'evil.example' })).status, 403)
+  } finally { await site.close() }
+})
+
+test('a page opened as localhost is sent on to 127.0.0.1 on the same port', async () => {
+  const site = await startConsole()
+  const localhost = { host: `localhost:${site.port}` }
+  try {
+    const home = await site.call('GET', '/', undefined, localhost)
+    assert.equal(home.status, 302)
+    assert.equal(home.headers.location, `http://127.0.0.1:${site.port}/`)
+    assert.equal(home.headers['cache-control'], 'no-store')
+    const page = await site.call('GET', '/style.css?x=1', undefined, localhost)
+    assert.equal(page.headers.location, `http://127.0.0.1:${site.port}/style.css?x=1`)
+    assert.equal((await site.call('GET', '//evil.example/path', undefined, localhost)).headers.location, `http://127.0.0.1:${site.port}/path`, 'the address never leaves the console')
+  } finally { await site.close() }
+})
+
+test('through localhost nothing but a page is answered: the API and every write stay refused', async () => {
+  const site = await startConsole()
+  const localhost = { host: `localhost:${site.port}` }
+  try {
+    for (const path of ['/api/overview', '/api/setup', '/api/shifts/x']) {
+      const answer = await site.call('GET', path, undefined, localhost)
+      assert.equal(answer.status, 403, path)
+      assert.equal(answer.headers.location, undefined, path)
+    }
+    assert.equal((await site.call('POST', '/api/stop', {}, { ...localhost, origin: `http://localhost:${site.port}` })).status, 403)
+    assert.equal((await site.call('POST', '/', {}, localhost)).status, 403)
+    assert.equal((await site.call('PUT', '/', {}, localhost)).status, 403)
   } finally { await site.close() }
 })
 

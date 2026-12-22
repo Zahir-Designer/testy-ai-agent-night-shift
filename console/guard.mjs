@@ -18,6 +18,15 @@ export const expectedHost = request => `127.0.0.1:${request.socket?.localPort ??
 
 export const hostAllowed = (request, host = expectedHost(request)) => request.headers.host === host
 
+// People type localhost. It is the same computer, so a page opened that way is sent on to the loopback address, whose
+// host name is the only one the console answers. Only the console's own port counts; anything else stays refused.
+export const viaLocalhost = request => request.headers.host === `localhost:${request.socket?.localPort ?? DEFAULT_PORT}`
+
+export function sendRedirect(response, location) {
+  response.writeHead(302, { Location: location, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Length': 0 })
+  response.end()
+}
+
 export function allowedWrite(request, host = expectedHost(request)) {
   const { headers } = request
   return headers.host === host && headers.origin === `http://${host}` && headers['content-type'] === 'application/json' &&

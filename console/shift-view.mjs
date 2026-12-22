@@ -3,6 +3,7 @@
 import { summarizeTime } from '../crew/timeline.mjs'
 import { patrolKey } from '../crew/roles/common.mjs'
 import { shiftStatus } from './shifts.mjs'
+import { stageResult } from './stage-results.mjs'
 
 // The five agents in the order the crew runs them (crew/shift.mjs). The name is the role name in the log.
 export const STAGES = [
@@ -13,11 +14,22 @@ export const STAGES = [
   { id: 'gatekeeper', name: 'Gatekeeper', does: 'Reads the SonarQube result and holds the change unless it passed.' }
 ]
 
-const LOG_LINE = /^(\S+) \[(.+?)\s*\] (.*)$/
+// The role is padded with spaces inside the brackets and never holds a bracket, so no part of the pattern can match
+// the same text two ways: a long odd line is read in one pass.
+const LOG_LINE = /^(\S+) \[([^\]]*)\] (.*)$/
 const MAX_LOG_LINES = 300
+// The workflow engine's own bookkeeping: true, but of no use to a person watching the shift.
+const TECHNICAL_LINE = /^Omega workflow\./
 
 export function parseLog(text) {
-  return text.split('\n').map(line => LOG_LINE.exec(line)).filter(Boolean).map(([, at, role, message]) => ({ at, role, message }))
+  return text.split('\n').map(line => LOG_LINE.exec(line)).filter(Boolean).map(([, at, role, message]) => ({ at, role: role.trim(), message }))
+}
+
+// The last lines of each kind, in their original order, so a flood of technical lines never pushes the plain ones out.
+function recentLines(entries) {
+  const marked = entries.map((entry, index) => ({ ...entry, technical: TECHNICAL_LINE.test(entry.message), index }))
+  const keep = technical => marked.filter(entry => entry.technical === technical).slice(-MAX_LOG_LINES)
+  return [...keep(false), ...keep(true)].sort((a, b) => a.index - b.index).map(({ index, ...entry }) => entry)
 }
 
 function stageStates(finished, working, patrol, checkpoint) {
@@ -29,10 +41,6 @@ function stageStates(finished, working, patrol, checkpoint) {
   })
 }
 
-function latestFor(stage, log) {
-  return log.findLast(entry => entry.role === stage.name) ?? null
-}
-
 function activityLine({ status, patrol, log, config }) {
   if (status === 'interrupted') return 'The shift was cut off. Resume it and it continues from its last saved step.'
   if (status === 'stopped') return 'The shift was stopped. Resume it and it continues from its last saved step.'
@@ -40,13 +48,13 @@ function activityLine({ status, patrol, log, config }) {
   if (status === 'error') return `The shift stopped with an error: ${log.findLast(entry => entry.role === 'Shift' && /error/i.test(entry.message))?.message ?? 'see the log below'}`
   if (!patrol) return 'Getting ready for the first round.'
   if (patrol.endedAt) return `Round ${patrol.n} is finished. Waiting ${Math.round(config.intervalMs / 1000)} seconds before the next round.`
-  return log.at(-1)?.message ?? `Round ${patrol.n} has started.`
+  return log.findLast(entry => !entry.technical)?.message ?? `Round ${patrol.n} has started.`
 }
 
 export function buildLiveView(entry, now = Date.now()) {
   const { store, state } = entry
   const status = shiftStatus(entry)
-  const log = parseLog(store.readText('night-shift.log', ''))
+  const log = recentLines(parseLog(store.readText('night-shift.log', '')))
   const patrol = state.patrols.at(-1) ?? null
   const checkpoint = patrol ? store.readJson(`patrols/${patrolKey(patrol.n)}/checkpoint.json`) : null
   const states = stageStates(Boolean(patrol?.endedAt), status === 'running', patrol, checkpoint)
@@ -56,9 +64,9 @@ export function buildLiveView(entry, now = Date.now()) {
     status,
     activity: activityLine({ status, patrol, log, config: state.config }),
     round: patrol ? { n: patrol.n, of: state.config.maxPatrols ?? null, finished: Boolean(patrol.endedAt) } : null,
-    stages: STAGES.map((stage, index) => ({ ...stage, state: states[index], latest: latestFor(stage, log) })),
+    stages: STAGES.map((stage, index) => ({ ...stage, state: states[index], result: stageResult(stage.id, store, patrol) })),
     elapsed: { workingMs: time.activeMs, budgetMs: state.config.durationMs, downtimeMs: time.downtimeMs, wallMs: time.wallMs, sessions: time.sessions },
     publishing: state.config.publish === true,
-    log: log.slice(-MAX_LOG_LINES)
+    log
   }
 }

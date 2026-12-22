@@ -8,7 +8,7 @@ import { createStore } from './store.mjs'
 
 const NOW = Date.parse('2026-12-23T08:00:00Z')
 const row = (setup, test, attempts, failed) => ({ setup, test, attempts, passed: attempts - failed, failed })
-const SHARED = { claimId: 1, action: 'approve', seenStatus: 'Approved', changedBy: 'approve moves a pending claim to Approved', suffered: 'reject moves a pending claim to Rejected' }
+const SHARED = { claimId: 1, action: 'approve', seenStatus: 'Approved', changedBy: 'approve it', suffered: 'reject it' }
 
 const finding = (round, cause, extra) => ({
   cause, reason: `${cause} reason.`, round, seeds: [1], failures: [], failingLines: [], errors: 0, attempts: 3,
@@ -64,7 +64,7 @@ test('every finding starts with one "In plain words" sentence before its evidenc
     assert.match(lines[2], /^\*\*In plain words:\*\* [A-Z"].*\.$/, file)
     assert.match(lines[4], /^\*\*Cause: /, 'the detailed evidence follows the sentence')
   }
-  assert.match(section(report, 'shared-claim.spec.mjs'), /In plain words:\*\* "reject moves a pending claim to Rejected" sometimes fails only because "approve moves a pending claim to Approved"/)
+  assert.match(section(report, 'shared-claim.spec.mjs'), /In plain words:\*\* "reject it" sometimes fails \(4 of 12 runs\) when "approve it" has already changed the same record\./)
 }))
 
 test('each test shows its pass rate, a label and the attempts, counted over completed rounds only', () => inReport(report => {
@@ -81,8 +81,8 @@ test('the clean run chance is shown before the repair and after it', () => inRep
 }))
 
 test('shared data names the test that changed the record and the test that suffered, apart', () => inReport(report => {
-  assert.match(report, /- Test that changed the record: "approve moves a pending claim to Approved" \(it approved claim #1\)\./)
-  assert.match(report, /- Test that suffered: "reject moves a pending claim to Rejected" \(it found claim #1 already Approved\)\./)
+  assert.match(report, /- Test that changed the record: "approve it" \(it approved claim #1\)\./)
+  assert.match(report, /- Test that suffered: "reject it" \(it found claim #1 already Approved\)\./)
 }))
 
 test('a change of cause between rounds is shown in the report', () => inReport(report => {

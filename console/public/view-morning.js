@@ -1,7 +1,7 @@
 // The morning report: what needs you first, then each problem with its counts, cause, code, proof and pull request.
 import { api } from './api.js'
 import { codeBlock, h, notice, pill, setPage, showLoadError, table } from './dom.js'
-import { CAUSE_TEXT, LABEL_TEXT, dateTime, duration, percent, plainText, plural } from './format.js'
+import { CAUSE_TEXT, LABEL_TEXT, dateTime, duration, percent, plainText, plural, reviewLink, sentenceCase } from './format.js'
 import { poll } from './poll.js'
 
 const VERDICT = { verified: ['Verified', 'good'], rejected: ['Rejected', 'bad'], 'not-verified': ['Not verified yet', 'warn'] }
@@ -16,10 +16,20 @@ const jumpTo = id => event => {
   target?.focus()
 }
 
+// What a test needs from the person, as a sentence. A request to review a patch file becomes a link to the code change.
+function needSentence(problem) {
+  const text = plainText(problem.need)
+  const review = reviewLink(text)
+  if (!review) return sentenceCase(text)
+  return [h('a', { href: '#', onclick: jumpTo(`code-${problem.id}`) }, review.link), review.rest]
+}
+
 function needsList(report) {
-  const items = [...report.generalNeeds, ...report.problems.filter(problem => problem.need).map(problem => ({ file: problem.file, text: problem.need }))]
-  if (items.length === 0) return h('p', null, report.roundsFinished === 0 ? 'Nothing yet: no round has finished.' : 'Nothing needs you right now.')
-  return h('ol', { class: 'needs' }, items.map(item => h('li', null, typeof item === 'string' ? plainText(item) : [h('a', { href: '#', onclick: jumpTo(`problem-${item.file}`) }, item.file), `: ${plainText(item.text)}`])))
+  const needing = report.problems.filter(problem => problem.need)
+  if (report.generalNeeds.length + needing.length === 0) return h('p', null, report.roundsFinished === 0 ? 'Nothing yet: no round has finished.' : 'Nothing needs you right now.')
+  return h('ol', { class: 'needs' },
+    report.generalNeeds.map(text => h('li', null, sentenceCase(plainText(text)))),
+    needing.map(problem => h('li', null, h('a', { href: '#', onclick: jumpTo(`problem-${problem.file}`) }, problem.file), ': ', needSentence(problem))))
 }
 
 function countsTable(problem) {
@@ -42,7 +52,7 @@ function whatHappened(problem) {
 }
 
 function why(problem) {
-  return h('section', { 'aria-labelledby': `why-${problem.id}` }, h('h4', { id: `why-${problem.id}` }, 'Why'), h('p', null, problem.plain), h('p', { class: 'muted' }, `Evidence: ${problem.reason}`))
+  return h('section', { 'aria-labelledby': `why-${problem.id}` }, h('h4', { id: `why-${problem.id}` }, 'Why'), h('p', null, problem.plain), h('p', { class: 'muted' }, `Evidence: ${plainText(problem.reason)}`))
 }
 
 function codeChange(problem) {
@@ -88,7 +98,6 @@ function problemCard(problem) {
   if (!problem.measured) return h('article', { class: 'problem', id: `problem-${problem.file}` }, h('h3', null, problem.file), h('p', null, 'Not measured yet.'))
   return h('article', { class: 'problem', id: `problem-${problem.file}`, 'aria-labelledby': `title-${problem.id}` },
     h('div', { class: 'row-between' }, h('h3', { id: `title-${problem.id}` }, problem.file), pill(CAUSE_TEXT[problem.cause] ?? problem.cause, problem.cause === 'app-bug' ? 'bad' : '')),
-    problem.need ? notice('warn', h('strong', null, 'What needs you'), h('p', null, plainText(problem.need))) : null,
     whatHappened(problem), why(problem), codeChange(problem), proof(problem), sonar(problem), pullRequest(problem))
 }
 
@@ -102,7 +111,11 @@ function troubleSection(report) {
 function draw(root, report, error) {
   if (error) return showLoadError(root, error)
   setPage(root,
-    h('div', { class: 'stack' }, h('h1', null, 'What needs you'), needsList(report)),
+    h('div', { class: 'stack' },
+      h('h1', null, 'Morning report'),
+      h('p', { class: 'lead', id: 'summary' }, report.summary.join(' ')),
+      h('h2', { id: 'needs' }, 'What needs you'),
+      needsList(report)),
     report.hasReport ? null : notice('info', h('strong', null, 'No report has been written yet'), h('p', null, 'The report is written after each finished round. This page updates by itself.')),
     notice('info', h('strong', null, 'The faults are on purpose'), h('p', null, report.sampleNote)),
     h('section', { class: 'stack-lg', 'aria-labelledby': 'tests' }, h('h2', { id: 'tests' }, 'What each test did'), report.problems.map(problemCard)),

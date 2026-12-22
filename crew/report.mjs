@@ -77,7 +77,7 @@ function suspectSection(ctx, suspect) {
   const lines = [`### ${suspect.file}`, '']
   if (items.length === 0) return [...lines, 'Not measured yet.', '']
   const patch = ctx.patches[suspect.id]
-  lines.push(`**In plain words:** ${plainWords(items.at(-1).finding)}`, '', causeLine(items), '', ...causeChangeLines(items), ...circumstanceLines(suspect, items))
+  lines.push(`**In plain words:** ${plainWords(items.at(-1).finding, measuresOf(items))}`, '', causeLine(items), '', ...causeChangeLines(items), ...circumstanceLines(suspect, items))
   lines.push(...measureLines(items), ...cleanRunLines(items, patch), ...sharedRecordLines(items))
   const example = exampleLine(items)
   if (example) lines.push(example, '')
@@ -114,12 +114,11 @@ function orderedNeeds(ctx) {
   return ranked.filter(item => item.text).sort((a, b) => a.rank - b.rank).map(item => item.text)
 }
 
-function problems(ctx) {
-  const { store, state } = ctx
+const interruptionLines = interruptions => interruptions.map(item => `The process stopped without notice at ${item.stoppedAt}${item.resumedAt ? ` and resumed at ${item.resumedAt}; that downtime (${formatDuration(item.downtimeMs)}) is not counted as work` : ' and has not resumed yet'}.`)
+
+// Rounds and steps that failed, or that waited for a person. Interruptions are counted apart, by `interruptionLines`.
+export function failureLines(store, state) {
   const found = []
-  for (const item of ctx.time.interruptions) {
-    found.push(`The process stopped without notice at ${item.stoppedAt}${item.resumedAt ? ` and resumed at ${item.resumedAt}; that downtime (${formatDuration(item.downtimeMs)}) is not counted as work` : ' and has not resumed yet'}.`)
-  }
   for (const patrol of state.patrols.filter(item => item.status === 'failed')) found.push(`Patrol ${patrol.n} failed: ${patrol.error}`)
   for (const role of ['investigator', 'fixer', 'verifier', 'publisher']) {
     for (const patrol of state.patrols) {
@@ -131,6 +130,8 @@ function problems(ctx) {
   }
   return [...new Set(found)]
 }
+
+const problems = ctx => [...new Set([...interruptionLines(ctx.time.interruptions), ...failureLines(ctx.store, ctx.state)])]
 
 function gateLine(gate) {
   if (!gate) return 'Quality gate: not read yet.'

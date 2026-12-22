@@ -7,7 +7,8 @@ export const SCAN_LIMITS = { maxFiles: 200, maxDepth: 6, maxFileBytes: 200_000, 
 
 const SKIPPED_FOLDERS = new Set(['node_modules', '.git', 'dist', 'build', 'test-results', 'playwright-report'])
 const TEST_FILE = /\.(?:spec|test)\.(?:[cm]?[jt]s|[jt]sx)$/
-const TEST_TITLE = /\btest(?:\.only)?\(\s*(['"`])((?:(?!\1).)+)\1/g
+// One branch per quote kind, each reading up to its own closing quote, so no text can be matched in two ways.
+const TEST_TITLE = /\btest(?:\.only)?\(\s*(?:'([^'\n]+)'|"([^"\n]+)"|`([^`\n]+)`)/g
 
 // The folder must be an absolute path to a real folder. The real path (links resolved) is what TESTY uses from here on.
 export async function resolveFolder(folder) {
@@ -32,7 +33,7 @@ async function* walk(root, folder, depth) {
 
 function describeFile(text) {
   if (!text.includes('@playwright/test')) return null
-  const titles = [...text.matchAll(TEST_TITLE)].map(match => match[2]).slice(0, SCAN_LIMITS.maxTitles)
+  const titles = [...text.matchAll(TEST_TITLE)].map(match => match[1] ?? match[2] ?? match[3]).slice(0, SCAN_LIMITS.maxTitles)
   return titles.length > 0 ? { tests: titles } : null
 }
 

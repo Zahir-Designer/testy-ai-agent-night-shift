@@ -3,6 +3,7 @@
 // crew's own readers; a missing piece stays missing and is shown as missing, never filled in.
 import { beforeAfter } from '../crew/diff-view.mjs'
 import { findings } from '../crew/findings.mjs'
+import { failureLines } from '../crew/report.mjs'
 import { cleanRunChance, percentOf } from '../crew/measures.mjs'
 import { plainWords } from '../crew/plain-words.mjs'
 import { publicationsBySuspect } from '../crew/report-publishing.mjs'
@@ -10,6 +11,7 @@ import { measuresOf } from '../crew/report-measures.mjs'
 import { latestPatch, patrolKey } from '../crew/roles/common.mjs'
 import { SUSPECTS } from '../crew/suspects.mjs'
 import { summarizeTime } from '../crew/timeline.mjs'
+import { summarize } from './morning-summary.mjs'
 import { bulletItems, generalNeeds, needsByFile, sectionsOf } from './report-sections.mjs'
 
 const SAMPLE_NOTE = 'The sample tests contain faults that were placed there on purpose, so that TESTY has something real to find.'
@@ -74,7 +76,7 @@ function problemOf(ctx, suspect, needs) {
     file: suspect.file,
     measured: true,
     cause: latest.cause,
-    plain: plainWords(latest),
+    plain: plainWords(latest, measuresOf(items)),
     reason: latest.reason,
     lines: [...new Set(items.flatMap(item => item.finding.failingLines ?? []))].sort((a, b) => a - b),
     rounds: items.map(item => item.finding.round ?? item.patrol),
@@ -114,13 +116,16 @@ export function buildMorningReport(entry, now = Date.now()) {
   const needs = needsByFile(sections['What needs you'] ?? [], files)
   const ctx = { store, state, publications: publicationsBySuspect(store), gate: lastGate(store, state) }
   const time = summarizeTime(state, now)
+  const problems = orderByNeed(SUSPECTS.map(suspect => problemOf(ctx, suspect, needs)), needLines)
+  const summary = summarize({ problems, gateStatus: ctx.gate?.gate?.status ?? null, workingMs: time.activeMs, interruptions: time.interruptions.length, failures: failureLines(store, state).length })
   return {
     id: state.id,
     hasReport: store.has('morning-report.md'),
     roundsFinished: state.patrols.filter(patrol => patrol.endedAt).length,
+    summary,
     sampleNote: SAMPLE_NOTE,
     generalNeeds: generalNeeds(sections['What needs you'] ?? [], files),
-    problems: orderByNeed(SUSPECTS.map(suspect => problemOf(ctx, suspect, needs)), needLines),
+    problems,
     wentWrong: bulletItems(sections['What went wrong'] ?? []).filter(text => text !== 'Nothing failed so far.'),
     time: { workingMs: time.activeMs, downtimeMs: time.downtimeMs, sessions: time.sessions, interruptions: time.interruptions.length },
     publishing: (sections['Pull requests'] ?? []).filter(Boolean),

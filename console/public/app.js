@@ -37,6 +37,13 @@ function notFound() {
   setPage(main, h('h1', null, 'There is no such page'), h('p', null, h('a', { href: '#/' }, 'Go back to the start')))
 }
 
+// A new screen starts at the top, not where the last one was scrolled to. Focus still moves to the main area, without
+// scrolling, so a screen reader starts reading the new screen.
+function startAtTop() {
+  window.scrollTo(0, 0)
+  main.focus({ preventScroll: true })
+}
+
 function show() {
   stopScreen?.()
   stopScreen = null
@@ -47,11 +54,12 @@ function show() {
     markNavigation(nav)
     document.title = `${title} · TESTY`
     stopScreen = screen(main, match.slice(1)) ?? null
-    main.focus({ preventScroll: true })
+    startAtTop()
     return
   }
   markNavigation('')
   notFound()
+  startAtTop()
 }
 
 window.addEventListener('hashchange', show)

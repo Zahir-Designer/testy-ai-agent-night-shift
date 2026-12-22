@@ -10,3 +10,5 @@ runs/*/shift.lock*
 test-results/
 .DS_Store
 runs/trial-*/
+runs/web-*/
+runs/project-*/

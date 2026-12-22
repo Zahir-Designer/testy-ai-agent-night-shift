@@ -16,8 +16,23 @@ export function dateTime(iso) {
 
 export const percent = value => (value === null || value === undefined ? 'n/a' : `${value}%`)
 
+// The crew's own log and report say "patrol"; every screen says "round".
+const roundWords = text => text.replaceAll(/\b([Pp])atrol(s?)\b/g, (_, first, ending) => `${first === 'P' ? 'R' : 'r'}ound${ending}`)
+
 // The crew writes Markdown into its report; the screen shows the same sentences without the symbols.
-export const plainText = text => String(text).replaceAll('**', '').replaceAll('`', '')
+export const plainText = text => roundWords(String(text).replaceAll('**', '').replaceAll('`', ''))
+
+// A capital letter at the start of the text and after each full stop, question mark or exclamation mark.
+export const sentenceCase = text => text.replaceAll(/(^|[.!?] )([a-z])/g, (_, lead, letter) => lead + letter.toUpperCase())
+
+// The report asks the reader to review a patch file. The screen has no patch file to open: the words become a link to
+// the code change shown on the page, which the caller makes.
+const REVIEW_PATCH = /^review patches\/[A-Za-z0-9._-]+\.diff( .*)?$/
+
+export function reviewLink(text) {
+  const match = REVIEW_PATCH.exec(text)
+  return match ? { link: 'Review the code change', rest: match[1] ?? '' } : null
+}
 
 export const SHIFT_STATUS = {
   running: ['Running now', 'live'],

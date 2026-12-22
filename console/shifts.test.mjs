@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { createStore } from '../crew/store.mjs'
 import { buildMorningReport } from './morning.mjs'
-import { buildLiveView } from './shift-view.mjs'
+import { buildLiveView, parseLog } from './shift-view.mjs'
 import { readShift } from './shifts.mjs'
 import { startConsole } from './test-support/harness.mjs'
 
@@ -78,15 +78,63 @@ test('the live view marks a stage done only when the saved checkpoint says so', 
   try {
     const store = savedShift(site.runsDir, 'now', { alive: true, patrols: [{ n: 1, startedAt: stamp(10) }] })
     store.writeJson('patrols/p001/checkpoint.json', { completedNodeIds: ['investigator'] })
+    store.writeJson('patrols/p001/investigator.json', { 'shared-claim': { cause: 'shared-data' }, 'app-bug': { cause: 'app-bug' } })
     store.append('night-shift.log', `${stamp(9)} [Investigator ] shared-claim: shared-data. Every test passed alone.\n${stamp(8)} [Fixer        ] Asking Tirion\n`)
     const live = buildLiveView(readShift(site.runsDir, 'now'), NOW)
     assert.deepEqual(live.stages.map(stage => [stage.id, stage.state]), [['investigator', 'done'], ['fixer', 'working'], ['verifier', 'waiting'], ['publisher', 'waiting'], ['gatekeeper', 'waiting']])
-    assert.match(live.stages[0].latest.message, /shared-data/)
+    assert.equal(live.stages[0].result, 'Looked at 2 tests: 1 shared data, 1 app bug.')
+    assert.deepEqual(live.stages.slice(1).map(stage => stage.result), [null, null, null, null], 'a stage that has not finished has no result yet')
     assert.equal(live.activity, 'Asking Tirion')
     assert.equal(live.publishing, false)
     assert.equal(live.log.length, 2)
     assert.ok(live.elapsed.workingMs > 0)
   } finally { await site.close() }
+})
+
+test('a finished stage reports its result in plain words, with no test ids, settings or flags', async () => {
+  const site = await startConsole()
+  try {
+    const store = savedShift(site.runsDir, 'words', { status: 'finished', patrols: [{ n: 1, startedAt: stamp(10), endedAt: stamp(2) }] })
+    store.writeJson('patrols/p001/investigator.json', { 'shared-claim': { cause: 'shared-data' }, 'early-check': { cause: 'early-check' }, 'app-bug': { cause: 'app-bug' } })
+    store.writeJson('patrols/p001/fixer.json', { 'shared-claim': { status: 'patched', patchId: 'c0001-shared-claim' }, 'early-check': { status: 'needs-human', reason: 'Tirion is not configured (TESTY_TIRION_BIN is not set).' }, 'app-bug': { status: 'not-repaired', cause: 'app-bug', reason: 'x' } })
+    store.writeJson('patrols/p001/verifier.json', { 'shared-claim': { patchId: 'c0001-shared-claim', status: 'verified' } })
+    store.writeJson('publish/state.json', { on: false, reason: 'Publishing is off: TESTY_GITHUB_REPO is not set and this shift was not started with --publish.', patrol: 1 })
+    store.writeJson('patrols/p001/gatekeeper.json', { gate: { status: 'passed', reason: 'SonarQube Cloud quality gate reports OK.' }, pullRequests: {}, patches: {} })
+    store.append('night-shift.log', `${stamp(5)} [Verifier    ] c0001-shared-claim: verified\n${stamp(4)} [Gatekeeper  ] Quality gate passed. SonarQube Cloud quality gate reports OK.\n`)
+    const results = buildLiveView(readShift(site.runsDir, 'words'), NOW).stages.map(stage => stage.result)
+    assert.deepEqual(results, [
+      'Looked at 3 tests: 1 shared data, 1 checked too early, 1 app bug.',
+      'Tirion repaired 1 test. 1 app bug left for you. 1 test not repaired yet.',
+      '1 repair proved.',
+      'Publishing is off, so nothing was pushed.',
+      'SonarQube passed.'
+    ])
+    for (const result of results) assert.doesNotMatch(result, /c000\d|TESTY_|--|: verified|app-bug: app-bug/)
+  } finally { await site.close() }
+})
+
+test('Omega bookkeeping lines are marked technical, and the log keeps recent lines of both kinds', async () => {
+  const site = await startConsole()
+  try {
+    const store = savedShift(site.runsDir, 'noisy', { alive: true, patrols: [{ n: 1, startedAt: stamp(10) }] })
+    const lines = [`${stamp(9)} [Shift       ] Omega workflow.step.started \u00b7 investigator`, `${stamp(8)} [Investigator ] Looking at the first test`]
+    for (let n = 0; n < 400; n++) lines.push(`${stamp(7)} [Shift       ] Omega workflow.step.finished \u00b7 fixer`)
+    lines.push(`${stamp(1)} [Shift       ] Round 1 has started`)
+    store.append('night-shift.log', `${lines.join('\n')}\n`)
+    const { log } = buildLiveView(readShift(site.runsDir, 'noisy'), NOW)
+    assert.ok(log.length <= 600)
+    assert.ok(log.some(entry => entry.message === 'Looking at the first test' && !entry.technical), 'a plain line is not pushed out by technical ones')
+    assert.equal(log.at(-1).technical, false)
+    assert.ok(log.filter(entry => entry.technical).every(entry => entry.message.startsWith('Omega workflow.')))
+  } finally { await site.close() }
+})
+
+test('a log line is read in one pass, so a long odd line cannot stall the screen', () => {
+  const started = performance.now()
+  assert.deepEqual(parseLog(`2026-12-23T01:00:00.000Z [${' '.repeat(40_000)}`), [])
+  assert.deepEqual(parseLog(`2026-12-23T01:00:00.000Z [Verifier    ] ${'x ]'.repeat(10_000)}`).map(entry => entry.role), ['Verifier'])
+  assert.ok(performance.now() - started < 200, 'reading the odd lines was slow')
+  assert.deepEqual(parseLog('2026-12-23T01:00:00.000Z [Investigator ] hello\nnot a log line'), [{ at: '2026-12-23T01:00:00.000Z', role: 'Investigator', message: 'hello' }])
 })
 
 test('the morning report shows saved counts and code, and shows missing pieces as missing', async () => {
@@ -115,6 +163,11 @@ test('the morning report shows saved counts and code, and shows missing pieces a
     assert.deepEqual([unmeasured.measured, unmeasured.counts], [false, undefined])
     assert.deepEqual(report.wentWrong, [])
     assert.match(report.sampleNote, /on purpose/)
+    assert.equal(report.summary[0], '1 test repaired and proved.')
+    assert.ok(report.summary.includes('The shift was cut off 1 time.'), 'the interruption is in the summary')
+    assert.match(report.summary.at(-1), /^Worked alone for 15 min/)
+    store.writeJson('patrols/p001/fixer.json', { 'early-check': { status: 'needs-human', reason: 'Tirion is not configured.' } })
+    assert.ok(buildMorningReport(readShift(site.runsDir, 'morning'), NOW).summary.includes('1 thing went wrong.'), 'a failure is in the summary')
   } finally { await site.close() }
 })
 

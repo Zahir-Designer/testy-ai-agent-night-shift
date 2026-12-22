@@ -3,14 +3,16 @@
 A local web page for one person on this computer. Node.js **22.18+**, Google Chrome and the root dependencies are needed. From the repository root:
 
 ```sh
-npm start        # same as: node console/server.mjs
+npm start        # same as: node --env-file-if-exists=.env console/server.mjs
 ```
 
-Open **http://127.0.0.1:4180/** (not localhost). The server binds only to IPv4 loopback and refuses any request whose `Host` is not the loopback address. A write (`POST`) is accepted only with a matching `Origin`, `Content-Type: application/json` and, when sent, `Sec-Fetch-Site: same-origin`. Bodies are small JSON objects and unknown fields are refused. Do not expose it through a proxy.
+`npm start` loads the settings file `.env` the way `npm run shift` and `npm run check` do, so Setup shows what a shift will see. From this folder, `npm start` loads `../.env`.
+
+Open **http://127.0.0.1:4180/**. A page requested as `localhost:4180` gets a `302` redirect to `127.0.0.1:4180` on the same port, built from the socket's own address. The server binds only to IPv4 loopback and refuses every other request whose `Host` is not the loopback address, including every API call and write made through `localhost`. A write (`POST`) is accepted only with a matching `Origin`, `Content-Type: application/json` and, when sent, `Sec-Fetch-Site: same-origin`. Bodies are small JSON objects and unknown fields are refused. Do not expose it through a proxy.
 
 ## Screens (`public/`)
 
-Start, Try the sample app, Test a website, Test my project, Live shift, Morning report and Setup. The page is plain ES modules with no build step and no framework. Text is always added as text, never as HTML. Each `view-*.js` draws one screen; `app.js` is the router (`#/...` addresses); `dom.js`, `format.js`, `poll.js` and `api.js` are shared helpers.
+Start, Try the sample app, Test a website, Test my project, Live shift, Morning report and Setup. The page is plain ES modules with no build step and no framework. Text is always added as text, never as HTML. Each `view-*.js` draws one screen; `app.js` is the router (`#/...` addresses; every screen opens at the top and focus moves to the main area without a ring); `dom.js`, `format.js`, `poll.js` and `api.js` are shared helpers. A failed poll draws the real error and tries again; the screens say "round", never "patrol".
 
 ## Server modules
 
@@ -19,8 +21,8 @@ Start, Try the sample app, Test a website, Test my project, Live shift, Morning 
 | `server.mjs` | HTTP server, static files, routing through the protections |
 | `guard.mjs` | Host, Origin and content type checks, headers, body limits |
 | `api.mjs` | The JSON routes, as a list |
-| `shifts.mjs`, `shift-view.mjs` | Starting, resuming and reading crew shifts in `runs/<id>/`; the live screen's data |
-| `morning.mjs`, `report-sections.mjs` | The morning report as data, read from the crew's own files |
+| `shifts.mjs`, `shift-view.mjs`, `stage-results.mjs` | Starting, resuming and reading crew shifts in `runs/<id>/`; the live screen's data, with each stage's result in plain words and the log's technical lines marked |
+| `morning.mjs`, `morning-summary.mjs`, `report-sections.mjs` | The morning report as data, read from the crew's own files; the summary sentences at its top, counted from saved results |
 | `website-input.mjs`, `website-spec.mjs`, `website-test.mjs` | Test a website: input checks, the task for Tirion, the guard on the test it writes, the two-step flow |
 | `project-scan.mjs`, `git-worktree.mjs`, `project-test.mjs` | Test my project: list tests, isolated Git worktree, repeat one file |
 | `repeat.mjs`, `spec-runner.mjs` | Repeating a test file and the plain verdict; one real Playwright run in a clean environment |
@@ -39,7 +41,11 @@ The crew's readiness check (`crew/check.mjs`), plain words, measures and report 
 ## Tests
 
 ```sh
-node --test console/*.test.mjs console/test.mjs
+npm test         # from the repository root; or one file at a time: node --test console/shifts.test.mjs
 ```
 
-The tests use a real console on an ephemeral port with a fake Tirion, a fake Playwright runner and a throwaway Git project. They make no network request. `console/test.mjs` and `investigation.mjs` belong to the earlier two-step expense experiment, which is kept and still tested but is no longer started from the screen.
+The tests use a real console on an ephemeral port (never 4180) with a fake Tirion, a fake Playwright runner and a throwaway Git project. They make no network request. The earlier two-step expense experiment (`investigation.mjs`, `test.mjs`) was removed because no screen uses it; its evidence stays in `console/runs/`, its write-boundary test is now `guard.test.mjs`, and its check of Omega's checkpoint resume is now `crew/omega-resume.test.mjs`.
+
+Browser-side helpers that need no page (`public/poll.js`, `public/format.js`) have tests beside them in `public/`.
+
+The jobs this console saves as `runs/web-*` and `runs/project-*` are ignored by Git; `job-privacy.test.mjs` checks it.
