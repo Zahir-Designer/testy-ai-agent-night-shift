@@ -109,7 +109,7 @@ Checked against the [official rules, scorecard and FAQ](https://www.wemakedevs.o
 | Public repository, open-source licence, README, no secrets | Done | MIT licence. Scan for secrets before every push. |
 | SonarQube gate passes on `main`, unchanged | Done, recheck after every push | [Passed with 0 open issues](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift) at commit `12ec565`. We use SonarQube's standard "Sonar way" gate and never edit it. |
 | Agents work alone for 6 hours or more, with a timestamped log in `runs/` | **Not yet** | Only short trials so far. Answering an agent's question counts as touching it. |
-| Stop in the middle of a job, restart, and repeat no finished work | Built | Passes in an automated test. Still to be done for real and recorded. |
+| Stop in the middle of a job, restart, and repeat no finished work | Works, not recorded yet | Rehearsed for real on 23 December 2026: killed during proof run 7, all 40 saved steps kept, the one Tirion call not repeated. Still to be recorded for the video. |
 | Demo video of 3 minutes or less | **Not yet** | Must show Tirion building, the agents working, the restart, the gate and the long run. |
 | Feedback form on Tirion and Omega | **Not yet** | The entrant completes it when submitting. |
 

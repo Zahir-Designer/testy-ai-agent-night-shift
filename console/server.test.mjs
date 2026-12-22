@@ -1,0 +1,64 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { startConsole } from './test-support/harness.mjs'
+
+test('pages come with strict headers, and unknown or escaping paths are refused', async () => {
+  const site = await startConsole()
+  try {
+    const page = await site.call('GET', '/')
+    assert.equal(page.status, 200)
+    assert.match(page.headers['content-security-policy'], /default-src 'self'/)
+    assert.equal(page.headers['cache-control'], 'no-store')
+    assert.match(page.text, /<main/)
+    for (const path of ['/%2e%2e/server.mjs', '/..%2fserver.mjs', '/nothing.js', '/style.css/../../server.mjs', '/api/unknown']) {
+      assert.equal((await site.call('GET', path)).status, 404, path)
+    }
+    assert.equal((await site.call('GET', '/app.js')).status, 200)
+  } finally { await site.close() }
+})
+
+test('a request that names another host is refused, for reading and for writing', async () => {
+  const site = await startConsole()
+  try {
+    assert.equal((await site.call('GET', '/api/overview', undefined, { host: 'evil.example' })).status, 403)
+    assert.equal((await site.call('GET', '/', undefined, { host: `localhost:${site.port}` })).status, 403)
+    assert.equal((await site.call('POST', '/api/stop', {}, { host: 'evil.example' })).status, 403)
+  } finally { await site.close() }
+})
+
+test('a write needs the same origin and a JSON content type', async () => {
+  const site = await startConsole()
+  try {
+    const bad = [{ origin: undefined }, { origin: 'https://evil.example' }, { 'content-type': 'text/plain' }, { 'sec-fetch-site': 'cross-site' }]
+    for (const headers of bad) assert.equal((await site.call('POST', '/api/projects/scan', { folder: '/' }, headers)).status, 403, JSON.stringify(headers))
+    assert.equal((await site.call('PUT', '/api/stop', {})).status, 405)
+  } finally { await site.close() }
+})
+
+test('a write body must be a small JSON object', async () => {
+  const site = await startConsole()
+  try {
+    assert.equal((await site.call('POST', '/api/stop', ['x'])).status, 400)
+    assert.equal((await site.call('POST', '/api/shifts', { preset: 'quick', note: 'x'.repeat(9000) })).status, 413)
+  } finally { await site.close() }
+})
+
+test('the overview lists nothing when nothing has run, and says it is not busy', async () => {
+  const site = await startConsole()
+  try {
+    const overview = (await site.call('GET', '/api/overview')).json()
+    assert.deepEqual([overview.busy, overview.shifts, overview.jobs], [null, [], []])
+    assert.deepEqual(Object.keys(overview.presets).sort(), ['overnight', 'quick'])
+    assert.equal((await site.call('GET', '/api/shifts/nothing')).status, 404)
+    assert.equal((await site.call('GET', '/api/shifts/..%2f..')).status, 404)
+    assert.equal((await site.call('GET', '/api/jobs/missing')).status, 404)
+  } finally { await site.close() }
+})
+
+test('setup reports what the crew check says, and nothing else', async () => {
+  const checks = [{ name: 'Node', ready: true, message: 'v22' }, { name: 'Tirion', ready: false, message: 'Step: set TESTY_TIRION_BIN' }]
+  const site = await startConsole({ deps: { runChecks: async () => checks } })
+  try {
+    assert.deepEqual((await site.call('GET', '/api/setup')).json(), { checks })
+  } finally { await site.close() }
+})

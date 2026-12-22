@@ -1,0 +1,57 @@
+// The protections every request passes: loopback Host, same-origin JSON for writes, and strict response headers.
+// The expected host comes from the socket the request arrived on, so a request that names another host is refused.
+
+export class HttpError extends Error {
+  constructor(status, message) {
+    super(message)
+    this.name = 'HttpError'
+    this.status = status
+  }
+}
+
+const MAX_BODY_BYTES = 8192
+const CONTENT_SECURITY_POLICY = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+
+const DEFAULT_PORT = 4180
+
+export const expectedHost = request => `127.0.0.1:${request.socket?.localPort ?? DEFAULT_PORT}`
+
+export const hostAllowed = (request, host = expectedHost(request)) => request.headers.host === host
+
+export function allowedWrite(request, host = expectedHost(request)) {
+  const { headers } = request
+  return headers.host === host && headers.origin === `http://${host}` && headers['content-type'] === 'application/json' &&
+    (!headers['sec-fetch-site'] || headers['sec-fetch-site'] === 'same-origin')
+}
+
+export function sendResponse(response, status, value, type = 'application/json') {
+  response.writeHead(status, {
+    'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': CONTENT_SECURITY_POLICY
+  })
+  response.end(type === 'application/json' ? JSON.stringify(value) : value)
+}
+
+// The body must be a small JSON object. Anything else is refused before any code looks at it.
+export async function readJsonBody(request) {
+  let raw = ''
+  for await (const chunk of request) {
+    raw += chunk
+    if (raw.length > MAX_BODY_BYTES) throw new HttpError(413, 'That request is too large.')
+  }
+  let body
+  try {
+    body = JSON.parse(raw || '{}')
+  } catch {
+    throw new HttpError(400, 'The request was not valid JSON.')
+  }
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, 'The request must be a JSON object.')
+  return body
+}
+
+// Refuses any field the screen does not send, so a forged request cannot switch on something the person never saw.
+export function onlyFields(body, allowed) {
+  const unknown = Object.keys(body).filter(name => !allowed.includes(name))
+  if (unknown.length > 0) throw new HttpError(400, `TESTY does not accept the setting "${unknown[0]}".`)
+  return body
+}

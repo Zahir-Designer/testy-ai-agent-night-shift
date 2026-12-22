@@ -13,9 +13,20 @@ npm ci
 npm start
 ```
 
-Open [TESTY in your browser](http://127.0.0.1:4180/). Start an investigation on the bundled expense app, then open its evidence, advice and log. One repetition is enough to see the two possible click orders. Increase repetitions for more observations. A short run uses the installed Omega and Playwright libraries and a local headless Chrome. It needs no model API key. The console starts its own disposable expense fixtures.
+Open [TESTY in your browser](http://127.0.0.1:4180/) (use `127.0.0.1`, not `localhost`). The console is a small web page that runs only on this computer. It has three ways to begin and four screens:
 
-The investigator and verifier run as two Omega workflow steps. They record actual Chrome results on disk. Both click orders are exercised deliberately, so the measured counts describe this experiment. They do not estimate how frequently a real team’s CI will hit that order. A successful negative control means the check correctly failed when Reject was deliberately broken.
+- **Try the sample app** starts a night shift on the bundled expense app, either a *Quick try* (one round, about 15 minutes at most) or the *Overnight shift* (6.5 hours). A shift starts only after you click Start. The console never turns publishing on: to open draft pull requests, start the shift in the terminal with `--publish`.
+- **Test a website** asks for the address, what to do in plain words, and what should appear when it works. An address alone cannot say what "correct" means, so you must say it. Tirion writes a Playwright test and the console shows it. Nothing runs until you have read it and clicked Run, which repeats it 3 to 20 times with a pause between runs and reports *steady pass*, *steady failure*, *flaky* or *not sure*, always with the counts. You must confirm that you may test the site. Only `http` and `https` addresses are accepted, the browser is held to the one site you named, and passwords are refused, never stored. Tirion is an AI model: it receives the address and the words you write.
+- **Test my project** takes the full path of a local Git folder that holds Playwright tests, lists them, and repeats the one you pick. **This runs your project's own code on this computer.** The original folder is never edited: the run happens in an isolated Git worktree (a copy of the last commit) that is removed afterwards. Git keeps a short record of that copy inside your `.git` folder while it exists. Install the project's dependencies first (`npm install` in that folder). This version measures how steady a project test is; it does not repair a project's tests.
+- **Live shift** shows the five agents (Investigator, Fixer, Verifier, Publisher, Gatekeeper) as stages, what is happening now, how long the shift has worked unattended, and the readable log. A shift whose process was cut off is shown as *cut off*, with a Resume button.
+- **Morning report** leads with *What needs you*. For each test it shows the file and line, what happened with real counts, why, the code before and after, the broken-app proof, the clean run chance before and after, the SonarQube result and the pull request link. Failures and inconclusive results are shown as plainly as successes. It reads the crew's own `runs/<shift>/` files and shows a missing piece as missing.
+- **Setup** runs the same check as `npm run check` for Node, Chrome, Tirion, GitHub and SonarQube: each is ready, or shows the exact step needed. No secret is shown.
+
+The sample tests contain faults that were placed there on purpose, and the screens say so. The console keeps the loopback, `Host`, `Origin` and JSON content-type protections on every write, and does one job at a time.
+
+The console's website and project jobs are saved in `runs/web-*` and `runs/project-*`. Shifts are the folders the crew writes in `runs/`.
+
+The older two-step investigation of the expense app (`console/investigation.mjs`) is kept and still tested: it records actual Chrome results on disk, exercises both click orders deliberately, and a successful negative control means the check correctly failed when Reject was deliberately broken. It describes that experiment, not how often a real team's CI would hit that order.
 
 ## Explore the expense app by hand
 
@@ -115,7 +126,7 @@ Every finished step and every finished Tirion repair is a file written atomicall
 
 ### Tests
 
-`npm test` runs the console tests and the crew tests (classification, patch rejection rules, resume after a SIGKILLed child process, lock handling, gate states, Tirion failure and reconnects, publishing, the pull request gate). The crew tests use a small fake Tirion, a fake Playwright CLI, a fake `gh`, a fake SonarQube web server and a throwaway Git repository with a bare repository as its "remote", which exist only under `crew/test-support/`; no real push, pull request or Tirion call is made; the fake matches `--grep` against the full test title like the real runner. The sample suite itself needs Chrome.
+`npm test` runs the console tests (HTTP protections, input checks, repetition verdicts, the website and project flows with a fake Tirion and fake runner, shift start and resume, the morning report data) and the crew tests (classification, patch rejection rules, resume after a SIGKILLed child process, lock handling, gate states, Tirion failure and reconnects, publishing, the pull request gate). The crew tests use a small fake Tirion, a fake Playwright CLI, a fake `gh`, a fake SonarQube web server and a throwaway Git repository with a bare repository as its "remote", which exist only under `crew/test-support/`; no real push, pull request or Tirion call is made; the fake matches `--grep` against the full test title like the real runner. The sample suite itself needs Chrome.
 
 ## Night Shift
 
