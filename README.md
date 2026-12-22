@@ -61,7 +61,7 @@ npm run shift -- --id night-1                          # 6.5 hours by default
 npm run shift -- --id try --duration 10m --interval 1m --repetitions 3 --patrols 2
 ```
 
-Options: `--id`, `--duration` (default 6.5h), `--interval` (default 15m), `--repetitions` (default 6 per suspect and setup per patrol), `--patrols`, `--max-tirion-calls` (default 6), `--tirion-timeout` (default 15m). The shift never asks for input.
+Options: `--id`, `--duration` (default 6.5h), `--interval` (default 15m), `--repetitions` (default 6 per suspect and setup per patrol), `--patrols`, `--proof-runs` (default 20: how many times a repair is run again, always including every seed on which a failure was seen), `--max-tirion-calls` (default 6), `--tirion-timeout` (default 15m). The shift never asks for input.
 
 Evidence lands in `runs/<shift-id>/`: `night-shift.log` (timestamped, one role per line), JSON evidence under `steps/`, `patrols/` and `tirion/`, proposed patches under `patches/` as unified diffs, and `morning-report.md`, which is rewritten after every patrol. The report leads with what needs the developer. For each test it gives the failing line, start and finish times, the round, the app fixture hash, the Chrome version and the run conditions, and for each repair the code before and after. Secrets and home directory paths are redacted before anything is written.
 

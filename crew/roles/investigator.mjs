@@ -1,5 +1,8 @@
+import { causeChange, describeCauseChange } from '../cause-history.mjs'
 import { classify } from '../classify.mjs'
 import { appFixtureHash } from '../fingerprint.mjs'
+import { wholeFileRuns } from '../measures.mjs'
+import { failingSeeds } from '../proof-seeds.mjs'
 import { slug } from '../store.mjs'
 import { SUSPECTS } from '../suspects.mjs'
 import { guarded, patrolKey, seedFor } from './common.mjs'
@@ -52,6 +55,15 @@ function circumstances(ctx, rows, seeds) {
   }
 }
 
+// The most recent earlier round that reached a cause for this suspect.
+function previousFinding(ctx, suspect) {
+  for (let round = ctx.patrol - 1; round >= 1; round--) {
+    const finding = ctx.ledger.get(`${patrolKey(round)}/investigator/${suspect.id}`)?.value
+    if (finding?.cause) return finding
+  }
+  return null
+}
+
 async function investigateSuspect(ctx, suspect) {
   const rows = []
   let errors = 0
@@ -65,7 +77,16 @@ async function investigateSuspect(ctx, suspect) {
       else errors++
     }
   }
-  const finding = { ...classify(rows), seeds, errors, attempts: rows.length, ...circumstances(ctx, rows, seeds), failures: sampleOf(rows) }
+  const finding = {
+    ...classify(rows), seeds, errors, attempts: rows.length, ...circumstances(ctx, rows, seeds), failures: sampleOf(rows),
+    failedSeeds: failingSeeds(rows),
+    cleanRuns: wholeFileRuns(rows, suspect.tests.length)
+  }
+  const change = causeChange(previousFinding(ctx, suspect), finding)
+  if (change) {
+    finding.causeChange = change
+    ctx.log(ROLE, `${suspect.id}: ${describeCauseChange(change, finding.round)}`)
+  }
   ctx.log(ROLE, `${suspect.id}: ${finding.cause}. ${finding.reason}`)
   return finding
 }

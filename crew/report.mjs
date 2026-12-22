@@ -1,4 +1,7 @@
 import { beforeAfter, codeBlock } from './diff-view.mjs'
+import { attentionRank } from './measures.mjs'
+import { plainWords } from './plain-words.mjs'
+import { causeChangeLines, cleanRunLines, measureLines, measuresOf, sharedRecordLines } from './report-measures.mjs'
 import { latestPatch, patrolKey } from './roles/common.mjs'
 import { SUSPECTS } from './suspects.mjs'
 import { formatDuration, summarizeTime } from './timeline.mjs'
@@ -6,8 +9,9 @@ import { formatDuration, summarizeTime } from './timeline.mjs'
 const stepValue = (store, key) => store.readJson(`steps/${key}.json`)?.value ?? null
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : (/ch$/.test(word) ? 'es' : 's')}`
 
+// Only completed rounds count: a round cut short by a stop would skew every count and rate.
 function findings(store, state, suspectId) {
-  return state.patrols.map(patrol => ({ patrol: patrol.n, finding: stepValue(store, `${patrolKey(patrol.n)}/investigator/${suspectId}`) })).filter(item => item.finding?.cause)
+  return state.patrols.filter(patrol => patrol.endedAt).map(patrol => ({ patrol: patrol.n, finding: stepValue(store, `${patrolKey(patrol.n)}/investigator/${suspectId}`) })).filter(item => item.finding?.cause)
 }
 
 function latestRoleResult(store, state, role, suspectId) {
@@ -17,20 +21,6 @@ function latestRoleResult(store, state, role, suspectId) {
   }
   return null
 }
-
-function mergeCounts(items) {
-  const merged = new Map()
-  for (const { finding } of items) {
-    for (const row of finding.counts) {
-      const key = `${row.setup}|${row.test}`
-      const total = merged.get(key) ?? { ...row, attempts: 0, passed: 0, failed: 0 }
-      merged.set(key, { ...total, attempts: total.attempts + row.attempts, passed: total.passed + row.passed, failed: total.failed + row.failed })
-    }
-  }
-  return [...merged.values()]
-}
-
-const countLine = row => `- ${row.setup === 'alone' ? 'Alone' : 'Together'}, "${row.test}": passed ${row.passed} of ${row.attempts}, failed ${row.failed}`
 
 function causeLine(items) {
   const latest = items.at(-1)
@@ -90,10 +80,11 @@ function suspectSection(ctx, suspect) {
   const items = findings(store, state, suspect.id)
   const lines = [`### ${suspect.file}`, '']
   if (items.length === 0) return [...lines, 'Not measured yet.', '']
-  lines.push(causeLine(items), '', ...circumstanceLines(suspect, items), ...mergeCounts(items).map(countLine), '')
+  const patch = ctx.patches[suspect.id]
+  lines.push(`**In plain words:** ${plainWords(items.at(-1).finding)}`, '', causeLine(items), '', ...causeChangeLines(items), ...circumstanceLines(suspect, items))
+  lines.push(...measureLines(items), ...cleanRunLines(items, patch), ...sharedRecordLines(items))
   const example = exampleLine(items)
   if (example) lines.push(example, '')
-  const patch = ctx.patches[suspect.id]
   if (patch) lines.push(...patchLines(store, patch), '')
   const gate = ctx.gate?.patches?.[suspect.id]
   if (gate) lines.push(`Gate decision: **${gate.disposition}** (quality gate ${ctx.gate.gate.status}).`, '')
@@ -112,6 +103,15 @@ function needsYou(ctx, suspect) {
   if (item.finding.cause === 'app-bug') return `${suspect.file}: the test is right and the app is wrong. Fix the app's Reject handler (\`demo/server.mjs\`); do not edit the test.`
   if (item.finding.cause === 'inconclusive') return `${suspect.file}: collect more evidence. ${item.finding.reason}`
   return fixer?.reason ? `${suspect.file}: ${fixer.reason}` : null
+}
+
+// App bugs first, then tests that fail frequently, then occasionally, then everything else.
+function orderedNeeds(ctx) {
+  const ranked = SUSPECTS.map(suspect => {
+    const items = findings(ctx.store, ctx.state, suspect.id)
+    return { text: needsYou(ctx, suspect), rank: attentionRank(items.at(-1)?.finding.cause, measuresOf(items)) }
+  })
+  return ranked.filter(item => item.text).sort((a, b) => a.rank - b.rank).map(item => item.text)
 }
 
 function problems(ctx) {
@@ -164,7 +164,7 @@ function headline(ctx) {
 
 export function renderReport(store, state, now = Date.now()) {
   const ctx = loadContext(store, state, now)
-  const needs = SUSPECTS.map(suspect => needsYou(ctx, suspect)).filter(Boolean)
+  const needs = orderedNeeds(ctx)
   const trouble = problems(ctx)
   return [
     `# Morning report: shift ${state.id}`,

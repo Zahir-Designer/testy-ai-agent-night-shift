@@ -1,10 +1,34 @@
 // A stand-in for the Playwright CLI, used only by the crew's own tests so they need no browser.
 // It reads the spec's text to decide what the app would do, then writes a Playwright JSON report
 // whose attachments carry the same app-events the real sample fixture attaches.
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename } from 'node:path'
+import { appendFileSync, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-const [, , , file, flag, grep] = process.argv
+// Nothing from the command line or the environment is trusted: each path is checked before it is used.
+function specInWorkingDirectory(argument) {
+  const refusal = new Error(`fake Playwright only runs a .spec.mjs file directly inside the working directory, not "${argument}"`)
+  const path = resolve(process.cwd(), String(argument))
+  if (dirname(path) !== process.cwd() || !basename(path).endsWith('.spec.mjs')) throw refusal
+  // A link must not lead out of the working directory either.
+  if (!existsSync(path) || dirname(realpathSync(path)) !== realpathSync(process.cwd())) throw refusal
+  return path
+}
+
+// An output file must have the expected name and sit under the system temporary folder.
+function outputInTemporaryFolder(name, value, suffix) {
+  const path = resolve(String(value ?? ''))
+  const inside = relative(realpathSync(tmpdir()), join(realpathSync(dirname(path)), basename(path)))
+  if (!path.endsWith(suffix) || inside.startsWith('..') || isAbsolute(inside)) {
+    throw new Error(`fake Playwright only writes ${name} files named *${suffix} under the temporary folder, not "${value}"`)
+  }
+  return path
+}
+
+const [, , , specArgument, flag, grep] = process.argv
+const file = specInWorkingDirectory(specArgument)
+const reportFile = outputInTemporaryFolder('report', process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, 'report.json')
+const logFile = outputInTemporaryFolder('log', process.env.FAKE_PW_LOG, '.log')
 const text = readFileSync(file, 'utf8')
 const seed = Number(process.env.TESTY_LATENCY_SEED)
 const variant = process.env.TESTY_APP_VARIANT || (text.includes("appVariant: 'broken-reject'") ? 'broken-reject' : 'normal')
@@ -18,7 +42,7 @@ const describe = /\btest\.describe\(\s*'([^']*)'/.exec(text)?.[1]
 const fullTitle = title => [basename(file), ...(describe ? [describe] : []), title].join(' ')
 const selected = flag === '--grep' ? titles.filter(title => new RegExp(grep).test(fullTitle(title))) : titles
 
-appendFileSync(process.env.FAKE_PW_LOG, `${process.cwd()}|${file}|${grep ?? 'all'}|${seed}|${variant}\n`)
+appendFileSync(logFile, `${process.cwd()}|${basename(file)}|${grep ?? 'all'}|${seed}|${variant}\n`)
 
 const claims = new Map()
 let seq = 0
@@ -53,6 +77,6 @@ const specs = selected.map((title, index) => {
   return { title, line: lineOf(title), tests: [{ results: [result] }] }
 })
 
-writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, JSON.stringify({ suites: [{ specs }], errors: [] }))
+writeFileSync(reportFile, JSON.stringify({ suites: [{ specs }], errors: [] }))
 await new Promise(resolve => setTimeout(resolve, Number(process.env.FAKE_PW_DELAY_MS ?? 0)))
 process.exitCode = specs.some(spec => spec.tests[0].results[0].status !== 'passed') ? 1 : 0

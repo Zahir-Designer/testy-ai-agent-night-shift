@@ -63,6 +63,15 @@ export function createLedger(store, { onReuse = () => {} } = {}) {
   }
 }
 
+// Trims by index so a long run of dashes costs one pass, not a regular-expression backtrack.
+function trimDashes(text) {
+  let start = 0
+  let end = text.length
+  while (start < end && text[start] === '-') start++
+  while (end > start && text[end - 1] === '-') end--
+  return text.slice(start, end)
+}
+
 export function slug(text) {
-  return text.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-').replaceAll(/^-+|-+$/g, '').slice(0, 40)
+  return trimDashes(text.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')).slice(0, 40)
 }

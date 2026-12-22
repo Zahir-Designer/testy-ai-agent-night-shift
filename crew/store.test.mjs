@@ -54,6 +54,8 @@ test('a finished step is returned from disk and its work is not run again', () =
 
 test('slug keeps file names short and safe', () => {
   assert.equal(slug('Approve moves a pending claim -> "Approved"!'), 'approve-moves-a-pending-claim-approved')
+  assert.equal(slug('---a---'), 'a')
+  assert.equal(slug('-'.repeat(100_000)), '')
 })
 
 test('durations and shift options are read strictly', () => {

@@ -64,3 +64,23 @@ test('rejects skip, fixme, retries and swallowed errors', () => {
     assert.equal(review(`${GOOD}\n${added}\n`).ok, false, added)
   }
 })
+
+test('outcomes and titles are read in single, double and backtick quotes', () => {
+  const original = 'test("shows it", async () => {\n  await expect(a).toHaveText(`Rejected`)\n  await expect(b).toBe("Done")\n})\n'
+  assert.equal(reviewPatch({ diff: diffFor(FILE), suspectPath: FILE, original, patched: original }).ok, true)
+  assert.match(reviewPatch({ diff: diffFor(FILE), suspectPath: FILE, original, patched: original.replace('`Rejected`', '`Pending`') }).violations.join(' '), /expected outcome "Rejected"/)
+  assert.match(reviewPatch({ diff: diffFor(FILE), suspectPath: FILE, original, patched: original.replace('"Done"', "'Other'") }).violations.join(' '), /expected outcome "Done"/)
+  assert.match(reviewPatch({ diff: diffFor(FILE), suspectPath: FILE, original, patched: original.replace('"shows it"', '`renamed`') }).violations.join(' '), /renames the test "shows it"/)
+})
+
+test('a pause is still found before a trailing comment, and a comment alone is ignored', () => {
+  assert.match(review(GOOD.replace('await page.reload()', 'await page.waitForTimeout(500) // wait')).violations.join(' '), /fixed pause/)
+  assert.equal(review(GOOD.replace('await page.reload()', 'await page.reload() // not waitForTimeout(5)')).ok, true)
+})
+
+test('long unusual lines are reviewed in a moment, not after a regular-expression blow-up', () => {
+  const hostile = `${'test( '.repeat(20_000)}'${'x'.repeat(50_000)}\n${'// '.repeat(50_000)}`
+  const started = Date.now()
+  review(`${GOOD}\n${hostile}`)
+  assert.ok(Date.now() - started < 2000)
+})

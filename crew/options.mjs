@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util'
+import { MAX_PROOF_RUNS } from './proof-seeds.mjs'
 
 const UNIT_MS = { ms: 1, s: 1000, m: 60_000, h: 3_600_000 }
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
@@ -10,9 +11,9 @@ export function parseDuration(text) {
   return Math.round(Number(match[1]) * UNIT_MS[match[2] ?? 's'])
 }
 
-function positiveInteger(text, name) {
+function positiveInteger(text, name, max = Number.MAX_SAFE_INTEGER) {
   const value = Number(text)
-  if (!Number.isInteger(value) || value < 1) throw new Error(`${name} must be a whole number of at least 1`)
+  if (!Number.isInteger(value) || value < 1 || value > max) throw new Error(`${name} must be a whole number from 1 to ${max}`)
   return value
 }
 
@@ -23,6 +24,7 @@ const OPTIONS = {
   interval: { type: 'string' },
   repetitions: { type: 'string' },
   patrols: { type: 'string' },
+  'proof-runs': { type: 'string' },
   'max-tirion-calls': { type: 'string' },
   'tirion-timeout': { type: 'string' }
 }
@@ -32,6 +34,7 @@ const CONVERTERS = {
   interval: value => ['intervalMs', parseDuration(value)],
   repetitions: value => ['repetitions', positiveInteger(value, '--repetitions')],
   patrols: value => ['maxPatrols', positiveInteger(value, '--patrols')],
+  'proof-runs': value => ['proofRuns', positiveInteger(value, '--proof-runs', MAX_PROOF_RUNS)],
   'max-tirion-calls': value => ['maxTirionCalls', Number(value)],
   'tirion-timeout': value => ['tirionTimeoutMs', parseDuration(value)]
 }

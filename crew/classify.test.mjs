@@ -29,6 +29,7 @@ test('shared data: each test passes alone and the failing one saw a claim anothe
   const result = classify(rows)
   assert.equal(result.cause, 'shared-data')
   assert.match(result.reason, /claim #1/)
+  assert.deepEqual(result.sharedRecord, { claimId: 1, action: 'approve', seenStatus: 'Approved', changedBy: 'approve', suffered: 'reject' })
   assert.deepEqual(result.counts.find(item => item.setup === 'together' && item.test === 'reject'), { setup: 'together', test: 'reject', attempts: 3, passed: 0, failed: 3 })
 })
 
@@ -56,6 +57,7 @@ function brokenRun(n) {
 
 test('app bug: the decision never took effect on a fresh claim, in every attempt', () => {
   assert.equal(classify(repetitions.flatMap(brokenRun)).cause, 'app-bug')
+  assert.equal(classify(repetitions.flatMap(brokenRun)).sharedRecord, undefined, 'only shared data names two tests')
   const mixed = [...repetitions.flatMap(brokenRun), ...aloneRun(4, 'reject', 'reject', 'Rejected')]
   assert.notEqual(classify(mixed).cause, 'app-bug')
 })

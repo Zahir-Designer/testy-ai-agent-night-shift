@@ -69,11 +69,11 @@ A longer fixed pause is not a repair. The test must wait for the real result.
 
 - **What** failed: the test, file and line.
 - **When** it was tested: start and finish times, and the round.
-- **How often:** passes and failures, alone and together.
+- **How often:** passes and failures, alone and together, the pass rate, and whether it fails frequently or occasionally.
 - **Under what conditions:** app version, browser, data and timing.
 - **Why:** the cause and the evidence for it.
 - **What changed:** the code before and after.
-- **Proof:** repeated runs of the repair, and the broken-app result.
+- **Proof:** repeated runs of the repair, the broken-app result, and the clean run chance before and after.
 - **What needs you:** one clear next action.
 
 Reports use plain English and lead with what needs the developer. They include failures, interruptions and anything TESTY could not work out. "It passed 20 of 20 runs" is allowed. "It is fixed forever" is not.
@@ -95,17 +95,43 @@ Reports use plain English and lead with what needs the developer. They include f
 
 ## 9. Night Shift rules we must meet
 
-- [ ] Tirion is the main coding tool. Other AI tools are listed in the README.
-- [ ] The agents run on Omega.
-- [ ] The repository is public, with a licence, a README and no secrets.
-- [ ] SonarQube's quality gate passes on `main`, and the gate is unchanged.
-- [ ] The agents work alone for at least 6 hours in a row, with a real log.
-- [ ] Stopping and restarting continues the same job without repeating finished work.
-- [ ] The video is 3 minutes or less and shows Tirion, the agents and the restart.
-- [ ] The feedback form is complete.
-- [ ] Everything is submitted by 23 December 2026, 11:59 p.m. IST.
+Checked against the [official rules, scorecard and FAQ](https://www.wemakedevs.org/hackathons/nightshift) on 23 December 2026, 3:30 a.m. IST. **Deadline: 23 December 2026, 11:59 p.m. IST.**
 
-Faked logs, staged demos or recycled projects mean disqualification.
+**Check this table before every push and before starting any new feature.** If a piece of work does not help a line here or protect the user, it waits. A line is "Done" only when the proof exists and can be opened.
+
+### Needed to qualify
+
+| Rule | Status | Proof, or what is missing |
+|---|---|---|
+| Built with Tirion as the main coding tool; other AI tools listed in the README | On track | Tirion's tasks are in `prompts/`. Codex and Claude Code are listed in the README. |
+| Agents run on Omega | Done | `crew/shift.mjs` runs each round as an Omega workflow. |
+| Code, agents and SonarQube project created during the event | Done | Git history and the SonarQube project. |
+| Public repository, open-source licence, README, no secrets | Done | MIT licence. Scan for secrets before every push. |
+| SonarQube gate passes on `main`, unchanged | **Not yet** | Failing on Security. We use SonarQube's standard "Sonar way" gate and never edit it. |
+| Agents work alone for 6 hours or more, with a timestamped log in `runs/` | **Not yet** | Only short trials so far. Answering an agent's question counts as touching it. |
+| Stop in the middle of a job, restart, and repeat no finished work | Built | Passes in an automated test. Still to be done for real and recorded. |
+| Demo video of 3 minutes or less | **Not yet** | Must show Tirion building, the agents working, the restart, the gate and the long run. |
+| Feedback form on Tirion and Omega | **Not yet** | The entrant completes it when submitting. |
+
+### What earns the points
+
+| Points | What judges look for | Where we stand |
+|---:|---|---|
+| 25 | Tirion is central, SonarQube issues are visibly found and fixed, and the gate passes on real code | The first 6 issues are fixed. The gate must pass. |
+| 25 | Clear agent roles, handoffs, saved progress, a long run and a readable log | Four roles work. The long run is missing. |
+| 20 | **Best level:** agents hand every code change to Tirion, and nothing merges until SonarQube passes it | Tirion writes every repair and a failed gate holds it. Still missing: SonarQube checking each repair on its own pull request. |
+| 20 | A real chore, and work that can be trusted | The broken-app proof, and honest "not sure" results. |
+| 10 | A clear video that shows both tools and the restart | Not started. |
+
+A tie is decided by the "work together" score, so the pull request step comes before extra features.
+
+### Judges may run it themselves
+
+For top finalists, judges repeat the stop and restart test. It must work on a clean computer from the README alone, with one command to start, one to resume, and a clear message when something is missing.
+
+### Honesty
+
+Faked logs, staged demos or recycled projects mean disqualification. The sample tests contain faults we put there on purpose, so the README, report and video must say so.
 
 ## 10. Competitors, and why TESTY is different
 
@@ -126,8 +152,66 @@ Finding flaky tests and opening pull requests is not unique. TESTY competes on *
 3. **It can say "your app is broken"** or "I don't know" instead of forcing a green result.
 4. **Free, open source and runs on the developer's own computer.** The AI model behind Tirion may still have its own cost and receives the test code it repairs.
 
+### Good ideas we use too
+
+| Idea | Seen in | How TESTY does it, simply |
+|---|---|---|
+| Run the repaired test many times | Datadog, CircleCI Chunk | 20 proof runs by default, including every condition that failed before. |
+| Name the kind of problem | Datadog | One plain sentence: shared data, checked too early, app bug, or not sure. |
+| Fix the cause, do not hide it | Trunk | Longer pauses and looser checks are rejected by code. |
+| Explain the repair in the pull request | CircleCI Chunk | What failed, why, what changed and the proof, in that order. |
+| Hand over a draft, not a finished merge | Datadog, Bitbucket | A draft pull request. The developer decides. |
+
 Never claim TESTY is the first or the only tool of its kind.
 
-## 11. Not in this version
+## 11. How our code must be written
+
+Code should read like a good story: the file name says what it is about, the first function tells the main plot, and the details come after it. A new developer should understand a file in one reading.
+
+1. **One job per file and per function.** If a description needs the word "and", split it.
+2. **Names say what things mean.** `failedAttempts`, not `arr2`.
+3. **Easy to follow.** No function may score above 15 on SonarQube's cognitive complexity, which measures how hard code is to follow. Return early instead of nesting.
+4. **Comments explain why,** not what the line already says.
+5. **Say it once.** Shared logic lives in one place.
+6. **Never trust input.** Check every value from a user, a file, the command line, a website or an AI before using it, especially file paths and web addresses.
+7. **Never hide an error.** Handle it with a clear message, or let it stop the step.
+8. **Built to grow.** A new cause, test runner or agent is added as a new module in a list, without editing the others. Limits and timings are settings, not numbers buried in code.
+9. **No finished work without a test.** A bug fix starts with a test that fails because of the bug.
+10. **Leave nothing behind.** No dead code, debug prints or unexplained "to do" notes.
+11. **SonarQube must stay clean.** Zero open issues on new code. Fix the cause; never switch off a rule or mark an issue as accepted to get a pass.
+
+No one can promise zero mistakes. These rules make mistakes rare, small and easy to find.
+
+## 12. What the research taught us
+
+### Paper 1: [Addressing Test Flakiness](https://carolin-brandt.de/publications/vegelien-icseseip26.pdf) (Exact and TU Delft, 2026)
+
+Researchers spent nine months on a company system with about 25,000 tests.
+
+| What they found | What TESTY does |
+|---|---|
+| They reran the same version of the code 26 to 32 times to measure flakiness. | Reruns the same version under recorded conditions, and never judges from one run. |
+| Tests failing more than 10% of the time were about a quarter of the flaky tests, but caused about 69% of blocked pipelines. | Labels each test **frequent** (fails 10% of runs or more) or **occasional** (less), and puts frequent ones first. |
+| A plain "flaky" label misleads people. | Always shows the pass rate and number of runs beside the label. |
+| The chance of a full run passing rose from 27% to about 95%. Seeing that number helped people act. | Reports the **clean run chance**: how often every test in the file passed, before and after the repair. |
+| One test leaving data behind can break another. | Names both: the test that changed the record and the test that suffered. |
+| Cleaning up one problem exposed 27 tests that had secretly relied on leftover data. | Runs the whole file after a repair, not just the repaired test. |
+| Causes combine and change over time. | Keeps testing all night, and says so when the conclusion changes. |
+
+### Paper 2: [AI-Driven Tools in Modern Software Quality Assurance](https://arxiv.org/pdf/2506.16586) (2025)
+
+Researchers gave AI agents working tests and deliberately broken ones.
+
+| What they found | What TESTY does |
+|---|---|
+| One AI model kept trying to "correct" the deliberately broken tests until they looked right, which can hide real failures. | This is why TESTY breaks the app on purpose and rejects a repair that still passes. |
+| Checking only the final screen is not enough. | Also reads the app's own record of what happened, in order. |
+| An agent got stuck repeating the same steps. | Limits time and number of calls, and waits longer after each failure. |
+| They recommend that every AI step explains its reasoning. | Saves the reason and evidence for every decision. |
+| They recommend checking tests by making small deliberate faults, called mutation testing. | The broken-app proof is a small, focused version of this. |
+
+These studies support TESTY's design. They do not prove that TESTY works: only its own recorded runs can.
+
+## 13. Not in this version
 
 Phone apps, app code repairs, automatic merging, and deployment.

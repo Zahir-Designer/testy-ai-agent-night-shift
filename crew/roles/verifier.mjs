@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { reviewPatch } from '../patch-review.mjs'
+import { DEFAULT_PROOF_RUNS, proofSeeds } from '../proof-seeds.mjs'
 import { SUSPECTS } from '../suspects.mjs'
 import { applyPatch, prepareWorkspace } from '../workspace.mjs'
 import { guarded, latestPatch, patrolKey, seedFor } from './common.mjs'
@@ -23,10 +24,13 @@ async function repeat(ctx, patch, kind, seeds, options, judge) {
   return runs
 }
 
-// The same file, the same whole-file run and the same seeds the Investigator used.
+// The same file and whole-file run the Investigator used, on every seed where it saw a failure,
+// then its other seeds, then new ones. Older shifts saved no `proofRuns`, so they get the default.
 function conditionSeeds(ctx, suspect) {
   const finding = ctx.ledger.get(`${patrolKey(ctx.patrol)}/investigator/${suspect.id}`)?.value
-  return finding?.seeds ?? Array.from({ length: ctx.config.repetitions }, (_, index) => seedFor(ctx.patrol, index + 1, ctx.config.repetitions))
+  const investigated = finding?.seeds ?? Array.from({ length: ctx.config.repetitions }, (_, index) => seedFor(ctx.patrol, index + 1, ctx.config.repetitions))
+  const failed = finding?.failedSeeds ?? [...new Set((finding?.failures ?? []).map(failure => failure.seed))]
+  return proofSeeds({ failed, investigated, total: ctx.config.proofRuns ?? DEFAULT_PROOF_RUNS, patrol: ctx.patrol })
 }
 
 async function verifyPatch(ctx, suspect, patch) {
@@ -49,6 +53,7 @@ async function verifyPatch(ctx, suspect, patch) {
     patchId: patch.id,
     status: reasons.length === 0 ? 'verified' : 'rejected',
     reasons,
+    proofSeeds: seeds,
     fixed: { passed: fixed.filter(run => run.ok).length, total: fixed.length },
     broken: { caught: broken.filter(run => run.ok).length, total: broken.length }
   }

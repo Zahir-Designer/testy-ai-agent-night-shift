@@ -95,6 +95,12 @@ test('a two-patrol shift: causes found, Tirion called once per repair, patches v
   const verifier = world.json('full', 'patrols/p002/verifier.json')
   assert.equal(verifier['shared-claim'].status, 'verified')
   assert.deepEqual(verifier['early-check'].broken, { caught: 3, total: 3 })
+  assert.equal(verifier['early-check'].fixed.total, 20, 'a repair is proved 20 times by default')
+  const investigated = world.json('full', 'patrols/p002/investigator.json')['early-check']
+  assert.ok(investigated.failedSeeds.length > 0 && investigated.failedSeeds.every(seed => verifier['early-check'].proofSeeds.includes(seed)), 'every seed that failed is proved again')
+  assert.deepEqual(verifier['early-check'].proofSeeds.slice(0, investigated.failedSeeds.length), investigated.failedSeeds)
+  assert.equal(world.json('full', 'patrols/p001/investigator.json')['shared-claim'].sharedRecord.suffered, 'reject moves a pending claim to Rejected')
+  assert.notEqual(world.json('full', 'patrols/p001/investigator.json')['shared-claim'].sharedRecord.changedBy, world.json('full', 'patrols/p001/investigator.json')['shared-claim'].sharedRecord.suffered)
   assert.equal(world.json('full', 'patrols/p002/gatekeeper.json').gate.status, 'not-configured')
   assert.equal(world.json('full', 'patrols/p002/gatekeeper.json').patches['shared-claim'].disposition, 'held')
   const diff = readFileSync(join(world.run('full'), 'patches/c0001-shared-claim.diff'), 'utf8')
@@ -102,6 +108,14 @@ test('a two-patrol shift: causes found, Tirion called once per repair, patches v
   const report = readFileSync(join(world.run('full'), 'morning-report.md'), 'utf8')
   for (const phrase of ['shared-data', 'early-check', 'app-bug', 'not-configured', 'held', 'Nothing was merged', 'do not edit the test']) assert.ok(report.includes(phrase), phrase)
   assert.ok(report.indexOf('## What needs you') < report.indexOf('## Time'), 'the report leads with what needs the developer')
+  assert.equal(report.match(/\*\*In plain words:\*\*/g).length, 3, 'every finding starts with a plain sentence')
+  assert.match(report, /- Together, "reject moves a pending claim to Rejected": passed 0 of 6 attempts \(0%\): \*\*every time\*\* \(6 failures in 6 attempts\)\./)
+  assert.match(report, /- Alone, "reject is saved and shown as Rejected": passed \d+ of 6 attempts \(\d+(\.\d)?%\): \*\*frequent\*\*/)
+  assert.match(report, /- Clean run chance before the repair: 0 of 6 whole-file runs had every test pass \(0%\)\./)
+  assert.match(report, /- Clean run chance after the repair: 20 of 20 proof runs had every test pass \(100%\)\./)
+  assert.match(report, /- Test that changed the record: "approve moves a pending claim to Approved"/)
+  assert.match(report, /- Test that suffered: "reject moves a pending claim to Rejected"/)
+  assert.ok(report.indexOf('app-bug.spec.mjs') < report.indexOf('shared-claim.spec.mjs'), 'app bugs come first in what needs you')
   assert.match(report, /- What failed: `sample\/early-check\.spec\.mjs`, line \d+/)
   assert.match(report, /- When: started \d{4}-\d\d-\d\dT[\d:.]+Z, finished \d{4}-[\d\-T:.Z]+; round 1, 2\./)
   assert.match(report, /- Conditions: app fixture [0-9a-f]{12}, browser chromium 0\.0\.0-fake, seeds 1-3, 4-6,/)
@@ -112,6 +126,16 @@ test('a two-patrol shift: causes found, Tirion called once per repair, patches v
   assert.match(readFileSync(join(world.run('full'), 'night-shift.log'), 'utf8'), /\d{4}-\d\d-\d\dT[\d:.]+Z \[Investigator\s*\]/)
   const everything = allText(world.run('full')).join('\n')
   assert.ok(!everything.includes(homedir()) && !everything.includes('super-secret-token-value'))
+}))
+
+test('--proof-runs sets how many times a repair is proved, and a failing seed is never dropped to fit', () => inWorld({}, async world => {
+  const { code, output } = await launch(world, ['--id', 'few', '--patrols', '1', '--proof-runs', '2', ...SHORT]).finished
+  assert.equal(code, 0, output)
+  const verifier = world.json('few', 'patrols/p001/verifier.json')
+  assert.deepEqual(world.json('few', 'patrols/p001/investigator.json')['early-check'].failedSeeds, [1, 3])
+  assert.equal(verifier['early-check'].fixed.total, 2, 'the two failing seeds fill both runs')
+  assert.equal(verifier['shared-claim'].fixed.total, 3, 'all three seeds failed together, so all three are proved again')
+  assert.equal(world.json('few', 'shift.json').config.proofRuns, 2)
 }))
 
 test('Tirion failing marks the repair needs-human, writes no patch, and backs off in the next patrol', () => inWorld({ FAKE_TIRION_MODE: 'fail' }, async world => {
@@ -159,7 +183,7 @@ test('after SIGKILL the same shift resumes from its last saved step: finished wo
   const first = launch(world, ['--id', 'plug', '--patrols', '1', ...SHORT])
   await waitFor(() => world.tirion().length === 2, 'both Tirion repairs to finish')
   const beforeKill = world.pw().length
-  await waitFor(() => world.pw().length >= beforeKill + 2, 'verification to start')
+  await waitFor(() => world.pw().length >= beforeKill + 8, 'several proof runs to finish')
   first.child.kill('SIGKILL')
   assert.equal((await first.finished).signal, 'SIGKILL')
   assert.equal(existsSync(join(world.run('plug'), 'shift.lock')), true, 'a killed process leaves its lock behind')
@@ -181,6 +205,11 @@ test('after SIGKILL the same shift resumes from its last saved step: finished wo
   // Roles that finished are skipped by the saved checkpoint; steps finished inside the interrupted role are reused.
   assert.ok(state.reusedSteps >= 1, `reused ${state.reusedSteps}`)
   assert.equal(state.patrols[0].status, 'complete')
+  const proof = world.json('plug', 'patrols/p001/verifier.json')['shared-claim']
+  assert.equal(proof.fixed.total, 20, 'the restart finished all 20 proof runs of the plan')
+  assert.equal(new Set(proof.proofSeeds).size, 20, 'no seed was planned twice')
+  const finishedProofRuns = readdirSync(join(world.run('plug'), 'steps/p001/verifier/c0001-shared-claim')).filter(name => name.startsWith('fixed-'))
+  assert.equal(finishedProofRuns.length, 20, 'every proof run is its own saved step')
   const report = readFileSync(join(world.run('plug'), 'morning-report.md'), 'utf8')
   assert.match(report, /stopped without notice/)
   assert.match(report, /not counted as work/)

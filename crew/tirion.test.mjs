@@ -44,6 +44,12 @@ test('a Tirion run that hangs is stopped at its time limit', () => withTirion('h
   assert.equal(result.timedOut, true)
 }))
 
+test('a bare program name is refused instead of being searched for on PATH', async () => {
+  const result = await runTirion({ settings: { bin: 'tirion', env: {} }, task: TASK, cwd: tmpdir(), timeoutMs: 5000 })
+  assert.equal(result.status, 'failed')
+  assert.match(result.error, /must be the full path/)
+})
+
 test('a missing Tirion program is a failed run, not a crash', () => withTirion('ok', async (settings, cwd) => {
   const result = await runTirion({ settings, task: TASK, cwd, timeoutMs: 5000 })
   assert.notEqual(result.status, 'succeeded')

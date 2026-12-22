@@ -5,6 +5,7 @@ import { AgentWorkflowRunner, OmegaRuntime } from '@future-agi/omega-core'
 import { createLog } from './log.mjs'
 import { acquireLock } from './lock.mjs'
 import { runPlaywright } from './playwright.mjs'
+import { DEFAULT_PROOF_RUNS } from './proof-seeds.mjs'
 import { createRedactor } from './redact.mjs'
 import { writeReport } from './report.mjs'
 import { guard, readGate } from './roles/gatekeeper.mjs'
@@ -24,6 +25,7 @@ const DEFAULTS = {
   intervalMs: 15 * MINUTE_MS,
   repetitions: 6,
   maxPatrols: null,
+  proofRuns: DEFAULT_PROOF_RUNS,
   maxTirionCalls: 6,
   tirionTimeoutMs: 15 * MINUTE_MS,
   heartbeatMs: 5000

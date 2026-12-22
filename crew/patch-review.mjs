@@ -9,11 +9,13 @@ const FORBIDDEN_ADDITIONS = [
 ]
 // A fixed pause is not a repair (rule book section 5): the repaired test must wait for the real result.
 const FIXED_PAUSE = /\bwaitForTimeout\s*\(|\bsetTimeout\s*\(|\bsetInterval\s*\(|\bsleep\s*\(|\bwait\s*\(\s*\d|\bdelay\s*\(\s*\d/
-const OUTCOME = /\.(?:toHaveText|toBe|toEqual|toStrictEqual|toContain|toMatch|toHaveValue)\(\s*(['"`])((?:(?!\1).)*)\1/g
-const TITLE = /\btest\(\s*(['"`])((?:(?!\1).)*)\1/g
+// A string literal is matched one quote style at a time (single, double, backtick), so no part of
+// the text can be scanned twice; the captured text is in the first group that matched.
+const OUTCOME = /\.(?:toHaveText|toBe|toEqual|toStrictEqual|toContain|toMatch|toHaveValue)\(\s*(?:'([^']*)'|"([^"]*)"|`([^`]*)`)/g
+const TITLE = /\btest\(\s*(?:'([^']*)'|"([^"]*)"|`([^`]*)`)/g
 const ASSERTION = /\bexpect(?:\.poll)?\(/g
 
-const literals = (text, pattern) => new Set([...text.matchAll(pattern)].map(match => match[2]))
+const literals = (text, pattern) => new Set([...text.matchAll(pattern)].map(match => match[1] ?? match[2] ?? match[3]))
 const countOf = (text, pattern) => [...text.matchAll(pattern)].length
 
 export function changedFiles(diff) {
@@ -43,9 +45,14 @@ function preservedViolations(original, patched) {
   return violations
 }
 
+function withoutLineComment(line) {
+  const start = line.indexOf('//')
+  return start === -1 ? line : line.slice(0, start)
+}
+
 // Checks the whole repaired file, so a pause the patch keeps counts as much as one it adds.
 function pauseViolations(patched) {
-  return patched.split('\n').some(line => FIXED_PAUSE.test(line.replace(/\/\/.*$/, ''))) ? ['adds or keeps a fixed pause (waitForTimeout or setTimeout); wait for the real result instead'] : []
+  return patched.split('\n').some(line => FIXED_PAUSE.test(withoutLineComment(line))) ? ['adds or keeps a fixed pause (waitForTimeout or setTimeout); wait for the real result instead'] : []
 }
 
 // `suspectPath` is the one file a patch may change, relative to the repository root.

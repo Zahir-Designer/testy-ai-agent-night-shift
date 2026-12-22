@@ -1,6 +1,7 @@
 import { execFile, spawn } from 'node:child_process'
 import { cp, mkdir, rm, symlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import { findProgram, minimalEnvironment } from './programs.mjs'
 
 const COPIED = ['sample', 'demo']
 const ARTIFACTS = ['test-results', 'playwright-report']
@@ -28,7 +29,7 @@ export async function prepareWorkspace(repoRoot, dir) {
 
 function run(command, args, options, input) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { ...options, stdio: ['pipe', 'pipe', 'pipe'] })
+    const child = spawn(findProgram(command), args, { ...options, env: minimalEnvironment(), stdio: ['pipe', 'pipe', 'pipe'] })
     const out = []
     child.stdout.on('data', chunk => out.push(chunk))
     child.stderr.on('data', chunk => out.push(chunk))
@@ -49,7 +50,7 @@ export async function createPatch(dir) {
   for (const name of ARTIFACTS) await rm(join(dir, 'patched', 'sample', name), { recursive: true, force: true })
   const args = ['-c', 'core.quotepath=off', 'diff', '--no-index', '--no-ext-diff', '--no-color', '--', 'pristine', 'patched']
   const stdout = await new Promise((resolve, reject) => {
-    execFile('git', args, { cwd: dir, maxBuffer: MAX_BUFFER }, (error, out) => {
+    execFile(findProgram('git'), args, { cwd: dir, env: minimalEnvironment(), maxBuffer: MAX_BUFFER }, (error, out) => {
       if (error && error.code !== 1) reject(error)
       else resolve(out)
     })

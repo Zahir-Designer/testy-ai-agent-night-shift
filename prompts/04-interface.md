@@ -1,4 +1,4 @@
-# Tirion task 3: the TESTY interface and pull request step
+# Tirion task 4: the TESTY interface
 
 Read README.md, prompts/02-night-crew.md, crew/ and console/ first. Plan, then build. The user is new to testing, so every screen uses short, plain English.
 
@@ -24,9 +24,6 @@ A design check flagged these in console/public/. The redesign must not carry the
 - the cream page background; choose a deliberate palette that suits a developer tool.
 
 Read TESTY_RULES.md first. It is the authority for behavior and wording.
-
-## Pull request step
-Add a Publisher after the Verifier. It is off unless TESTY_GITHUB_REPO is set and publishing is enabled. It commits only the verified test change to a branch named `testy/<finding-id>`, pushes that branch and opens one draft pull request holding the evidence. A stable finding ID and saved PR reference prevent duplicates after a restart. The Gatekeeper then reads the SonarQube result for that pull request and records ready for review or on hold. Never push to main, never merge, never force push. Use the installed gh CLI without reading or logging its token.
 
 ## Limits
 Do not push, publish or open a pull request during this build; test with fakes. Do not contact external websites. Small modules that pass SonarQube, with tests for new behavior. Update README.md with installation and use. Finish with what passed, what failed and exact commands.

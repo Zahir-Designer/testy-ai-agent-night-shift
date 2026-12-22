@@ -41,10 +41,18 @@ function sharedDataReason({ aloneFailed, togetherFailed }) {
   return `Every test passed alone. Together, "${togetherFailed[0].test}" opened claim #${example.claimId} after "${example.decidedBy}" had already ${example.action}d it (it showed ${example.seenStatus}).`
 }
 
+// The two tests are separate fields: the one that changed the record and the one that suffered from it.
+function sharedRecord({ togetherFailed }) {
+  const row = togetherFailed.find(item => item.markers.sharedClaim)
+  const { claimId, action, seenStatus, decidedBy } = row.markers.sharedClaim
+  return { sharedRecord: { claimId, action, seenStatus, changedBy: decidedBy, suffered: row.test } }
+}
+
+// [cause, reason when the evidence supports it, extra facts to keep with the finding]
 const RULES = [
   ['app-bug', appBugReason],
   ['early-check', earlyCheckReason],
-  ['shared-data', sharedDataReason]
+  ['shared-data', sharedDataReason, sharedRecord]
 ]
 
 function inconclusive(reason, counts) {
@@ -62,9 +70,9 @@ export function classify(rows, { minAttempts = MIN_ATTEMPTS } = {}) {
   if (evidence.aloneFailed.length === 0 && evidence.togetherFailed.length === 0) {
     return inconclusive('No failure was observed in any attempt, so there is nothing to explain yet.', counts)
   }
-  for (const [cause, rule] of RULES) {
+  for (const [cause, rule, details] of RULES) {
     const reason = rule(evidence)
-    if (reason) return { cause, reason, counts }
+    if (reason) return { cause, reason, counts, ...details?.(evidence) }
   }
   return inconclusive('Failures were observed but the app log does not explain all of them.', counts)
 }
