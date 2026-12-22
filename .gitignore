@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.omega/
+.testy/
+playwright-report/
+test-results/
+.DS_Store

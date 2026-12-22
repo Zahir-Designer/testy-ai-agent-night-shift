@@ -1,0 +1,36 @@
+{
+  "id": "2026-12-22T20-49-36-583Z-3b0db56d",
+  "attempts": 2,
+  "status": "complete",
+  "startedAt": "2026-12-22T20:49:36.584Z",
+  "fixture": "bundled expense fixture",
+  "fixtureHash": "789c9a72078d455536ea5c5b1fb40281f0b9de7ff6062addd2fa7dbf64196536",
+  "browser": "159.0.8154.113",
+  "result": {
+    "verified": true,
+    "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+    "counts": {
+      "fresh-reject": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "shared": {
+        "total": 8,
+        "passed": 4,
+        "failed": 4
+      },
+      "isolated": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "broken-reject": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      }
+    }
+  },
+  "endedAt": "2026-12-22T20:49:39.795Z"
+}

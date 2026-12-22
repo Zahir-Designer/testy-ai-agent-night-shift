@@ -1,0 +1,24 @@
+{"at":"2026-12-22T20:49:36.764Z","message":"workflow.started"}
+{"at":"2026-12-22T20:49:36.766Z","message":"workflow.superstep.started"}
+{"at":"2026-12-22T20:49:36.767Z","message":"workflow.step.started · investigator"}
+{"at":"2026-12-22T20:49:37.232Z","message":"Completed fresh-reject-1-reject: 1/1 assertions passed"}
+{"at":"2026-12-22T20:49:37.648Z","message":"Completed shared-1-approve-reject: 1/2 assertions passed"}
+{"at":"2026-12-22T20:49:37.883Z","message":"Completed shared-1-reject-approve: 1/2 assertions passed"}
+{"at":"2026-12-22T20:49:38.040Z","message":"Completed fresh-reject-2-reject: 1/1 assertions passed"}
+{"at":"2026-12-22T20:49:38.281Z","message":"Completed shared-2-approve-reject: 1/2 assertions passed"}
+{"at":"2026-12-22T20:49:38.539Z","message":"Completed shared-2-reject-approve: 1/2 assertions passed"}
+{"at":"2026-12-22T20:49:38.547Z","message":"Handoff: investigator evidence saved; verifier checks isolation and negative control"}
+{"at":"2026-12-22T20:49:38.548Z","message":"workflow.step.finished · investigator"}
+{"at":"2026-12-22T20:49:38.550Z","message":"workflow.checkpointed"}
+{"at":"2026-12-22T20:49:38.552Z","message":"workflow.superstep.started"}
+{"at":"2026-12-22T20:49:38.552Z","message":"workflow.step.started · verifier"}
+{"at":"2026-12-22T20:49:38.783Z","message":"Completed isolated-1-approve-reject: 2/2 assertions passed"}
+{"at":"2026-12-22T20:49:39.009Z","message":"Completed isolated-1-reject-approve: 2/2 assertions passed"}
+{"at":"2026-12-22T20:49:39.159Z","message":"Completed broken-reject-1-reject: 0/1 assertions passed"}
+{"at":"2026-12-22T20:49:39.394Z","message":"Completed isolated-2-approve-reject: 2/2 assertions passed"}
+{"at":"2026-12-22T20:49:39.634Z","message":"Completed isolated-2-reject-approve: 2/2 assertions passed"}
+{"at":"2026-12-22T20:49:39.787Z","message":"Completed broken-reject-2-reject: 0/1 assertions passed"}
+{"at":"2026-12-22T20:49:39.791Z","message":"workflow.step.finished · verifier"}
+{"at":"2026-12-22T20:49:39.792Z","message":"workflow.checkpointed"}
+{"at":"2026-12-22T20:49:39.792Z","message":"workflow.checkpointed"}
+{"at":"2026-12-22T20:49:39.794Z","message":"workflow.finished"}

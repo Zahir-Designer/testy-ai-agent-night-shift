@@ -1,0 +1,38 @@
+[
+  {
+    "evidenceId": "isolated-2-reject-approve-0",
+    "setup": "isolated",
+    "repetition": 2,
+    "fixture": "isolated-2-reject-approve",
+    "claimId": 1,
+    "action": "reject",
+    "order": [
+      "reject",
+      "approve"
+    ],
+    "position": 1,
+    "expected": "Rejected",
+    "observed": "Rejected",
+    "result": "pass",
+    "expectedFailure": false,
+    "at": "2026-12-22T20:49:39.567Z"
+  },
+  {
+    "evidenceId": "isolated-2-reject-approve-1",
+    "setup": "isolated",
+    "repetition": 2,
+    "fixture": "isolated-2-reject-approve",
+    "claimId": 2,
+    "action": "approve",
+    "order": [
+      "reject",
+      "approve"
+    ],
+    "position": 2,
+    "expected": "Approved",
+    "observed": "Approved",
+    "result": "pass",
+    "expectedFailure": false,
+    "at": "2026-12-22T20:49:39.634Z"
+  }
+]

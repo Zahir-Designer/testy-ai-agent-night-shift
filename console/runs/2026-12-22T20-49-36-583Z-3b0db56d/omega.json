@@ -1,0 +1,787 @@
+{
+  "id": "workflow_run_2250c1e0-44a7-43ee-bc31-21110ae9dd13",
+  "workflowId": "testy-local-v1",
+  "traceId": "trace_3fca6e21-0953-4a7d-b9f3-da6c4bab99e5",
+  "status": "succeeded",
+  "startedAt": "2026-12-22T20:49:36.763Z",
+  "endedAt": "2026-12-22T20:49:39.792Z",
+  "supersteps": 2,
+  "output": {
+    "id": "tool_call_10989cd1-4e83-4240-b48e-e89d3f65cd58",
+    "name": "verifier",
+    "ok": true,
+    "content": {
+      "verified": true,
+      "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+      "counts": {
+        "fresh-reject": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0
+        },
+        "shared": {
+          "total": 8,
+          "passed": 4,
+          "failed": 4
+        },
+        "isolated": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0
+        },
+        "broken-reject": {
+          "total": 2,
+          "passed": 0,
+          "failed": 2
+        }
+      }
+    },
+    "metadata": {
+      "durationMs": 1238,
+      "annotations": {
+        "risk": "low",
+        "idempotent": true
+      }
+    }
+  },
+  "steps": [
+    {
+      "nodeId": "investigator",
+      "kind": "tool",
+      "status": "succeeded",
+      "superstep": 0,
+      "startedAt": "2026-12-22T20:49:36.767Z",
+      "endedAt": "2026-12-22T20:49:38.548Z",
+      "input": {
+        "runId": "2026-12-22T20-49-36-583Z-3b0db56d"
+      },
+      "output": {
+        "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+        "name": "investigator",
+        "ok": true,
+        "content": {
+          "evidence": "investigator.json",
+          "counts": {
+            "total": 10,
+            "passed": 6,
+            "failed": 4
+          }
+        },
+        "metadata": {
+          "durationMs": 1775,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "toolResult": {
+        "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+        "name": "investigator",
+        "ok": true,
+        "content": {
+          "evidence": "investigator.json",
+          "counts": {
+            "total": 10,
+            "passed": 6,
+            "failed": 4
+          }
+        },
+        "metadata": {
+          "durationMs": 1775,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      }
+    },
+    {
+      "nodeId": "verifier",
+      "kind": "tool",
+      "status": "succeeded",
+      "superstep": 1,
+      "startedAt": "2026-12-22T20:49:38.552Z",
+      "endedAt": "2026-12-22T20:49:39.791Z",
+      "input": {
+        "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+        "name": "investigator",
+        "ok": true,
+        "content": {
+          "evidence": "investigator.json",
+          "counts": {
+            "total": 10,
+            "passed": 6,
+            "failed": 4
+          }
+        },
+        "metadata": {
+          "durationMs": 1775,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "output": {
+        "id": "tool_call_10989cd1-4e83-4240-b48e-e89d3f65cd58",
+        "name": "verifier",
+        "ok": true,
+        "content": {
+          "verified": true,
+          "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+          "counts": {
+            "fresh-reject": {
+              "total": 2,
+              "passed": 2,
+              "failed": 0
+            },
+            "shared": {
+              "total": 8,
+              "passed": 4,
+              "failed": 4
+            },
+            "isolated": {
+              "total": 8,
+              "passed": 8,
+              "failed": 0
+            },
+            "broken-reject": {
+              "total": 2,
+              "passed": 0,
+              "failed": 2
+            }
+          }
+        },
+        "metadata": {
+          "durationMs": 1238,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "toolResult": {
+        "id": "tool_call_10989cd1-4e83-4240-b48e-e89d3f65cd58",
+        "name": "verifier",
+        "ok": true,
+        "content": {
+          "verified": true,
+          "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+          "counts": {
+            "fresh-reject": {
+              "total": 2,
+              "passed": 2,
+              "failed": 0
+            },
+            "shared": {
+              "total": 8,
+              "passed": 4,
+              "failed": 4
+            },
+            "isolated": {
+              "total": 8,
+              "passed": 8,
+              "failed": 0
+            },
+            "broken-reject": {
+              "total": 2,
+              "passed": 0,
+              "failed": 2
+            }
+          }
+        },
+        "metadata": {
+          "durationMs": 1238,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "workflow_checkpoint_4486019e-ef43-4ce9-80ca-dd0312e2aaeb",
+      "phase": "after_superstep",
+      "superstep": 0,
+      "createdAt": "2026-12-22T20:49:38.550Z",
+      "completedNodeIds": [
+        "investigator"
+      ],
+      "scheduledNodeIds": [
+        "investigator"
+      ],
+      "matchedEdgeIds": [
+        "handoff"
+      ],
+      "nextNodeIds": [
+        "verifier"
+      ],
+      "state": {
+        "input": {
+          "runId": "2026-12-22T20-49-36-583Z-3b0db56d"
+        },
+        "nodes": {
+          "investigator": {
+            "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+            "name": "investigator",
+            "ok": true,
+            "content": {
+              "evidence": "investigator.json",
+              "counts": {
+                "total": 10,
+                "passed": 6,
+                "failed": 4
+              }
+            },
+            "metadata": {
+              "durationMs": 1775,
+              "annotations": {
+                "risk": "low",
+                "idempotent": true
+              }
+            }
+          }
+        },
+        "steps": [
+          {
+            "nodeId": "investigator",
+            "kind": "tool",
+            "status": "succeeded",
+            "superstep": 0,
+            "startedAt": "2026-12-22T20:49:36.767Z",
+            "endedAt": "2026-12-22T20:49:38.548Z",
+            "input": {
+              "runId": "2026-12-22T20-49-36-583Z-3b0db56d"
+            },
+            "output": {
+              "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+              "name": "investigator",
+              "ok": true,
+              "content": {
+                "evidence": "investigator.json",
+                "counts": {
+                  "total": 10,
+                  "passed": 6,
+                  "failed": 4
+                }
+              },
+              "metadata": {
+                "durationMs": 1775,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            },
+            "toolResult": {
+              "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+              "name": "investigator",
+              "ok": true,
+              "content": {
+                "evidence": "investigator.json",
+                "counts": {
+                  "total": 10,
+                  "passed": 6,
+                  "failed": 4
+                }
+              },
+              "metadata": {
+                "durationMs": 1775,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      "graphFingerprint": "79bcbd55f9f0dead1538fc40dc3eae673d538f576e3a10c69d32bf7c9b32944d"
+    },
+    {
+      "id": "workflow_checkpoint_436b8b7d-e13c-4670-a101-15d151382d88",
+      "phase": "after_superstep",
+      "superstep": 1,
+      "createdAt": "2026-12-22T20:49:39.791Z",
+      "completedNodeIds": [
+        "investigator",
+        "verifier"
+      ],
+      "scheduledNodeIds": [
+        "investigator",
+        "verifier"
+      ],
+      "matchedEdgeIds": [
+        "handoff"
+      ],
+      "nextNodeIds": [],
+      "state": {
+        "input": {
+          "runId": "2026-12-22T20-49-36-583Z-3b0db56d"
+        },
+        "nodes": {
+          "investigator": {
+            "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+            "name": "investigator",
+            "ok": true,
+            "content": {
+              "evidence": "investigator.json",
+              "counts": {
+                "total": 10,
+                "passed": 6,
+                "failed": 4
+              }
+            },
+            "metadata": {
+              "durationMs": 1775,
+              "annotations": {
+                "risk": "low",
+                "idempotent": true
+              }
+            }
+          },
+          "verifier": {
+            "id": "tool_call_10989cd1-4e83-4240-b48e-e89d3f65cd58",
+            "name": "verifier",
+            "ok": true,
+            "content": {
+              "verified": true,
+              "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+              "counts": {
+                "fresh-reject": {
+                  "total": 2,
+                  "passed": 2,
+                  "failed": 0
+                },
+                "shared": {
+                  "total": 8,
+                  "passed": 4,
+                  "failed": 4
+                },
+                "isolated": {
+                  "total": 8,
+                  "passed": 8,
+                  "failed": 0
+                },
+                "broken-reject": {
+                  "total": 2,
+                  "passed": 0,
+                  "failed": 2
+                }
+              }
+            },
+            "metadata": {
+              "durationMs": 1238,
+              "annotations": {
+                "risk": "low",
+                "idempotent": true
+              }
+            }
+          }
+        },
+        "steps": [
+          {
+            "nodeId": "investigator",
+            "kind": "tool",
+            "status": "succeeded",
+            "superstep": 0,
+            "startedAt": "2026-12-22T20:49:36.767Z",
+            "endedAt": "2026-12-22T20:49:38.548Z",
+            "input": {
+              "runId": "2026-12-22T20-49-36-583Z-3b0db56d"
+            },
+            "output": {
+              "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+              "name": "investigator",
+              "ok": true,
+              "content": {
+                "evidence": "investigator.json",
+                "counts": {
+                  "total": 10,
+                  "passed": 6,
+                  "failed": 4
+                }
+              },
+              "metadata": {
+                "durationMs": 1775,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            },
+            "toolResult": {
+              "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+              "name": "investigator",
+              "ok": true,
+              "content": {
+                "evidence": "investigator.json",
+                "counts": {
+                  "total": 10,
+                  "passed": 6,
+                  "failed": 4
+                }
+              },
+              "metadata": {
+                "durationMs": 1775,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            }
+          },
+          {
+            "nodeId": "verifier",
+            "kind": "tool",
+            "status": "succeeded",
+            "superstep": 1,
+            "startedAt": "2026-12-22T20:49:38.552Z",
+            "endedAt": "2026-12-22T20:49:39.791Z",
+            "input": {
+              "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+              "name": "investigator",
+              "ok": true,
+              "content": {
+                "evidence": "investigator.json",
+                "counts": {
+                  "total": 10,
+                  "passed": 6,
+                  "failed": 4
+                }
+              },
+              "metadata": {
+                "durationMs": 1775,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            },
+            "output": {
+              "id": "tool_call_10989cd1-4e83-4240-b48e-e89d3f65cd58",
+              "name": "verifier",
+              "ok": true,
+              "content": {
+                "verified": true,
+                "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+                "counts": {
+                  "fresh-reject": {
+                    "total": 2,
+                    "passed": 2,
+                    "failed": 0
+                  },
+                  "shared": {
+                    "total": 8,
+                    "passed": 4,
+                    "failed": 4
+                  },
+                  "isolated": {
+                    "total": 8,
+                    "passed": 8,
+                    "failed": 0
+                  },
+                  "broken-reject": {
+                    "total": 2,
+                    "passed": 0,
+                    "failed": 2
+                  }
+                }
+              },
+              "metadata": {
+                "durationMs": 1238,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            },
+            "toolResult": {
+              "id": "tool_call_10989cd1-4e83-4240-b48e-e89d3f65cd58",
+              "name": "verifier",
+              "ok": true,
+              "content": {
+                "verified": true,
+                "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+                "counts": {
+                  "fresh-reject": {
+                    "total": 2,
+                    "passed": 2,
+                    "failed": 0
+                  },
+                  "shared": {
+                    "total": 8,
+                    "passed": 4,
+                    "failed": 4
+                  },
+                  "isolated": {
+                    "total": 8,
+                    "passed": 8,
+                    "failed": 0
+                  },
+                  "broken-reject": {
+                    "total": 2,
+                    "passed": 0,
+                    "failed": 2
+                  }
+                }
+              },
+              "metadata": {
+                "durationMs": 1238,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      "graphFingerprint": "79bcbd55f9f0dead1538fc40dc3eae673d538f576e3a10c69d32bf7c9b32944d"
+    },
+    {
+      "id": "workflow_checkpoint_444be4fa-8e72-4a2a-8456-8940eb2067d1",
+      "phase": "finished",
+      "superstep": 1,
+      "createdAt": "2026-12-22T20:49:39.792Z",
+      "completedNodeIds": [
+        "investigator",
+        "verifier"
+      ],
+      "scheduledNodeIds": [
+        "investigator",
+        "verifier"
+      ],
+      "matchedEdgeIds": [
+        "handoff"
+      ],
+      "nextNodeIds": [],
+      "state": {
+        "input": {
+          "runId": "2026-12-22T20-49-36-583Z-3b0db56d"
+        },
+        "nodes": {
+          "investigator": {
+            "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+            "name": "investigator",
+            "ok": true,
+            "content": {
+              "evidence": "investigator.json",
+              "counts": {
+                "total": 10,
+                "passed": 6,
+                "failed": 4
+              }
+            },
+            "metadata": {
+              "durationMs": 1775,
+              "annotations": {
+                "risk": "low",
+                "idempotent": true
+              }
+            }
+          },
+          "verifier": {
+            "id": "tool_call_10989cd1-4e83-4240-b48e-e89d3f65cd58",
+            "name": "verifier",
+            "ok": true,
+            "content": {
+              "verified": true,
+              "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+              "counts": {
+                "fresh-reject": {
+                  "total": 2,
+                  "passed": 2,
+                  "failed": 0
+                },
+                "shared": {
+                  "total": 8,
+                  "passed": 4,
+                  "failed": 4
+                },
+                "isolated": {
+                  "total": 8,
+                  "passed": 8,
+                  "failed": 0
+                },
+                "broken-reject": {
+                  "total": 2,
+                  "passed": 0,
+                  "failed": 2
+                }
+              }
+            },
+            "metadata": {
+              "durationMs": 1238,
+              "annotations": {
+                "risk": "low",
+                "idempotent": true
+              }
+            }
+          }
+        },
+        "steps": [
+          {
+            "nodeId": "investigator",
+            "kind": "tool",
+            "status": "succeeded",
+            "superstep": 0,
+            "startedAt": "2026-12-22T20:49:36.767Z",
+            "endedAt": "2026-12-22T20:49:38.548Z",
+            "input": {
+              "runId": "2026-12-22T20-49-36-583Z-3b0db56d"
+            },
+            "output": {
+              "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+              "name": "investigator",
+              "ok": true,
+              "content": {
+                "evidence": "investigator.json",
+                "counts": {
+                  "total": 10,
+                  "passed": 6,
+                  "failed": 4
+                }
+              },
+              "metadata": {
+                "durationMs": 1775,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            },
+            "toolResult": {
+              "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+              "name": "investigator",
+              "ok": true,
+              "content": {
+                "evidence": "investigator.json",
+                "counts": {
+                  "total": 10,
+                  "passed": 6,
+                  "failed": 4
+                }
+              },
+              "metadata": {
+                "durationMs": 1775,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            }
+          },
+          {
+            "nodeId": "verifier",
+            "kind": "tool",
+            "status": "succeeded",
+            "superstep": 1,
+            "startedAt": "2026-12-22T20:49:38.552Z",
+            "endedAt": "2026-12-22T20:49:39.791Z",
+            "input": {
+              "id": "tool_call_9092da89-c833-41fb-b77b-fec64e0fa132",
+              "name": "investigator",
+              "ok": true,
+              "content": {
+                "evidence": "investigator.json",
+                "counts": {
+                  "total": 10,
+                  "passed": 6,
+                  "failed": 4
+                }
+              },
+              "metadata": {
+                "durationMs": 1775,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            },
+            "output": {
+              "id": "tool_call_10989cd1-4e83-4240-b48e-e89d3f65cd58",
+              "name": "verifier",
+              "ok": true,
+              "content": {
+                "verified": true,
+                "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+                "counts": {
+                  "fresh-reject": {
+                    "total": 2,
+                    "passed": 2,
+                    "failed": 0
+                  },
+                  "shared": {
+                    "total": 8,
+                    "passed": 4,
+                    "failed": 4
+                  },
+                  "isolated": {
+                    "total": 8,
+                    "passed": 8,
+                    "failed": 0
+                  },
+                  "broken-reject": {
+                    "total": 2,
+                    "passed": 0,
+                    "failed": 2
+                  }
+                }
+              },
+              "metadata": {
+                "durationMs": 1238,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            },
+            "toolResult": {
+              "id": "tool_call_10989cd1-4e83-4240-b48e-e89d3f65cd58",
+              "name": "verifier",
+              "ok": true,
+              "content": {
+                "verified": true,
+                "nextAction": "Change the test setup: create a fresh pending claim for each test. Keep Approved and Rejected expectations unchanged.",
+                "counts": {
+                  "fresh-reject": {
+                    "total": 2,
+                    "passed": 2,
+                    "failed": 0
+                  },
+                  "shared": {
+                    "total": 8,
+                    "passed": 4,
+                    "failed": 4
+                  },
+                  "isolated": {
+                    "total": 8,
+                    "passed": 8,
+                    "failed": 0
+                  },
+                  "broken-reject": {
+                    "total": 2,
+                    "passed": 0,
+                    "failed": 2
+                  }
+                }
+              },
+              "metadata": {
+                "durationMs": 1238,
+                "annotations": {
+                  "risk": "low",
+                  "idempotent": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      "graphFingerprint": "79bcbd55f9f0dead1538fc40dc3eae673d538f576e3a10c69d32bf7c9b32944d"
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+[
+  {
+    "evidenceId": "fresh-reject-1-reject-0",
+    "setup": "fresh-reject",
+    "repetition": 1,
+    "fixture": "fresh-reject-1-reject",
+    "claimId": 1,
+    "action": "reject",
+    "order": [
+      "reject"
+    ],
+    "position": 1,
+    "expected": "Rejected",
+    "observed": "Rejected",
+    "result": "pass",
+    "expectedFailure": false,
+    "at": "2026-12-22T20:49:37.232Z"
+  },
+  {
+    "evidenceId": "shared-1-approve-reject-0",
+    "setup": "shared",
+    "repetition": 1,
+    "fixture": "shared-1-approve-reject",
+    "claimId": 1,
+    "action": "approve",
+    "order": [
+      "approve",
+      "reject"
+    ],
+    "position": 1,
+    "expected": "Approved",
+    "observed": "Approved",
+    "result": "pass",
+    "expectedFailure": true,
+    "at": "2026-12-22T20:49:37.586Z"
+  },
+  {
+    "evidenceId": "shared-1-approve-reject-1",
+    "setup": "shared",
+    "repetition": 1,
+    "fixture": "shared-1-approve-reject",
+    "claimId": 1,
+    "action": "reject",
+    "order": [
+      "approve",
+      "reject"
+    ],
+    "position": 2,
+    "expected": "Rejected",
+    "observed": "Approved",
+    "result": "test-failure",
+    "expectedFailure": true,
+    "at": "2026-12-22T20:49:37.648Z"
+  },
+  {
+    "evidenceId": "shared-1-reject-approve-0",
+    "setup": "shared",
+    "repetition": 1,
+    "fixture": "shared-1-reject-approve",
+    "claimId": 1,
+    "action": "reject",
+    "order": [
+      "reject",
+      "approve"
+    ],
+    "position": 1,
+    "expected": "Rejected",
+    "observed": "Rejected",
+    "result": "pass",
+    "expectedFailure": true,
+    "at": "2026-12-22T20:49:37.825Z"
+  },
+  {
+    "evidenceId": "shared-1-reject-approve-1",
+    "setup": "shared",
+    "repetition": 1,
+    "fixture": "shared-1-reject-approve",
+    "claimId": 1,
+    "action": "approve",
+    "order": [
+      "reject",
+      "approve"
+    ],
+    "position": 2,
+    "expected": "Approved",
+    "observed": "Rejected",
+    "result": "test-failure",
+    "expectedFailure": true,
+    "at": "2026-12-22T20:49:37.883Z"
+  },
+  {
+    "evidenceId": "fresh-reject-2-reject-0",
+    "setup": "fresh-reject",
+    "repetition": 2,
+    "fixture": "fresh-reject-2-reject",
+    "claimId": 1,
+    "action": "reject",
+    "order": [
+      "reject"
+    ],
+    "position": 1,
+    "expected": "Rejected",
+    "observed": "Rejected",
+    "result": "pass",
+    "expectedFailure": false,
+    "at": "2026-12-22T20:49:38.039Z"
+  },
+  {
+    "evidenceId": "shared-2-approve-reject-0",
+    "setup": "shared",
+    "repetition": 2,
+    "fixture": "shared-2-approve-reject",
+    "claimId": 1,
+    "action": "approve",
+    "order": [
+      "approve",
+      "reject"
+    ],
+    "position": 1,
+    "expected": "Approved",
+    "observed": "Approved",
+    "result": "pass",
+    "expectedFailure": true,
+    "at": "2026-12-22T20:49:38.221Z"
+  },
+  {
+    "evidenceId": "shared-2-approve-reject-1",
+    "setup": "shared",
+    "repetition": 2,
+    "fixture": "shared-2-approve-reject",
+    "claimId": 1,
+    "action": "reject",
+    "order": [
+      "approve",
+      "reject"
+    ],
+    "position": 2,
+    "expected": "Rejected",
+    "observed": "Approved",
+    "result": "test-failure",
+    "expectedFailure": true,
+    "at": "2026-12-22T20:49:38.281Z"
+  },
+  {
+    "evidenceId": "shared-2-reject-approve-0",
+    "setup": "shared",
+    "repetition": 2,
+    "fixture": "shared-2-reject-approve",
+    "claimId": 1,
+    "action": "reject",
+    "order": [
+      "reject",
+      "approve"
+    ],
+    "position": 1,
+    "expected": "Rejected",
+    "observed": "Rejected",
+    "result": "pass",
+    "expectedFailure": true,
+    "at": "2026-12-22T20:49:38.473Z"
+  },
+  {
+    "evidenceId": "shared-2-reject-approve-1",
+    "setup": "shared",
+    "repetition": 2,
+    "fixture": "shared-2-reject-approve",
+    "claimId": 1,
+    "action": "approve",
+    "order": [
+      "reject",
+      "approve"
+    ],
+    "position": 2,
+    "expected": "Approved",
+    "observed": "Rejected",
+    "result": "test-failure",
+    "expectedFailure": true,
+    "at": "2026-12-22T20:49:38.539Z"
+  }
+]

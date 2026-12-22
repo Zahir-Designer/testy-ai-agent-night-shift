@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TESTY · Expense test investigation</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="TESTY home">TESTY<span>Night Shift</span></a>
+    <nav aria-label="Report sections"><a href="#finding">Finding</a><a href="#evidence-title">Evidence</a><a href="#handover">Report</a></nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div><p class="eyebrow">Browser tests / Expense app</p><h1 id="title">Expense test<br><em>investigation</em></h1>
+        <p class="dek">Two tests try to decide the same $25 taxi receipt. Does Reject fail because it is broken, or because Approve got there first?</p></div>
+      <form class="control" id="run-form">
+        <h2>Run the comparison</h2>
+        <p>Chrome will try both click orders on the local expense app.</p>
+        <label for="attempts">Repetitions per setup <span>(1–30)</span></label>
+        <div class="input-row"><input id="attempts" name="attempts" type="number" min="1" max="30" value="2" required><button id="start">Run investigation</button></div>
+      </form>
+    </section>
+    <div class="statusbar"><span id="status" role="status">Loading saved runs…</span><label>View run <select id="history"><option value="">No saved runs</option></select></label><button id="resume" hidden>Resume this run</button></div>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section class="finding" id="finding" aria-labelledby="finding-title"><p class="eyebrow">Finding</p><h2 id="finding-title">Waiting for the first run</h2><p id="finding-text">A claim accepts its first decision. TESTY checks what each browser tab sees.</p><div id="metrics" class="metrics"></div><aside><strong>Developer action</strong><p id="next">Start an investigation above.</p></aside></section>
+    <section class="two-col" aria-label="Code advice and verification">
+      <article><h2>Suggested test change</h2><p id="advice-status">Complete a run to see whether the evidence supports a change.</p><pre id="code-advice" hidden><code>// Before each test, create a new pending receipt.
+const response = await request.post('/claims')
+const { id } = await response.json()
+await page.goto(`/claims/${id}`)
+// Keep the existing click and status check.</code></pre></article>
+      <article><h2>How TESTY checks</h2><ol class="jobs"><li><strong>Investigator</strong><p>Tries Reject on a fresh receipt, then runs Approve and Reject against one shared receipt in both orders.</p></li><li><strong>Verifier</strong><p>Repeats with separate receipts. Then deliberately breaks Reject to see whether the same test catches it.</p></li></ol></article>
+    </section>
+    <section aria-labelledby="evidence-title"><div class="section-head"><h2 id="evidence-title">Browser evidence</h2><span id="row-count">No observations yet</span></div><p class="muted">Within each trial, match the receipt number and read the clicks in order. Each new trial starts with fresh data.</p>
+      <div class="table-wrap" tabindex="0" aria-label="Scrollable browser observations"><table><thead><tr><th>Trial / time</th><th>Setup</th><th>Receipt</th><th>Click order</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody id="evidence"><tr><td colspan="7">Start an investigation to collect observations.</td></tr></tbody></table></div>
+    </section>
+    <section class="two-col" id="handover" aria-label="Morning handover"><article><h2>Morning report</h2><pre id="report" class="report">The report will appear after both jobs finish.</pre></article><article><h2>Run log</h2><pre id="log" class="log" tabindex="0">No activity recorded.</pre></article></section>
+    <footer><strong>TESTY</strong><span>Local expense fixture · Chrome + Playwright · Omega workflow</span></footer>
+  </main>
+</body>
+</html>
