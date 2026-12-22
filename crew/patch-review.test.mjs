@@ -78,6 +78,23 @@ test('a pause is still found before a trailing comment, and a comment alone is i
   assert.equal(review(GOOD.replace('await page.reload()', 'await page.reload() // not waitForTimeout(5)')).ok, true)
 })
 
+test('a // inside a string is not a comment, so a pause after it is still found', () => {
+  const pauses = [
+    "await page.goto('http://x'); await page.waitForTimeout(500)",
+    'await page.goto("http://x"); await page.waitForTimeout(500)',
+    'await page.goto(`http://x`); await page.waitForTimeout(500)',
+    "await page.goto('it\\'s http://x'); await page.waitForTimeout(500)",
+    "await expect(page).toHaveURL(/a\\/\\//); await page.waitForTimeout(500)"
+  ]
+  for (const pause of pauses) assert.match(review(GOOD.replace('await page.reload()', pause)).violations.join(' '), /fixed pause/, pause)
+})
+
+test('a real comment after a string, or after code, still hides only the comment', () => {
+  assert.equal(review(GOOD.replace('await page.reload()', "await page.goto('http://x') // waitForTimeout(5) is not used")).ok, true)
+  assert.equal(review(GOOD.replace('await page.reload()', 'await page.reload() /* waitForTimeout(5) */')).ok, true)
+  assert.equal(review(GOOD.replace('await page.reload()', "await page.goto('http://x') /* a */ // b waitForTimeout(5)")).ok, true)
+})
+
 test('long unusual lines are reviewed in a moment, not after a regular-expression blow-up', () => {
   const hostile = `${'test( '.repeat(20_000)}'${'x'.repeat(50_000)}\n${'// '.repeat(50_000)}`
   const started = Date.now()

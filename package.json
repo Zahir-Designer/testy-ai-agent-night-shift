@@ -7,6 +7,7 @@
     "start": "node console/server.mjs",
     "demo": "node demo/start.mjs",
     "shift": "node --env-file-if-exists=.env crew/shift-cli.mjs",
+    "check": "node --env-file-if-exists=.env crew/check-cli.mjs",
     "test": "node --test console/test.mjs \"crew/**/*.test.mjs\""
   },
   "engines": {

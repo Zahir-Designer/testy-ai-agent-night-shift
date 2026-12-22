@@ -26,7 +26,11 @@ const OPTIONS = {
   patrols: { type: 'string' },
   'proof-runs': { type: 'string' },
   'max-tirion-calls': { type: 'string' },
-  'tirion-timeout': { type: 'string' }
+  'tirion-timeout': { type: 'string' },
+  'tirion-reconnect-wait': { type: 'string' },
+  'sonar-wait': { type: 'string' },
+  'sonar-poll': { type: 'string' },
+  publish: { type: 'boolean' }
 }
 
 const CONVERTERS = {
@@ -36,7 +40,11 @@ const CONVERTERS = {
   patrols: value => ['maxPatrols', positiveInteger(value, '--patrols')],
   'proof-runs': value => ['proofRuns', positiveInteger(value, '--proof-runs', MAX_PROOF_RUNS)],
   'max-tirion-calls': value => ['maxTirionCalls', Number(value)],
-  'tirion-timeout': value => ['tirionTimeoutMs', parseDuration(value)]
+  'tirion-timeout': value => ['tirionTimeoutMs', parseDuration(value)],
+  'tirion-reconnect-wait': value => ['tirionReconnectWaitMs', parseDuration(value)],
+  'sonar-wait': value => ['sonarWaitMs', parseDuration(value)],
+  'sonar-poll': value => ['sonarPollMs', parseDuration(value)],
+  publish: value => ['publish', value]
 }
 
 export function parseOptions(argv, now = new Date()) {

@@ -108,6 +108,10 @@ test('a two-patrol shift: causes found, Tirion called once per repair, patches v
   const report = readFileSync(join(world.run('full'), 'morning-report.md'), 'utf8')
   for (const phrase of ['shared-data', 'early-check', 'app-bug', 'not-configured', 'held', 'Nothing was merged', 'do not edit the test']) assert.ok(report.includes(phrase), phrase)
   assert.ok(report.indexOf('## What needs you') < report.indexOf('## Time'), 'the report leads with what needs the developer')
+  assert.match(report, /Publishing is off: TESTY_GITHUB_REPO is not set and this shift was not started with --publish\. Verified patches were kept/)
+  assert.match(report, /Nothing was merged, pushed or published\./)
+  assert.match(report, /faults that were placed there on purpose/)
+  assert.match(report, /Tirion reconnects after a dropped connection: 0 in 2 finished Tirion calls/)
   assert.equal(report.match(/\*\*In plain words:\*\*/g).length, 3, 'every finding starts with a plain sentence')
   assert.match(report, /- Together, "reject moves a pending claim to Rejected": passed 0 of 6 attempts \(0%\): \*\*every time\*\* \(6 failures in 6 attempts\)\./)
   assert.match(report, /- Alone, "reject is saved and shown as Rejected": passed \d+ of 6 attempts \(\d+(\.\d)?%\): \*\*frequent\*\*/)
@@ -214,6 +218,8 @@ test('after SIGKILL the same shift resumes from its last saved step: finished wo
   assert.match(report, /stopped without notice/)
   assert.match(report, /not counted as work/)
   assert.match(readFileSync(join(world.run('plug'), 'night-shift.log'), 'utf8'), /resumed from its saved checkpoint/)
+  assert.match(readFileSync(join(world.run('plug'), 'night-shift.log'), 'utf8'), /Resumed: reused \d+ finished roles?.* and \d+ finished steps?.*; continuing with step p001\//)
+  assert.match(resumed.output, /Resumed: reused/, 'the summary is also printed')
 }))
 
 test('resuming an unknown shift, or starting an existing one again, is refused', () => inWorld({}, async world => {
@@ -221,4 +227,55 @@ test('resuming an unknown shift, or starting an existing one again, is refused',
   assert.equal(unknown.code, 1)
   assert.match(unknown.output, /No saved shift/)
   assert.equal(existsSync(join(world.dir, 'runs', 'never-ran')), false)
+}))
+
+// ---- a dropped connection to the model must not lose a repair ----
+
+const RECONNECT_WAIT = ['--tirion-reconnect-wait', '50ms']
+
+test('a dropped Tirion connection is continued in the same session: logged, counted in the report, and not a second call', () => inWorld({ FAKE_TIRION_MODE: 'drop:1' }, async world => {
+  const { code, output } = await launch(world, ['--id', 'drop', '--patrols', '1', '--max-tirion-calls', '2', ...RECONNECT_WAIT, ...SHORT]).finished
+  assert.equal(code, 0, output)
+  assert.deepEqual(world.tirion(), ['shared-claim.spec.mjs|drop:1', 'shared-claim.spec.mjs|drop:1|resume', 'early-check.spec.mjs|drop:1', 'early-check.spec.mjs|drop:1|resume'])
+  const result = world.json('drop', 'tirion/c0001-shared-claim.result.json')
+  assert.deepEqual([result.status, result.reconnects], ['succeeded', 1])
+  assert.equal(world.json('drop', 'tirion/c0001-shared-claim.session.json').session, 'fake-shared-claim.spec.mjs')
+  assert.deepEqual(Object.values(world.json('drop', 'patrols/p001/fixer.json')).map(item => item.status), ['patched', 'patched', 'not-repaired'])
+  assert.equal(world.json('drop', 'patrols/p001/verifier.json')['shared-claim'].status, 'verified')
+  assert.doesNotMatch(readFileSync(join(world.run('drop'), 'patches/c0001-shared-claim.diff'), 'utf8'), /half-finished/)
+  const log = readFileSync(join(world.run('drop'), 'night-shift.log'), 'utf8')
+  assert.match(log, /Tirion lost its connection; reconnecting to session fake-shared-claim\.spec\.mjs \(reconnect 1 of 3\)/)
+  assert.match(readFileSync(join(world.run('drop'), 'morning-report.md'), 'utf8'), /Tirion reconnects after a dropped connection: 2 in 2 finished Tirion calls/)
+}))
+
+test('a connection that never comes back ends in needs-human, with no half-finished edit kept and every reconnect counted', () => inWorld({ FAKE_TIRION_MODE: 'drop:99' }, async world => {
+  const { code, output } = await launch(world, ['--id', 'gone', '--patrols', '1', ...RECONNECT_WAIT, ...SHORT]).finished
+  assert.equal(code, 0, output)
+  assert.equal(world.tirion().length, 4, 'one first call and three reconnects, then it gave up')
+  const fixer = world.json('gone', 'patrols/p001/fixer.json')
+  assert.equal(fixer['shared-claim'].status, 'needs-human')
+  assert.equal(fixer['early-check'].status, 'waiting', 'no second suspect is tried while Tirion is down')
+  assert.deepEqual([world.json('gone', 'tirion/c0001-shared-claim.result.json').status, world.json('gone', 'tirion/c0001-shared-claim.result.json').reconnects], ['failed', 3])
+  assert.equal(existsSync(join(world.run('gone'), 'patches')), false, 'a repair is proposed only when Tirion finishes normally')
+  assert.match(readFileSync(join(world.run('gone'), 'night-shift.log'), 'utf8'), /Tirion failed \(exit 1, after 3 reconnects\)\. The half-finished edit is discarded/)
+  assert.match(readFileSync(join(world.run('gone'), 'morning-report.md'), 'utf8'), /Tirion reconnects after a dropped connection: 3 in 1 finished Tirion call\./)
+}))
+
+test('a restart while Tirion is reconnecting continues the saved session instead of starting the repair again', () => inWorld({ FAKE_TIRION_MODE: 'drop:1' }, async world => {
+  const first = launch(world, ['--id', 'mid', '--patrols', '1', '--tirion-reconnect-wait', '3s', ...SHORT])
+  const sessionFile = join(world.run('mid'), 'tirion/c0001-shared-claim.session.json')
+  await waitFor(() => existsSync(sessionFile), 'the dropped session to be saved')
+  first.child.kill('SIGKILL')
+  assert.equal((await first.finished).signal, 'SIGKILL')
+  assert.equal(existsSync(join(world.run('mid'), 'tirion/c0001-shared-claim.result.json')), false, 'the call was cut off before it had a result')
+
+  const resumed = await launch(world, ['--resume', 'mid']).finished
+  assert.equal(resumed.code, 0, resumed.output)
+  assert.deepEqual(world.tirion().filter(line => line.startsWith('shared-claim')), ['shared-claim.spec.mjs|drop:1', 'shared-claim.spec.mjs|drop:1|resume'], 'one first call; the restart only continued its session')
+  assert.equal(world.json('mid', 'tirion/c0001-shared-claim.result.json').reconnects, 1)
+  assert.equal(world.json('mid', 'patrols/p001/verifier.json')['shared-claim'].status, 'verified')
+  const log = readFileSync(join(world.run('mid'), 'night-shift.log'), 'utf8')
+  assert.match(log, /Continuing Tirion session fake-shared-claim\.spec\.mjs after a restart \(reconnect 1 of 3\)/)
+  assert.match(log, /Resumed: reused 1 finished role \(p001\/investigator\) and 0 finished steps; continuing with step p001\/fixer\/shared-claim/)
+  assert.match(readFileSync(join(world.run('mid'), 'morning-report.md'), 'utf8'), /Last resume: reused 1 finished role and 0 finished steps; continued at step p001\/fixer\/shared-claim\./)
 }))

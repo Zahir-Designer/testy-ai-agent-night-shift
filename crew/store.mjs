@@ -46,7 +46,7 @@ export function createStore(root, redact = text => text) {
 }
 
 // A step is finished once its file exists. Re-running a finished step returns the saved value.
-export function createLedger(store, { onReuse = () => {} } = {}) {
+export function createLedger(store, { onReuse = () => {}, onStart = () => {} } = {}) {
   const file = key => `steps/${key}.json`
   return {
     get: key => store.readJson(file(key)),
@@ -56,6 +56,7 @@ export function createLedger(store, { onReuse = () => {} } = {}) {
         onReuse(key)
         return saved.value
       }
+      onStart(key)
       const value = await work()
       store.writeJson(file(key), { key, finishedAt: new Date().toISOString(), value })
       return value

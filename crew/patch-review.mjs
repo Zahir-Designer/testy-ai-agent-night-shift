@@ -45,14 +45,55 @@ function preservedViolations(original, patched) {
   return violations
 }
 
-function withoutLineComment(line) {
-  const start = line.indexOf('//')
-  return start === -1 ? line : line.slice(0, start)
+const QUOTES = new Set(["'", '"', '`'])
+
+// Where the comment that starts at `index` ends, or -1 when none starts there.
+function commentEnd(text, index) {
+  if (text[index] !== '/') return -1
+  if (text[index + 1] === '/') {
+    const lineEnd = text.indexOf('\n', index)
+    return lineEnd === -1 ? text.length : lineEnd
+  }
+  if (text[index + 1] !== '*') return -1
+  const close = text.indexOf('*/', index + 2)
+  return close === -1 ? text.length : close + 2
+}
+
+// Where the string that opens at `index` ends. A ' or " string stops at its line end when it is never closed.
+function stringEnd(text, index) {
+  const quote = text[index]
+  for (let at = index + 1; at < text.length; at++) {
+    if (text[at] === '\\') at++
+    else if (text[at] === quote) return at + 1
+    else if (text[at] === '\n' && quote !== '`') return at
+  }
+  return text.length
+}
+
+// Removes comments but keeps every string whole, so a // inside a string is not mistaken for a comment.
+// One pass with no regular expression, so no input can make it backtrack.
+function withoutComments(text) {
+  const parts = []
+  let index = 0
+  while (index < text.length) {
+    const isString = QUOTES.has(text[index])
+    const end = isString ? stringEnd(text, index) : commentEnd(text, index)
+    if (end === -1) {
+      // A backslash outside a string escapes the next character, as in the regular expression /a\/\//.
+      const length = text[index] === '\\' ? 2 : 1
+      parts.push(text.slice(index, index + length))
+      index += length
+    } else {
+      parts.push(isString ? text.slice(index, end) : ' ')
+      index = end
+    }
+  }
+  return parts.join('')
 }
 
 // Checks the whole repaired file, so a pause the patch keeps counts as much as one it adds.
 function pauseViolations(patched) {
-  return patched.split('\n').some(line => FIXED_PAUSE.test(withoutLineComment(line))) ? ['adds or keeps a fixed pause (waitForTimeout or setTimeout); wait for the real result instead'] : []
+  return withoutComments(patched).split('\n').some(line => FIXED_PAUSE.test(line)) ? ['adds or keeps a fixed pause (waitForTimeout or setTimeout); wait for the real result instead'] : []
 }
 
 // `suspectPath` is the one file a patch may change, relative to the repository root.

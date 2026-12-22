@@ -1,45 +1,32 @@
+import { publishingState, readPublication, saveSonarReading } from '../publication.mjs'
+import { NOT_CONFIGURED, failedConditionsOf, gateVerdict, getJson, sonarConnection } from '../sonar-http.mjs'
 import { SUSPECTS } from '../suspects.mjs'
 import { guarded, latestPatch, patrolKey } from './common.mjs'
 
 const ROLE = 'Gatekeeper'
-const DEFAULT_HOST = 'https://sonarcloud.io'
-const REQUEST_TIMEOUT_MS = 20_000
-
-async function getJson(fetchImpl, url, headers) {
-  const response = await fetchImpl(url, { headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
-  if (!response.ok) throw new Error(`SonarQube Cloud answered HTTP ${response.status}`)
-  return response.json()
-}
+const DEFINITIVE = ['passed', 'failed']
+export const SONAR_WAIT_DEFAULTS = { waitMs: 5 * 60_000, pollMs: 15_000 }
 
 function summarizeIssues(issues) {
   const severities = issues.facets?.find(facet => facet.property === 'severities')?.values ?? []
   return { total: issues.total ?? 0, bySeverity: Object.fromEntries(severities.map(({ val, count }) => [val, count])) }
 }
 
-// SonarQube answers NONE before it has computed a gate. That is not a failure and not a pass.
-function gateVerdict(gate) {
-  if (gate.status === 'OK') return { status: 'passed', reason: 'SonarQube Cloud quality gate reports OK.' }
-  if (gate.status === 'NONE') return { status: 'unknown', reason: 'SonarQube Cloud has not computed a quality gate yet (status NONE), so the result is unknown.' }
-  return { status: 'failed', reason: `SonarQube Cloud quality gate reports ${gate.status}.` }
-}
-
-// Reads the real quality gate and open issues. The status is passed, failed, unknown or not-configured;
-// anything except passed holds every patch. This role never merges, pushes or publishes.
+// Reads the real quality gate of the main branch and its open issues. The status is passed, failed, unknown or not-configured;
+// anything except passed holds. This role never merges, pushes or publishes. The gate on main says nothing about a new
+// repair: a repair is judged by the result for its own pull request (see `readPullRequestGate`).
 export async function readGate({ env = process.env, fetchImpl = fetch } = {}) {
-  const projectKey = env.SONAR_PROJECT_KEY
-  if (!projectKey) return { status: 'not-configured', reason: 'SONAR_PROJECT_KEY is not set, so no quality gate was read.' }
-  const host = (env.SONAR_HOST_URL || DEFAULT_HOST).replace(/\/$/, '')
-  const headers = env.SONAR_TOKEN ? { Authorization: `Bearer ${env.SONAR_TOKEN}` } : {}
+  const connection = sonarConnection(env, fetchImpl)
+  if (!connection) return NOT_CONFIGURED
+  const { host, key, headers } = connection
   const branch = env.SONAR_BRANCH ? `&branch=${encodeURIComponent(env.SONAR_BRANCH)}` : ''
-  const key = encodeURIComponent(projectKey)
   try {
     const gate = (await getJson(fetchImpl, `${host}/api/qualitygates/project_status?projectKey=${key}${branch}`, headers)).projectStatus
     const issues = await getJson(fetchImpl, `${host}/api/issues/search?componentKeys=${key}&resolved=false&ps=1&facets=severities${branch}`, headers)
-    const failedConditions = (gate.conditions ?? []).filter(condition => condition.status === 'ERROR').map(condition => condition.metricKey)
     return {
       ...gateVerdict(gate),
       gateStatus: gate.status,
-      failedConditions,
+      failedConditions: failedConditionsOf(gate),
       openIssues: summarizeIssues(issues),
       checkedAt: new Date().toISOString()
     }
@@ -48,13 +35,59 @@ export async function readGate({ env = process.env, fetchImpl = fetch } = {}) {
   }
 }
 
-function dispositions(ctx, gate) {
+// ---- the result for each pull request ----
+
+// A reading belongs to one commit. A later "unknown" never wipes out a passed or failed result for the same commit,
+// because a finished analysis of that commit does not change.
+function worthKeeping(previous, reading) {
+  return !(reading.status === 'unknown' && previous?.commit === reading.commit && DEFINITIVE.includes(previous.status))
+}
+
+async function readOnePullRequest(ctx, suspect, { id, published }) {
+  const { number } = published.pullRequest
+  const waiting = { waitMs: ctx.config.sonarWaitMs ?? SONAR_WAIT_DEFAULTS.waitMs, pollMs: ctx.config.sonarPollMs ?? SONAR_WAIT_DEFAULTS.pollMs }
+  const reading = { ...await ctx.deps.readPullRequestGate({ pullRequest: number, commit: published.commit, ...waiting, signal: ctx.signal }), patrol: ctx.patrol, commit: published.commit }
+  const previous = readPublication(ctx, suspect).sonar
+  const kept = worthKeeping(previous, reading) ? reading : previous
+  saveSonarReading(ctx, id, kept)
+  ctx.log(ROLE, `SonarQube for pull request #${number}: ${kept.status}. ${kept.reason}`)
+  return kept
+}
+
+// Only a pull request that is open and holds a pushed commit has a result to read.
+async function readPullRequests(ctx) {
+  const readings = {}
+  for (const suspect of SUSPECTS) {
+    const publication = readPublication(ctx, suspect)
+    const { published } = publication
+    if (published?.pullRequest?.state !== 'OPEN' || !published.pushedAt) continue
+    readings[suspect.id] = await guarded(ctx, ROLE, `${patrolKey(ctx.patrol)}/gatekeeper/${suspect.id}`, () => readOnePullRequest(ctx, suspect, publication))
+  }
+  return readings
+}
+
+// ---- the decision for each patch ----
+
+// With publishing on, a patch is judged by its own pull request. With it off, by the quality gate, as before.
+function clearance(ctx, suspect, gate, publishing) {
+  if (!publishing) return { cleared: gate.status === 'passed', why: `the quality gate is ${gate.status}` }
+  const { published, sonar } = readPublication(ctx, suspect)
+  if (!published?.pullRequest) return { cleared: false, why: 'it has no pull request yet' }
+  if (!sonar) return { cleared: false, why: 'SonarQube has no result for the pushed commit yet' }
+  return { cleared: sonar.status === 'passed', why: `SonarQube says ${sonar.status} for pull request #${published.pullRequest.number}` }
+}
+
+function dispositions(ctx, gate, publishing) {
   const result = {}
   for (const suspect of SUSPECTS) {
     const patch = latestPatch(ctx, suspect.id)
     if (!patch?.status) continue
-    const verified = patch.status.status === 'verified'
-    result[suspect.id] = { patchId: patch.id, disposition: verified ? (gate.status === 'passed' ? 'ready-for-review' : 'held') : 'not-ready' }
+    if (patch.status.status !== 'verified') {
+      result[suspect.id] = { patchId: patch.id, disposition: 'not-ready' }
+      continue
+    }
+    const { cleared, why } = clearance(ctx, suspect, gate, publishing)
+    result[suspect.id] = { patchId: patch.id, disposition: cleared ? 'ready-for-review' : 'held', why }
   }
   return result
 }
@@ -66,7 +99,9 @@ export async function guard(ctx) {
     return reading
   })
   const verdict = gate.status === 'error' ? { status: 'failed', reason: gate.error } : gate
-  const held = dispositions(ctx, verdict)
-  ctx.store.writeJson(`patrols/${patrolKey(ctx.patrol)}/gatekeeper.json`, { gate: verdict, patches: held })
+  const publishing = publishingState(ctx).on
+  const pullRequests = publishing ? await readPullRequests(ctx) : {}
+  const held = dispositions(ctx, verdict, publishing)
+  ctx.store.writeJson(`patrols/${patrolKey(ctx.patrol)}/gatekeeper.json`, { gate: verdict, pullRequests, patches: held })
   return { gate: verdict.status, patches: held }
 }

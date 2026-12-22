@@ -1,7 +1,10 @@
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { sonarFollowUp } from '../publication.mjs'
 import { fixerRules } from '../rules.mjs'
 import { REPAIRABLE_CAUSES, SUSPECTS } from '../suspects.mjs'
-import { prepareWorkspace, createPatch } from '../workspace.mjs'
+import { applyPatch, prepareWorkspace, createPatch } from '../workspace.mjs'
+import { RECONNECT_DEFAULTS } from '../tirion.mjs'
 import { guarded, latestPatch, patrolKey } from './common.mjs'
 
 const ROLE = 'Fixer'
@@ -39,6 +42,7 @@ export function buildTask(ctx, suspect, finding, previous) {
   return [
     `Repair one flaky Playwright test. Test file: ${suspect.file}`,
     'You are in an isolated copy of the sample suite. Edit only that one file.',
+    'Do not run the tests or any command that runs them: an independent Verifier runs them after you finish.',
     `Diagnosis from observed evidence: ${finding.cause}. ${finding.reason}`,
     'Do not use git. The rules below come from TESTY_RULES.md and are checked by a program after you finish.',
     fixerRules(ctx.repoRoot),
@@ -56,19 +60,53 @@ async function savePatch(ctx, call, suspect, dir) {
   return id
 }
 
+// The copy Tirion edits. A follow-up repair starts from the patch the pull request already holds, so it adds to it.
+async function openWorkspace(ctx, dir, call) {
+  const { suiteDir } = await prepareWorkspace(ctx.repoRoot, dir)
+  if (call.basePatchId) await applyPatch(dir, ctx.store.readText(`patches/${call.basePatchId}.diff`))
+  return suiteDir
+}
+
+// A session saved before a restart is continued in the copy Tirion was already editing, never in a fresh one.
+function savedSession(ctx, call, dir) {
+  const saved = ctx.store.readJson(`tirion/${call.key}.session.json`)
+  return saved && existsSync(join(dir, 'patched', 'sample')) ? saved : null
+}
+
+function reconnectNote({ attempt, session, waitMs, afterRestart }) {
+  const limit = RECONNECT_DEFAULTS.maxAttempts
+  if (afterRestart) return `Continuing Tirion session ${session} after a restart (reconnect ${attempt} of ${limit})`
+  return `Tirion lost its connection; reconnecting to session ${session} (reconnect ${attempt} of ${limit}) after ${Math.round(waitMs / 1000)}s`
+}
+
+async function askTirion(ctx, suspect, finding, call, dir) {
+  const resume = savedSession(ctx, call, dir)
+  const suiteDir = resume ? join(dir, 'patched', 'sample') : await openWorkspace(ctx, dir, call)
+  const limitSeconds = Math.round(ctx.config.tirionTimeoutMs / 1000)
+  ctx.log(ROLE, resume ? `Resuming Tirion session ${resume.session} for ${suspect.file} (call ${call.key}, limit ${limitSeconds}s)` : `Handing ${suspect.file} to Tirion (call ${call.key}, limit ${limitSeconds}s)`)
+  const outcome = await ctx.deps.runTirion({
+    settings: ctx.deps.tirionSettings, task: buildTask(ctx, suspect, finding, call.previous), cwd: suiteDir, timeoutMs: ctx.config.tirionTimeoutMs, signal: ctx.signal,
+    resume, reconnect: { waitMs: ctx.config.tirionReconnectWaitMs ?? RECONNECT_DEFAULTS.waitMs },
+    // Saved the moment it is known, so a restart continues this session instead of starting over.
+    onSession: info => ctx.store.writeJson(`tirion/${call.key}.session.json`, { ...info, savedAt: new Date().toISOString() }),
+    onReconnect: info => ctx.log(ROLE, reconnectNote(info))
+  })
+  return { ...outcome, finishedAt: new Date().toISOString() }
+}
+
 async function callTirion(ctx, suspect, finding, call) {
   const dir = join(ctx.workDir, call.key)
-  const settings = ctx.deps.tirionSettings
   let result = ctx.store.readJson(`tirion/${call.key}.result.json`)
-  if (!result) {
-    const { suiteDir } = await prepareWorkspace(ctx.repoRoot, dir)
-    ctx.log(ROLE, `Handing ${suspect.file} to Tirion (call ${call.key}, limit ${Math.round(ctx.config.tirionTimeoutMs / 1000)}s)`)
-    result = { ...await ctx.deps.runTirion({ settings, task: buildTask(ctx, suspect, finding, call.previous), cwd: suiteDir, timeoutMs: ctx.config.tirionTimeoutMs, signal: ctx.signal }), finishedAt: new Date().toISOString() }
+  if (result) ctx.noteReused?.(`tirion/${call.key}.result`)
+  else {
+    ctx.noteStarted?.(`tirion/${call.key}`)
+    result = await askTirion(ctx, suspect, finding, call, dir)
     ctx.store.writeJson(`tirion/${call.key}.result.json`, result)
   }
   if (result.status !== 'succeeded') {
     ctx.tirionHold = true
-    ctx.log(ROLE, `Tirion failed (${result.timedOut ? 'timed out' : `exit ${result.exitCode}`}). Marked needs-human.`)
+    const how = result.timedOut ? 'timed out' : `exit ${result.exitCode}`
+    ctx.log(ROLE, `Tirion failed (${how}${result.reconnects ? `, after ${result.reconnects} reconnects` : ''}). The half-finished edit is discarded. Marked needs-human.`)
     return { status: 'needs-human', reason: `Tirion did not finish the repair (${result.timedOut ? 'timed out' : `exit code ${result.exitCode}`}).` }
   }
   const patchId = await savePatch(ctx, call, suspect, dir)
@@ -78,26 +116,36 @@ async function callTirion(ctx, suspect, finding, call) {
 }
 
 // A call that started but never finished its fixer step is resumed under the same key.
-function nextCall(ctx, suspect, calls, previous) {
+function nextCall(ctx, suspect, calls, { previous, basePatchId }) {
   const open = calls.find(call => call.suspect === suspect.id && call.patrol === ctx.patrol)
   if (open) return open
   const key = `c${String(calls.length + 1).padStart(4, '0')}-${suspect.id}`
-  const started = { suspect: suspect.id, patrol: ctx.patrol, startedAt: new Date().toISOString(), previous }
+  const started = { suspect: suspect.id, patrol: ctx.patrol, startedAt: new Date().toISOString(), previous, basePatchId }
   ctx.store.writeJson(`tirion/${key}.started.json`, started)
   return { ...started, key }
+}
+
+// What the next Tirion call must know: why the last attempt was turned down, and which published patch to build on.
+// SonarQube failing the pull request is a reason to try again; a verified patch that nothing failed is reused.
+function nextAttempt(patch, followUp) {
+  const verified = patch?.status?.status === 'verified'
+  const buildOnPublished = Boolean(followUp) && (patch.id === followUp.patchId || patch.status?.status === 'rejected')
+  if (verified && !buildOnPublished) return null
+  const previous = [buildOnPublished ? followUp.text : '', patch?.status?.reasons?.join('; ')].filter(Boolean).join('\n')
+  return { previous: previous || undefined, basePatchId: buildOnPublished ? followUp.patchId : undefined }
 }
 
 async function fixSuspect(ctx, suspect, finding) {
   if (!REPAIRABLE_CAUSES.includes(finding.cause)) return { status: 'not-repaired', cause: finding.cause, reason: NEXT_STEP[finding.cause] }
   const patch = latestPatch(ctx, suspect.id)
-  if (patch?.status?.status === 'verified') return { status: 'reused', patchId: patch.id, reason: 'A verified patch exists, so Tirion was not called again.' }
+  const attempt = nextAttempt(patch, sonarFollowUp(ctx, suspect))
+  if (!attempt) return { status: 'reused', patchId: patch.id, reason: 'A verified patch exists, so Tirion was not called again.' }
   if (!ctx.deps.tirionSettings) return { status: 'needs-human', reason: 'Tirion is not configured (TESTY_TIRION_BIN is not set), so no repair was attempted.' }
   const calls = tirionCalls(ctx)
   const resumable = calls.some(call => call.suspect === suspect.id && call.patrol === ctx.patrol)
   const hold = resumable ? null : holdReason(ctx, calls)
   if (hold) return { status: 'waiting', reason: `No Tirion call this patrol: ${hold}.` }
-  const rejection = patch?.status?.reasons?.join('; ')
-  return callTirion(ctx, suspect, finding, nextCall(ctx, suspect, calls, rejection))
+  return callTirion(ctx, suspect, finding, nextCall(ctx, suspect, calls, attempt))
 }
 
 // For shared-data and early-check only, hands the edit to Tirion in an isolated copy and saves the diff.

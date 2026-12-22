@@ -1,18 +1,14 @@
 import { beforeAfter, codeBlock } from './diff-view.mjs'
+import { findings } from './findings.mjs'
 import { attentionRank } from './measures.mjs'
 import { plainWords } from './plain-words.mjs'
 import { causeChangeLines, cleanRunLines, measureLines, measuresOf, sharedRecordLines } from './report-measures.mjs'
+import { publicationNeed, publicationsBySuspect, publishingLines, pullRequestLines } from './report-publishing.mjs'
 import { latestPatch, patrolKey } from './roles/common.mjs'
 import { SUSPECTS } from './suspects.mjs'
 import { formatDuration, summarizeTime } from './timeline.mjs'
 
-const stepValue = (store, key) => store.readJson(`steps/${key}.json`)?.value ?? null
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : (/ch$/.test(word) ? 'es' : 's')}`
-
-// Only completed rounds count: a round cut short by a stop would skew every count and rate.
-function findings(store, state, suspectId) {
-  return state.patrols.filter(patrol => patrol.endedAt).map(patrol => ({ patrol: patrol.n, finding: stepValue(store, `${patrolKey(patrol.n)}/investigator/${suspectId}`) })).filter(item => item.finding?.cause)
-}
 
 function latestRoleResult(store, state, role, suspectId) {
   for (const patrol of [...state.patrols].reverse()) {
@@ -86,8 +82,9 @@ function suspectSection(ctx, suspect) {
   const example = exampleLine(items)
   if (example) lines.push(example, '')
   if (patch) lines.push(...patchLines(store, patch), '')
+  lines.push(...pullRequestLines(ctx.publications[suspect.id]))
   const gate = ctx.gate?.patches?.[suspect.id]
-  if (gate) lines.push(`Gate decision: **${gate.disposition}** (quality gate ${ctx.gate.gate.status}).`, '')
+  if (gate) lines.push(`Gate decision: **${gate.disposition}** (${gate.why ?? `quality gate ${ctx.gate.gate.status}`}).`, '')
   return lines
 }
 
@@ -96,9 +93,12 @@ function needsYou(ctx, suspect) {
   if (!item) return null
   const patch = ctx.patches[suspect.id]
   const fixer = latestRoleResult(ctx.store, ctx.state, 'fixer', suspect.id)
-  const disposition = ctx.gate?.patches?.[suspect.id]?.disposition
+  const decision = ctx.gate?.patches?.[suspect.id]
+  const disposition = decision?.disposition
+  const published = publicationNeed(suspect, ctx.publications[suspect.id], decision)
+  if (published) return published
   if (disposition === 'ready-for-review') return `${suspect.file}: review \`patches/${patch.id}.diff\` and apply it yourself if you agree.`
-  if (disposition === 'held') return `${suspect.file}: the patch is verified but held, because the quality gate is ${ctx.gate.gate.status}. ${ctx.gate.gate.reason}`
+  if (disposition === 'held') return `${suspect.file}: the patch is verified but held, because ${decision.why ?? `the quality gate is ${ctx.gate.gate.status}`}. ${ctx.gate.gate.reason}`
   if (patch?.status?.status === 'rejected') return `${suspect.file}: the proposed patch was rejected. ${patch.status.reasons.join(' ')}`
   if (item.finding.cause === 'app-bug') return `${suspect.file}: the test is right and the app is wrong. Fix the app's Reject handler (\`demo/server.mjs\`); do not edit the test.`
   if (item.finding.cause === 'inconclusive') return `${suspect.file}: collect more evidence. ${item.finding.reason}`
@@ -121,7 +121,7 @@ function problems(ctx) {
     found.push(`The process stopped without notice at ${item.stoppedAt}${item.resumedAt ? ` and resumed at ${item.resumedAt}; that downtime (${formatDuration(item.downtimeMs)}) is not counted as work` : ' and has not resumed yet'}.`)
   }
   for (const patrol of state.patrols.filter(item => item.status === 'failed')) found.push(`Patrol ${patrol.n} failed: ${patrol.error}`)
-  for (const role of ['investigator', 'fixer', 'verifier']) {
+  for (const role of ['investigator', 'fixer', 'verifier', 'publisher']) {
     for (const patrol of state.patrols) {
       for (const [id, value] of Object.entries(store.readJson(`patrols/${patrolKey(patrol.n)}/${role}.json`) ?? {})) {
         if (value.status === 'error') found.push(`${role} on ${id}, patrol ${patrol.n}: ${value.error}`)
@@ -138,13 +138,28 @@ function gateLine(gate) {
   return `Quality gate: **${gate.gate.status}**. ${gate.gate.reason}${issues}`
 }
 
-function timeLines(state, time) {
+// Reconnects after a dropped model connection, counted over every finished Tirion call.
+function tirionReconnects(store) {
+  const results = store.list('tirion').filter(name => name.endsWith('.result.json')).map(name => store.readJson(`tirion/${name}`))
+  return { calls: results.length, reconnects: results.reduce((total, result) => total + (result?.reconnects ?? 0), 0) }
+}
+
+function resumeLine(state) {
+  const resumed = state.sessions.findLast(session => session.resumed)?.resumed
+  if (!resumed) return []
+  return [`- Last resume: reused ${plural(resumed.reusedRoles.length, 'finished role')} and ${plural(resumed.reusedSteps, 'finished step')}; ${resumed.continuedAt ? `continued at step ${resumed.continuedAt}` : 'there was no step left to continue'}.`]
+}
+
+function timeLines(state, time, store) {
   const done = state.patrols.filter(patrol => patrol.endedAt).length
+  const tirion = tirionReconnects(store)
   return [
     `- Status: ${state.status}. Patrols finished: ${done}${state.config.maxPatrols ? ` of ${state.config.maxPatrols}` : ''}.`,
     `- Unattended work: ${formatDuration(time.activeMs)} of a ${formatDuration(state.config.durationMs)} shift, in ${plural(time.sessions, 'session')} (longest ${formatDuration(time.longestMs)}). Nobody was asked for input.`,
     `- Wall clock since the first start: ${formatDuration(time.wallMs)}. Downtime, not counted as work: ${formatDuration(time.downtimeMs)} across ${plural(time.interruptions.length, 'interruption')}.`,
-    `- Finished steps reused after a restart instead of repeated: ${state.reusedSteps}.`
+    `- Finished steps reused after a restart instead of repeated: ${state.reusedSteps}.`,
+    ...resumeLine(state),
+    `- Tirion reconnects after a dropped connection: ${tirion.reconnects} in ${plural(tirion.calls, 'finished Tirion call')}. A reconnect continues the same session and counts as one call.`
   ]
 }
 
@@ -152,14 +167,17 @@ function loadContext(store, state, now) {
   const patches = Object.fromEntries(SUSPECTS.map(suspect => [suspect.id, latestPatch({ store }, suspect.id)]))
   const lastPatrol = state.patrols.findLast(patrol => store.has(`patrols/${patrolKey(patrol.n)}/gatekeeper.json`))
   const gate = lastPatrol ? store.readJson(`patrols/${patrolKey(lastPatrol.n)}/gatekeeper.json`) : null
-  return { store, state, patches, gate, time: summarizeTime(state, now) }
+  return { store, state, patches, gate, publications: publicationsBySuspect(store), time: summarizeTime(state, now) }
 }
 
 function headline(ctx) {
   const dispositions = Object.values(ctx.gate?.patches ?? {})
   const verified = Object.values(ctx.patches).filter(patch => patch?.status?.status === 'verified').length
   const ready = dispositions.filter(item => item.disposition === 'ready-for-review').length
-  return `Tirion has proposed ${plural(Object.values(ctx.patches).filter(Boolean).length, 'patch')}; ${verified} passed verification and ${ready} cleared the quality gate and wait for your review. Nothing was merged, pushed or published.`
+  const proposed = `Tirion has proposed ${plural(Object.values(ctx.patches).filter(Boolean).length, 'patch')}; ${verified} passed verification`
+  const opened = Object.values(ctx.publications).filter(item => item.published.pullRequest).length
+  if (opened === 0) return `${proposed} and ${ready} cleared the quality gate and wait for your review. Nothing was merged, pushed or published.`
+  return `${proposed}, ${plural(opened, 'draft pull request')} ${opened === 1 ? 'is' : 'are'} open and ${ready} passed SonarQube and wait for your review. Nothing was merged.`
 }
 
 export function renderReport(store, state, now = Date.now()) {
@@ -174,8 +192,13 @@ export function renderReport(store, state, now = Date.now()) {
     '',
     state.patrols.length === 0 ? 'No patrol has finished yet.' : headline(ctx),
     '',
+    'The sample tests in `sample/` contain faults that were placed there on purpose, so that TESTY has something real to find.',
+    '',
     '## Time',
-    ...timeLines(state, ctx.time),
+    ...timeLines(state, ctx.time, store),
+    '',
+    '## Pull requests',
+    ...publishingLines(store),
     '',
     '## What each test did',
     '',

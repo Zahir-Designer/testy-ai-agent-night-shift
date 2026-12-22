@@ -7,15 +7,20 @@ import { acquireLock } from './lock.mjs'
 import { runPlaywright } from './playwright.mjs'
 import { DEFAULT_PROOF_RUNS } from './proof-seeds.mjs'
 import { createRedactor } from './redact.mjs'
+import { sleep } from './sleep.mjs'
 import { writeReport } from './report.mjs'
-import { guard, readGate } from './roles/gatekeeper.mjs'
+import { SONAR_WAIT_DEFAULTS, guard, readGate } from './roles/gatekeeper.mjs'
 import { patrolKey } from './roles/common.mjs'
 import { repair } from './roles/fixer.mjs'
 import { investigate } from './roles/investigator.mjs'
+import { publish } from './roles/publisher.mjs'
 import { verify } from './roles/verifier.mjs'
+import { githubSettings } from './github.mjs'
+import { createResumeNotes } from './resume-notes.mjs'
+import { readPullRequestGate } from './sonar-pull-request.mjs'
 import { createLedger, createStore } from './store.mjs'
 import { activeMs } from './timeline.mjs'
-import { runTirion, tirionSettings } from './tirion.mjs'
+import { RECONNECT_DEFAULTS, runTirion, tirionSettings } from './tirion.mjs'
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const HOUR_MS = 3_600_000
@@ -28,18 +33,26 @@ const DEFAULTS = {
   proofRuns: DEFAULT_PROOF_RUNS,
   maxTirionCalls: 6,
   tirionTimeoutMs: 15 * MINUTE_MS,
+  tirionReconnectWaitMs: RECONNECT_DEFAULTS.waitMs,
+  publish: false,
+  sonarWaitMs: SONAR_WAIT_DEFAULTS.waitMs,
+  sonarPollMs: SONAR_WAIT_DEFAULTS.pollMs,
   heartbeatMs: 5000
 }
-// Four roles, in order. Each hands its result to the next through files under runs/<shift>/.
+// Five roles, in order. Each hands its result to the next through files under runs/<shift>/.
 const ROLES = [
   ['investigator', 'Run each suspect alone and together, and classify from observed evidence', investigate],
   ['fixer', 'Ask Tirion for a test-only repair in an isolated copy', repair],
   ['verifier', 'Review the patch, repeat the patched test, and check a broken app is still caught', verify],
-  ['gatekeeper', 'Read the SonarQube Cloud quality gate and hold the patch unless it passed', guard]
+  ['publisher', 'Put a verified patch on its own branch and open one draft pull request, when publishing is on', publish],
+  ['gatekeeper', 'Read the SonarQube result for the pull request and hold the patch unless it passed', guard]
 ]
 
 export function defaultDeps(env = process.env) {
-  return { runPlaywright, runTirion, tirionSettings: tirionSettings(env), readGate: () => readGate({ env }) }
+  return {
+    runPlaywright, runTirion, tirionSettings: tirionSettings(env), github: githubSettings(env),
+    readGate: () => readGate({ env }), readPullRequestGate: options => readPullRequestGate({ env, ...options })
+  }
 }
 
 function patrolWorkflow() {
@@ -51,18 +64,6 @@ function patrolWorkflow() {
     entryNodeIds: [ROLES[0][0]],
     outputNodeId: ROLES.at(-1)[0]
   }
-}
-
-function sleep(ms, signal) {
-  return new Promise(resolve => {
-    const timer = setTimeout(done, ms)
-    function done() {
-      clearTimeout(timer)
-      signal.removeEventListener('abort', done)
-      resolve()
-    }
-    signal.addEventListener('abort', done, { once: true })
-  })
 }
 
 const stamp = () => new Date().toISOString()
@@ -115,6 +116,7 @@ async function runPatrol(env, patrol) {
   const input = { input: { shiftId: state.id, patrol: patrol.n }, sessionId: `${state.id}-${key}` }
   const checkpoint = store.readJson(checkpointFile)
   log('Shift', `Patrol ${patrol.n} ${checkpoint ? 'resumed from its saved checkpoint' : 'started'}`)
+  if (checkpoint) env.resumeNotes.reusedRoles(key, checkpoint.completedNodeIds)
   const output = checkpoint ? await runner.resume(patrolWorkflow(), input, { checkpoint }) : await runner.run(patrolWorkflow(), input)
   if (env.signal.aborted) return false
   Object.assign(patrol, { endedAt: stamp(), status: output.status === 'succeeded' ? 'complete' : 'failed' })
@@ -165,9 +167,15 @@ async function runLocked(settings, dir) {
     session.lastBeat = stamp()
     save()
   }, state.config.heartbeatMs)
-  const ledger = createLedger(store, { onReuse: key => { state.reusedSteps++; log('Shift', `Finished step ${key} reused, not repeated`) } })
+  const resumeNotes = createResumeNotes(log, { active: Boolean(settings.resume) })
+  const noteReused = key => {
+    state.reusedSteps++
+    log('Shift', `Finished step ${key} reused, not repeated`)
+    resumeNotes.reused(key)
+  }
+  const ledger = createLedger(store, { onReuse: noteReused, onStart: key => resumeNotes.started(key) })
   const env = {
-    repoRoot: settings.repoRoot, store, ledger, state, save, log, signal: settings.signal,
+    repoRoot: settings.repoRoot, store, ledger, state, save, log, signal: settings.signal, resumeNotes, noteReused, noteStarted: key => resumeNotes.started(key),
     workDir: join(dir, 'work'), sampleDir: join(settings.repoRoot, 'sample'), deps: { ...defaultDeps(), ...settings.deps }
   }
   state.status = 'running'
@@ -183,7 +191,7 @@ async function runLocked(settings, dir) {
     throw error
   } finally {
     clearInterval(beat)
-    Object.assign(session, { endedAt: stamp(), endReason: state.status === 'finished' ? 'finished' : state.status })
+    Object.assign(session, { endedAt: stamp(), endReason: state.status === 'finished' ? 'finished' : state.status, resumed: resumeNotes.finish() })
     save()
     writeReport(store, state)
     log('Shift', `Session ${session.n} ended: ${session.endReason}`)
