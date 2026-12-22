@@ -107,7 +107,7 @@ Checked against the [official rules, scorecard and FAQ](https://www.wemakedevs.o
 | Agents run on Omega | Done | `crew/shift.mjs` runs each round as an Omega workflow. |
 | Code, agents and SonarQube project created during the event | Done | Git history and the SonarQube project. |
 | Public repository, open-source licence, README, no secrets | Done | MIT licence. Scan for secrets before every push. |
-| SonarQube gate passes on `main`, unchanged | Done, recheck after every push | [Passed with 0 open issues](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift) at commit `12ec565`. We use SonarQube's standard "Sonar way" gate and never edit it. |
+| SonarQube gate passes on `main`, unchanged | Done, recheck after every push | [Passed with 0 open issues](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift) at commit `2dd65b4`. We use SonarQube's standard "Sonar way" gate and never edit it. |
 | Agents work alone for 6 hours or more, with a timestamped log in `runs/` | **Not yet** | Only short trials so far. Answering an agent's question counts as touching it. |
 | Stop in the middle of a job, restart, and repeat no finished work | Works, not recorded yet | Rehearsed for real on 23 December 2026: killed during proof run 7, all 40 saved steps kept, the one Tirion call not repeated. Still to be recorded for the video. |
 | Demo video of 3 minutes or less | **Not yet** | Must show Tirion building, the agents working, the restart, the gate and the long run. |
@@ -117,7 +117,7 @@ Checked against the [official rules, scorecard and FAQ](https://www.wemakedevs.o
 
 | Points | What judges look for | Where we stand |
 |---:|---|---|
-| 25 | Tirion is central, SonarQube issues are visibly found and fixed, and the gate passes on real code | Two rounds of issues were found and fixed (6, then 4), and the gate passes. |
+| 25 | Tirion is central, SonarQube issues are visibly found and fixed, and the gate passes on real code | SonarQube blocked `main` several times, the issues were fixed at the cause without suppressions, and the gate passes. |
 | 25 | Clear agent roles, handoffs, saved progress, a long run and a readable log | Five roles work. The long run is missing. |
 | 20 | **Best level:** agents hand every code change to Tirion, and nothing merges until SonarQube passes it | Tirion writes every repair and a failed gate holds it. Built: the Publisher opens a draft pull request and the Gatekeeper reads SonarQube's result for it. Tested with a fake `gh` and a fake SonarQube only; still to be run for real. |
 | 20 | A real chore, and work that can be trusted | The broken-app proof, and honest "not sure" results. |
