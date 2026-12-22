@@ -95,7 +95,7 @@ export async function executeRun(dir, state, notify = () => {}) {
       }
       const rows = []
       if (setup === 'isolated') {
-        rows.push(...await Promise.all(pages.map(observe)))
+        rows.push(...await Promise.all(pages.map((item, position) => observe(item, position))))
       } else {
         for (const [position, item] of pages.entries()) rows.push(await observe(item, position))
       }

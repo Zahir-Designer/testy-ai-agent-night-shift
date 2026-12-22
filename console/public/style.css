@@ -67,6 +67,7 @@ td:first-child { overflow-wrap: anywhere; min-width: 160px; white-space: pre-lin
 .pass { color: var(--teal); }
 .fail { color: #8a4620; }
 .report, .log { max-height: 330px; overflow: auto; }
+.scroll-tools { display: flex; gap: 8px; margin-bottom: 8px; }
 .log { background: var(--ink); color: #e5eddc; }
 .error { padding: 14px; background: #f2dfd0; border-left: 3px solid #994719; margin-top: 16px; }
 footer { border-top: 1px solid var(--line); padding-block: 22px; }

@@ -1,0 +1,46 @@
+import { parseArgs } from 'node:util'
+
+const UNIT_MS = { ms: 1, s: 1000, m: 60_000, h: 3_600_000 }
+const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
+
+// "6.5h", "15m", "30s" or "500ms"; a bare number means seconds.
+export function parseDuration(text) {
+  const match = /^(\d+(?:\.\d+)?)(ms|s|m|h)?$/.exec(String(text).trim())
+  if (!match) throw new Error(`Cannot read the duration "${text}". Use values such as 6.5h, 15m or 30s.`)
+  return Math.round(Number(match[1]) * UNIT_MS[match[2] ?? 's'])
+}
+
+function positiveInteger(text, name) {
+  const value = Number(text)
+  if (!Number.isInteger(value) || value < 1) throw new Error(`${name} must be a whole number of at least 1`)
+  return value
+}
+
+const OPTIONS = {
+  id: { type: 'string' },
+  resume: { type: 'string' },
+  duration: { type: 'string' },
+  interval: { type: 'string' },
+  repetitions: { type: 'string' },
+  patrols: { type: 'string' },
+  'max-tirion-calls': { type: 'string' },
+  'tirion-timeout': { type: 'string' }
+}
+
+const CONVERTERS = {
+  duration: value => ['durationMs', parseDuration(value)],
+  interval: value => ['intervalMs', parseDuration(value)],
+  repetitions: value => ['repetitions', positiveInteger(value, '--repetitions')],
+  patrols: value => ['maxPatrols', positiveInteger(value, '--patrols')],
+  'max-tirion-calls': value => ['maxTirionCalls', Number(value)],
+  'tirion-timeout': value => ['tirionTimeoutMs', parseDuration(value)]
+}
+
+export function parseOptions(argv, now = new Date()) {
+  const { values } = parseArgs({ args: argv, options: OPTIONS, strict: true })
+  const resume = values.resume !== undefined
+  const id = values.resume ?? values.id ?? `shift-${now.toISOString().replaceAll(/[-:]/g, '').slice(0, 13)}`
+  if (!SAFE_ID.test(id)) throw new Error(`The shift id "${id}" may only use letters, digits, dot, dash and underscore`)
+  const settings = Object.fromEntries(Object.entries(CONVERTERS).filter(([name]) => values[name] !== undefined).map(([name, convert]) => convert(values[name])))
+  return { id, resume, ...settings }
+}

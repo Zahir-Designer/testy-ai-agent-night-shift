@@ -30,5 +30,8 @@ console/ scripts clicks by itself. There is no real test file under investigatio
 
 7. Update README.md: the four roles, setup, run, resume and the pull-the-plug test, and disclosure that Tirion is the main coding tool while Codex and Claude Code helped with planning, review and testing. Extend .env.example. Add an MIT LICENSE, copyright 2026 TESTY contributors.
 
+## Working notes
+Never read, list or write any `.env*` file through a shell command, including through a wildcard such as `console/*` or `ls -a`: the sandbox interrupts the session. Create or edit .env.example only with the file-writing tool, as the last step. Run one shell command at a time and keep its output short.
+
 ## Limits
 Clean, small modules that would pass SonarQube: low complexity, no duplicated blocks, no unused code. No git commits, pushes, publishing or deployment. Do not start a long shift. Do not invoke live Tirion from inside this session; the reviewer will run that live. Do not stop processes on ports 4173 or 4180, and do not touch console/runs. Run the tests and one short local patrol with the fake Tirion, then finish with what passed, what failed, and exact commands.

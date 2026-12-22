@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node console/server.mjs",
-    "demo": "node demo/start.mjs"
+    "demo": "node demo/start.mjs",
+    "shift": "node --env-file-if-exists=.env crew/shift-cli.mjs",
+    "test": "node --test console/test.mjs \"crew/**/*.test.mjs\""
   },
   "engines": {
     "node": ">=22.18.0"

@@ -5,5 +5,8 @@ node_modules/
 .omega/
 .testy/
 playwright-report/
+runs/*/work/
+runs/*/shift.lock*
 test-results/
 .DS_Store
+runs/trial-*/

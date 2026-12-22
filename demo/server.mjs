@@ -1,10 +1,61 @@
 import { createServer } from 'node:http'
 
-export function createExpenseServer({ brokenReject = false } = {}) {
-  const claims = new Map()
-  let nextClaimId = 1
+// Small seeded generator (mulberry32) so a latency setting is repeatable from its seed.
+function seededRandom(seed) {
+  let state = Math.imul(seed + 1, 0x9e3779b1) >>> 0
+  const next = () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let mixed = Math.imul(state ^ (state >>> 15), state | 1)
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61)
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296
+  }
+  for (let skipped = 0; skipped < 3; skipped++) next()
+  return next
+}
 
-  return createServer((request, response) => {
+// Optional save latency: `{ minMs, maxMs, seed }`. Off by default, so the app behaves as before.
+function latencySource(latency) {
+  if (!latency) return null
+  const random = seededRandom(latency.seed ?? 1)
+  return () => Math.round(latency.minMs + random() * (latency.maxMs - latency.minMs))
+}
+
+function decide(claim, action, brokenReject) {
+  const before = claim.status
+  if (before === 'Pending') {
+    if (action === 'approve') claim.status = 'Approved'
+    else if (!brokenReject) claim.status = 'Rejected'
+  }
+  return before
+}
+
+export function createExpenseServer({ brokenReject = false, latency = null } = {}) {
+  const claims = new Map()
+  const events = []
+  const origin = performance.now()
+  const nextDelay = latencySource(latency)
+  const idleWaiters = []
+  let nextClaimId = 1
+  let pendingSaves = 0
+
+  const record = event => events.push({ seq: events.length + 1, at: Math.round(performance.now() - origin), ...event })
+  const saveFinished = () => {
+    pendingSaves--
+    if (pendingSaves === 0) idleWaiters.splice(0).forEach(resolve => resolve())
+  }
+  const save = (claim, action) => {
+    const before = decide(claim, action, brokenReject)
+    record({ kind: 'decide', claimId: claim.id, action, before, after: claim.status })
+  }
+  // With latency on, the request is accepted at once and the decision is saved a moment later.
+  const saveLater = (claim, action) => {
+    pendingSaves++
+    setTimeout(() => {
+      try { save(claim, action) } finally { saveFinished() }
+    }, nextDelay())
+  }
+
+  const server = createServer((request, response) => {
     const { method, url } = request
 
     if (method === 'GET' && url === '/health') {
@@ -15,6 +66,7 @@ export function createExpenseServer({ brokenReject = false } = {}) {
     if (method === 'POST' && url === '/claims') {
       const claim = { id: nextClaimId++, status: 'Pending' }
       claims.set(claim.id, claim)
+      record({ kind: 'create', claimId: claim.id })
       response.writeHead(201, { 'Content-Type': 'application/json' })
         .end(JSON.stringify(claim))
       return
@@ -29,18 +81,14 @@ export function createExpenseServer({ brokenReject = false } = {}) {
 
     const action = route[2]
     if (method === 'POST' && action) {
-      if (claim.status === 'Pending') {
-        if (action === 'approve') {
-          claim.status = 'Approved'
-        } else if (!brokenReject) {
-          claim.status = 'Rejected'
-        }
-      }
+      if (nextDelay) saveLater(claim, action)
+      else save(claim, action)
       response.writeHead(303, { Location: `/claims/${claim.id}` }).end()
       return
     }
 
     if (method === 'GET' && !action) {
+      record({ kind: 'view', claimId: claim.id, status: claim.status })
       const actions = claim.status === 'Pending'
         ? `<form method="post">
             <button formaction="/claims/${claim.id}/approve">Approve</button>
@@ -70,4 +118,9 @@ export function createExpenseServer({ brokenReject = false } = {}) {
 
     response.writeHead(405).end('Method not allowed')
   })
+
+  // Read-only evidence for tests: every view and decision in order, and a way to wait for delayed saves.
+  server.events = events
+  server.idle = () => pendingSaves === 0 ? Promise.resolve() : new Promise(resolve => idleWaiters.push(resolve))
+  return server
 }

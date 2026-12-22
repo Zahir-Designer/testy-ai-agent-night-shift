@@ -1,20 +1,24 @@
 const $ = id => document.getElementById(id)
-let selected = new URL(location.href).searchParams.get('run') || ''
+// A run ID is only ever letters, digits, underscore and dash; anything else is ignored.
+const RUN_ID = /^[\w-]{1,100}$/
+const validRunId = value => (RUN_ID.test(value) ? value : '')
+let selected = validRunId(new URL(location.href).searchParams.get('run') || '')
 let busy = false
 let submissionError = ''
 let requestVersion = 0
 const runTime = stamp => new Date(stamp).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })
 const labels = { 'fresh-reject': 'Fresh Reject', shared: 'Shared receipt', isolated: 'Separate receipts', 'broken-reject': 'Broken Reject control' }
 function choose(id) {
-  selected = id
+  selected = validRunId(id)
   const url = new URL(location.href)
-  url.searchParams.set('run', id)
+  url.searchParams.set('run', selected)
   history.replaceState(null, '', url)
 }
 async function refresh() {
   const version = ++requestVersion
   try {
-    const response = await fetch(`/api/state${selected ? `?id=${encodeURIComponent(selected)}` : ''}`)
+    const query = new URLSearchParams(selected ? { id: validRunId(selected) } : {})
+    const response = await fetch(`/api/state${query.size ? `?${query}` : ''}`)
     if (!response.ok) throw new Error(`Console unavailable (${response.status})`)
     const data = await response.json()
     if (version !== requestVersion) return
@@ -81,8 +85,21 @@ async function submit(body) {
   finally { busy = false }
   await refresh()
 }
-$('run-form').addEventListener('submit', event => { event.preventDefault(); submit({ attempts: Number($('attempts').value) }) })
-$('resume').addEventListener('click', () => submit({ resumeId: $('history').value }))
-$('history').addEventListener('change', event => { submissionError = ''; choose(event.target.value); refresh() })
+// Every promise started from an event is handled, so a failure is shown instead of lost.
+function showFailure(error) {
+  $('error').hidden = false
+  $('error').textContent = error.message
+}
+const handled = work => work.catch(showFailure)
+$('run-form').addEventListener('submit', event => { event.preventDefault(); handled(submit({ attempts: Number($('attempts').value) })) })
+$('resume').addEventListener('click', () => handled(submit({ resumeId: $('history').value })))
+$('history').addEventListener('change', event => { submissionError = ''; choose(event.target.value); handled(refresh()) })
+// Scrolling regions stay keyboard accessible through real buttons.
+for (const button of document.querySelectorAll('[data-scroll]')) {
+  button.addEventListener('click', () => {
+    const region = $(button.dataset.scroll)
+    region.scrollBy({ top: Number(button.dataset.step) * Math.max(region.clientHeight * 0.8, 40) })
+  })
+}
 await refresh()
 setInterval(refresh, 2000)
