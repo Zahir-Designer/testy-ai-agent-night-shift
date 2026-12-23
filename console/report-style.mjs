@@ -8,7 +8,7 @@ body{background:#f9f9f9;color:var(--text);font:400 16px/25px Inter,system-ui,san
 main{max-width:880px;margin:0 auto;border:solid var(--line);border-width:0 1px;background:#fff}
 a{color:var(--heatText);text-underline-offset:3px}a:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .i{width:18px;height:18px;flex:none}
-.top{display:flex;justify-content:space-between;align-items:center;padding:20px 40px;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}.top strong{display:flex;gap:8px;align-items:center;font-size:18px;font-weight:600;color:var(--text);letter-spacing:-.02em}.top .i{color:var(--heatText);width:20px;height:20px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 40px;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}.top strong{display:flex}.logo{width:92px;height:auto}
 .hero{padding:56px 40px 0}h1{font-size:46px;line-height:50px;font-weight:500;letter-spacing:-.035em;max-width:15ch;text-wrap:balance}.hero p{font-size:18px;line-height:28px;color:var(--soft);max-width:56ch;margin-top:18px}
 .art{position:relative;container-type:inline-size;aspect-ratio:880/316;overflow:hidden;margin-top:8px;border-bottom:1px solid var(--line)}.art pre{position:absolute;inset:0;font:400 .947cqw/.945cqw var(--mono);letter-spacing:0;color:#8c8c8a}.art pre+pre{color:var(--heat)}
 .sum{display:grid;grid-template-columns:repeat(4,1fr)}.sum div{padding:22px 24px;border-left:1px solid var(--line)}.sum div:first-child{border:0;padding-left:40px}.sum span{display:block;font-size:14px;line-height:20px;color:var(--soft)}.sum b{display:block;font-size:28px;line-height:36px;font-weight:500;letter-spacing:-.025em}

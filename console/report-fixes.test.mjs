@@ -10,7 +10,7 @@ import { readShift } from './shift-state.mjs'
 const T0 = '2026-12-23T05:36:50.033Z'
 const SESSION = { n: 1, startedAt: T0, lastBeat: '2026-12-23T06:00:00.000Z', endedAt: '2026-12-23T06:00:05.000Z', endReason: 'finished' }
 const ICON = name => `<path d="${name}"/>`
-const ASSETS = { interFont: 'AAAA', monoFont: 'BBBB', sunrise: { grey: 'g', accent: 'a' }, icons: { 'bug-bold': ICON('M1,1'), 'check-bold': ICON('M2,2'), 'x-bold': ICON('M3,3'), question: ICON('M4,4'), 'moon-stars': ICON('M9,9') } }
+const ASSETS = { interFont: 'AAAA', monoFont: 'BBBB', sunrise: { grey: 'g', accent: 'a' }, icons: { 'bug-bold': ICON('M1,1'), 'check-bold': ICON('M2,2'), 'x-bold': ICON('M3,3'), question: ICON('M4,4') } }
 
 const patch = (extra = {}) => ({ id: 'c1', file: 'sample/a.spec.mjs', added: 1, removed: 1, verdict: 'verified', reasons: [], fixedRuns: { passed: 20, total: 20 }, brokenAppCaught: { caught: 3, total: 3 }, ...extra })
 const problem = (extra = {}) => ({
@@ -22,13 +22,14 @@ const morning = (problems, extra = {}) => ({ roundsFinished: 3, problems, genera
 const page = (problems, extra = {}) => buildReportPage({ morning: morning(problems), log: '', sessions: [SESSION], status: 'finished', assets: ASSETS, timeZone: 'UTC', ...extra })
 const summaryOf = html => /<section class="sum">(.*?)<\/section>/.exec(html)[1]
 
-test('the moon beside TESTY is the moon-stars icon file, loaded like the other icons', () => {
-  assert.ok(page([problem()]).includes('<div class="top"><strong><svg class="i" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M9,9"/></svg>TESTY</strong>'))
-  const file = readFileSync(fileURLToPath(new URL('./public/icons/moon-stars.svg', import.meta.url)), 'utf8')
-  const drawn = /<path d="([^"]+)"/.exec(file)[1]
-  assert.equal(loadReportAssets().icons['moon-stars'], `<path d="${drawn}"/>`)
+test('the report starts with the TESTY logo, read from the logo file', () => {
+  const file = readFileSync(fileURLToPath(new URL('./public/logos/testy-on-light.svg', import.meta.url)), 'utf8')
+  const drawn = file.slice(file.indexOf('>') + 1, file.lastIndexOf('</svg>'))
+  assert.ok(drawn.startsWith('<path fill="#1b1a18"'))
+  assert.equal(loadReportAssets().logo, drawn)
   const html = buildReportPage({ morning: morning([]), sessions: [SESSION], timeZone: 'UTC' })
-  assert.ok(html.includes(`<strong><svg class="i" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="${drawn}"/></svg>TESTY</strong>`))
+  assert.ok(html.includes(`viewBox="6 86 1280 352">${drawn}</svg></strong>`))
+  assert.ok(html.includes('role="img" aria-label="TESTY"'), 'a screen reader still hears the name')
 })
 
 test('the four numbers at the top are the approved ones, and Tests run adds up every row of every problem', () => {

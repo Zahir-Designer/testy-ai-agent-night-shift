@@ -65,8 +65,9 @@ code, pre { font-family: var(--mono); }
 
 .app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
 .side { border-right: 1px solid var(--line); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
-.brand { height: 64px; padding: 0 20px; display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 550; letter-spacing: -.02em; color: var(--text); text-decoration: none; flex: none; }
-.brand .i { width: 21px; height: 21px; color: var(--heat); }
+.brand { height: 64px; padding: 0 20px; display: flex; align-items: center; flex: none; }
+.brand .on-dark, .brand .cup, .dark .brand .on-light { display: none; }
+.dark .brand .on-dark { display: block; }
 .menu { padding: 8px 6px; display: flex; flex-direction: column; gap: 4px; overflow: auto; }
 .menu a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 11px; border-radius: 10px; font-size: 13px; color: var(--text2); text-decoration: none; }
 .menu a .i { width: 17px; height: 17px; }
@@ -90,8 +91,10 @@ code, pre { font-family: var(--mono); }
 /* Below 1000 px wide the menu is a narrow strip of icons. Every name stays for screen readers. */
 @media (max-width: 1000px) {
   .app { grid-template-columns: 60px minmax(0, 1fr); }
-  .brand { padding: 0 18px; }
-  .brand .label, .menu a .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .brand { padding: 0; justify-content: center; }
+  .brand .on-light, .dark .brand .on-dark { display: none; }
+  .brand .cup { display: block; }
+  .menu a .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .menu a { justify-content: center; padding: 0; }
   .menu small, .foot, .menu .dot, .top .opt { display: none; }
   .star { width: 36px; padding: 0; justify-content: center; }

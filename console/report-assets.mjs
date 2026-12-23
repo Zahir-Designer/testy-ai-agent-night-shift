@@ -5,10 +5,13 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url))
-const ICONS = ['bug-bold', 'check-bold', 'x-bold', 'question', 'moon-stars']
+const ICONS = ['bug-bold', 'check-bold', 'x-bold', 'question']
 
 // Only a plain run of `<path d="..."/>` is accepted from an icon file.
 const PATHS = /^(?:<path d="[0-9A-Za-z.,\- ]+"\/>)+$/
+
+// The logo file is TESTY's own: plain shapes, each with one fixed colour.
+const LOGO_SHAPES = /^(?:<path fill="#[0-9A-Fa-f]{3,6}"(?: fill-rule="evenodd")? d="[0-9A-Za-z., -]+"\/>)+$/
 
 // What is between the first `<svg ...>` and the last `</svg>`.
 function innerSvg(svg) {
@@ -23,6 +26,11 @@ function iconPaths(svg) {
   return PATHS.test(inner) ? inner : ''
 }
 
+function logoShapes(svg) {
+  const inner = innerSvg(svg)
+  return LOGO_SHAPES.test(inner) ? inner : ''
+}
+
 let saved = null
 
 export function loadReportAssets(dir = PUBLIC) {
@@ -33,6 +41,7 @@ export function loadReportAssets(dir = PUBLIC) {
     interFont: font('inter.woff2'),
     monoFont: font('geist-mono.woff2'),
     sunrise: { grey: String(sunrise.grey ?? ''), accent: String(sunrise.accent ?? '') },
+    logo: logoShapes(readFileSync(join(dir, 'logos', 'testy-on-light.svg'), 'utf8')),
     icons: Object.fromEntries(ICONS.map(name => [name, iconPaths(readFileSync(join(dir, 'icons', `${name}.svg`), 'utf8'))]))
   }
   if (dir === PUBLIC) saved = assets

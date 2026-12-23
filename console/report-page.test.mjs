@@ -9,7 +9,7 @@ import { readShift } from './shift-state.mjs'
 const T0 = '2026-12-23T05:36:50.033Z'
 const SESSION = { n: 1, startedAt: T0, lastBeat: '2026-12-23T06:00:00.000Z', endedAt: '2026-12-23T06:00:05.000Z', endReason: 'finished' }
 const PR = 'https://github.com/example/app/pull/1'
-const ASSETS = { interFont: 'AAAA', monoFont: 'BBBB', sunrise: { grey: 'grey layer', accent: 'accent layer' }, icons: { 'bug-bold': '<path d="M1,1"/>', 'check-bold': '<path d="M2,2"/>', 'x-bold': '<path d="M3,3"/>', question: '<path d="M4,4"/>', 'moon-stars': '<path d="M5,5"/>' } }
+const ASSETS = { interFont: 'AAAA', monoFont: 'BBBB', sunrise: { grey: 'grey layer', accent: 'accent layer' }, icons: { 'bug-bold': '<path d="M1,1"/>', 'check-bold': '<path d="M2,2"/>', 'x-bold': '<path d="M3,3"/>', question: '<path d="M4,4"/>' } }
 
 const patch = (extra = {}) => ({ id: 'c1', file: 'sample/a.spec.mjs', added: 1, removed: 1, verdict: 'verified', reasons: [], fixedRuns: { passed: 20, total: 20 }, brokenAppCaught: { caught: 3, total: 3 }, ...extra })
 const problem = (extra = {}) => ({

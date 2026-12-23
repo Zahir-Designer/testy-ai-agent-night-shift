@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="console/public/logos/testy-on-dark.svg">
+  <img src="console/public/logos/testy-on-light.svg" alt="TESTY" width="260">
+</picture>
+
 # TESTY AI agent - Night Shift
 
 [Get started](#get-started) · [Star TESTY on GitHub](https://github.com/Zahir-Designer/testy-ai-agent-night-shift)
@@ -238,6 +243,6 @@ A shift was killed with `kill -9` while the Verifier was checking a repair, and 
 
 ### The other AI tools used
 
-Tirion is the main coding tool for this project, and Omega runs the agents. Codex assisted with planning, the sample fixture, integration, documentation and verification. Claude Code assisted with planning, task briefs, review and testing.
+Tirion is the main coding tool for this project, and Omega runs the agents. Codex assisted with planning, the sample fixture, integration, documentation and verification. Claude Code assisted with planning, task briefs, review and testing, and placed the logo in the app, the report and this page.
 
 Patches and advice are for developer review; TESTY never merges.

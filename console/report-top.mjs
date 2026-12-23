@@ -1,7 +1,7 @@
 // The top of the page: the name, the headline with its sentence, the picture and the four numbers.
 import { duration, plural } from './public/format.js'
 import { escapeHtml } from './report-safe.mjs'
-import { MISSING, count, isNumber, svgIcon } from './report-text.mjs'
+import { MISSING, count, isNumber } from './report-text.mjs'
 import { headline, times } from './report-words.mjs'
 
 const END_NOTES = new Map([
@@ -59,10 +59,10 @@ function numbersHtml({ c, morning, tally }) {
 
 export function topHtml(facts) {
   const { c, assets, dateText } = facts
-  const moon = svgIcon(assets.icons['moon-stars'] ?? '')
+  const logo = `<svg class="logo" role="img" aria-label="TESTY" xmlns="http://www.w3.org/2000/svg" viewBox="6 86 1280 352">${assets.logo ?? ''}</svg>`
   const art = assets.sunrise
   return [
-    `<div class="top"><strong>${moon}TESTY</strong><span>Morning report, ${c(dateText)}</span></div>`,
+    `<div class="top"><strong>${logo}</strong><span>Morning report, ${c(dateText)}</span></div>`,
     `<header class="hero"><h1>${c(headline(facts.tally))}</h1><p>${c(sentenceOf(facts))}</p></header>`,
     `<div class="art" role="img" aria-label="A sunrise over a small town, drawn with typed characters."><pre>${escapeHtml(art.grey)}</pre><pre>${escapeHtml(art.accent)}</pre></div>`,
     numbersHtml(facts)
