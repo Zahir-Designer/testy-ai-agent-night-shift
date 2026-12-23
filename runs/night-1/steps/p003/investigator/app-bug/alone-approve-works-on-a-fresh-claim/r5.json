@@ -1,0 +1,72 @@
+{
+  "key": "p003/investigator/app-bug/alone-approve-works-on-a-fresh-claim/r5",
+  "finishedAt": "2026-12-23T06:15:51.718Z",
+  "value": {
+    "status": "ok",
+    "rows": [
+      {
+        "test": "approve works on a fresh claim",
+        "status": "passed",
+        "durationMs": 243,
+        "error": "",
+        "line": 6,
+        "browser": "chromium 159.0.8154.113",
+        "events": [
+          {
+            "seq": 1,
+            "at": 293,
+            "kind": "create",
+            "claimId": 1
+          },
+          {
+            "seq": 2,
+            "at": 306,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Pending"
+          },
+          {
+            "seq": 3,
+            "at": 369,
+            "kind": "decide",
+            "claimId": 1,
+            "action": "approve",
+            "before": "Pending",
+            "after": "Approved"
+          },
+          {
+            "seq": 4,
+            "at": 369,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Approved"
+          }
+        ],
+        "startedAt": "2026-12-23T06:15:50.869Z",
+        "finishedAt": "2026-12-23T06:15:51.717Z",
+        "variant": "normal",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "approve",
+            "before": "Pending",
+            "after": "Approved"
+          }
+        ],
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": null
+        },
+        "suspect": "app-bug",
+        "setup": "alone",
+        "repetition": 5,
+        "seed": 17,
+        "patrol": 3
+      }
+    ]
+  }
+}

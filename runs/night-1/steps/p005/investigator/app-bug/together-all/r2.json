@@ -1,0 +1,135 @@
+{
+  "key": "p005/investigator/app-bug/together-all/r2",
+  "finishedAt": "2026-12-23T06:51:52.508Z",
+  "value": {
+    "status": "ok",
+    "rows": [
+      {
+        "test": "approve works on a fresh claim",
+        "status": "passed",
+        "durationMs": 235,
+        "error": "",
+        "line": 6,
+        "browser": "chromium 159.0.8154.113",
+        "events": [
+          {
+            "seq": 1,
+            "at": 302,
+            "kind": "create",
+            "claimId": 1
+          },
+          {
+            "seq": 2,
+            "at": 311,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Pending"
+          },
+          {
+            "seq": 3,
+            "at": 366,
+            "kind": "decide",
+            "claimId": 1,
+            "action": "approve",
+            "before": "Pending",
+            "after": "Approved"
+          },
+          {
+            "seq": 4,
+            "at": 367,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Approved"
+          }
+        ],
+        "startedAt": "2026-12-23T06:51:46.494Z",
+        "finishedAt": "2026-12-23T06:51:52.507Z",
+        "variant": "normal",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "approve",
+            "before": "Pending",
+            "after": "Approved"
+          }
+        ],
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": null
+        },
+        "suspect": "app-bug",
+        "setup": "together",
+        "repetition": 2,
+        "seed": 26,
+        "patrol": 5
+      },
+      {
+        "test": "reject works on a fresh claim",
+        "status": "failed",
+        "durationMs": 5150,
+        "error": "Error: expect(locator).toHaveText(expected) failed",
+        "line": 17,
+        "browser": "chromium 159.0.8154.113",
+        "events": [
+          {
+            "seq": 5,
+            "at": 443,
+            "kind": "create",
+            "claimId": 2
+          },
+          {
+            "seq": 6,
+            "at": 448,
+            "kind": "view",
+            "claimId": 2,
+            "status": "Pending"
+          },
+          {
+            "seq": 7,
+            "at": 513,
+            "kind": "decide",
+            "claimId": 2,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Pending"
+          },
+          {
+            "seq": 8,
+            "at": 514,
+            "kind": "view",
+            "claimId": 2,
+            "status": "Pending"
+          }
+        ],
+        "startedAt": "2026-12-23T06:51:46.494Z",
+        "finishedAt": "2026-12-23T06:51:52.507Z",
+        "variant": "normal",
+        "claimIds": [
+          2
+        ],
+        "actions": [
+          {
+            "claimId": 2,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Pending"
+          }
+        ],
+        "markers": {
+          "leftPending": true,
+          "lateSave": false,
+          "sharedClaim": null
+        },
+        "suspect": "app-bug",
+        "setup": "together",
+        "repetition": 2,
+        "seed": 26,
+        "patrol": 5
+      }
+    ]
+  }
+}

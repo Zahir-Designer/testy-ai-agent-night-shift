@@ -1,0 +1,181 @@
+{
+  "key": "p007/investigator/app-bug",
+  "finishedAt": "2026-12-23T07:29:03.033Z",
+  "value": {
+    "cause": "app-bug",
+    "reason": "reject works on a fresh claim failed in every attempt on a fresh claim, and the app logged the decision without changing the claim.",
+    "counts": [
+      {
+        "setup": "alone",
+        "test": "approve works on a fresh claim",
+        "attempts": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "setup": "alone",
+        "test": "reject works on a fresh claim",
+        "attempts": 6,
+        "passed": 0,
+        "failed": 6
+      },
+      {
+        "setup": "together",
+        "test": "approve works on a fresh claim",
+        "attempts": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "setup": "together",
+        "test": "reject works on a fresh claim",
+        "attempts": 6,
+        "passed": 0,
+        "failed": 6
+      }
+    ],
+    "seeds": [
+      37,
+      38,
+      39,
+      40,
+      41,
+      42
+    ],
+    "errors": 0,
+    "attempts": 24,
+    "round": 7,
+    "startedAt": "2026-12-23T07:27:47.268Z",
+    "finishedAt": "2026-12-23T07:29:03.027Z",
+    "failingLines": [
+      17
+    ],
+    "conditions": {
+      "appFixture": "e6d769eab65a",
+      "browser": "chromium 159.0.8154.113",
+      "seeds": "37-42",
+      "appVariant": "as set by the test file (the Investigator forces none)",
+      "runner": "one worker, no retries, a fresh app and fresh data for every attempt"
+    },
+    "failures": [
+      {
+        "test": "reject works on a fresh claim",
+        "setup": "alone",
+        "seed": 37,
+        "repetition": 1,
+        "line": 17,
+        "startedAt": "2026-12-23T07:27:48.066Z",
+        "finishedAt": "2026-12-23T07:27:53.897Z",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Pending"
+          }
+        ],
+        "error": "Error: expect(locator).toHaveText(expected) failed",
+        "markers": {
+          "leftPending": true,
+          "lateSave": false,
+          "sharedClaim": null
+        }
+      },
+      {
+        "test": "reject works on a fresh claim",
+        "setup": "together",
+        "seed": 37,
+        "repetition": 1,
+        "line": 17,
+        "startedAt": "2026-12-23T07:27:53.904Z",
+        "finishedAt": "2026-12-23T07:27:59.876Z",
+        "claimIds": [
+          2
+        ],
+        "actions": [
+          {
+            "claimId": 2,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Pending"
+          }
+        ],
+        "error": "Error: expect(locator).toHaveText(expected) failed",
+        "markers": {
+          "leftPending": true,
+          "lateSave": false,
+          "sharedClaim": null
+        }
+      },
+      {
+        "test": "reject works on a fresh claim",
+        "setup": "alone",
+        "seed": 38,
+        "repetition": 2,
+        "line": 17,
+        "startedAt": "2026-12-23T07:28:00.718Z",
+        "finishedAt": "2026-12-23T07:28:06.528Z",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Pending"
+          }
+        ],
+        "error": "Error: expect(locator).toHaveText(expected) failed",
+        "markers": {
+          "leftPending": true,
+          "lateSave": false,
+          "sharedClaim": null
+        }
+      }
+    ],
+    "failedSeeds": [
+      37,
+      38,
+      39,
+      40,
+      41,
+      42
+    ],
+    "cleanRuns": [
+      {
+        "round": 7,
+        "seed": 37,
+        "clean": false
+      },
+      {
+        "round": 7,
+        "seed": 38,
+        "clean": false
+      },
+      {
+        "round": 7,
+        "seed": 39,
+        "clean": false
+      },
+      {
+        "round": 7,
+        "seed": 40,
+        "clean": false
+      },
+      {
+        "round": 7,
+        "seed": 41,
+        "clean": false
+      },
+      {
+        "round": 7,
+        "seed": 42,
+        "clean": false
+      }
+    ]
+  }
+}

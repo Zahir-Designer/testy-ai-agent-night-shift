@@ -1,0 +1,21 @@
+{
+  "key": "p008/gatekeeper",
+  "finishedAt": "2026-12-23T07:48:27.975Z",
+  "value": {
+    "status": "passed",
+    "reason": "SonarQube Cloud quality gate reports OK.",
+    "gateStatus": "OK",
+    "failedConditions": [],
+    "openIssues": {
+      "total": 0,
+      "bySeverity": {
+        "INFO": 0,
+        "MINOR": 0,
+        "MAJOR": 0,
+        "CRITICAL": 0,
+        "BLOCKER": 0
+      }
+    },
+    "checkedAt": "2026-12-23T07:48:27.975Z"
+  }
+}

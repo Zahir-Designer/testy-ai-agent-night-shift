@@ -1,0 +1,79 @@
+{
+  "key": "p001/investigator/early-check/alone-reject-is-saved-and-shown-as-rejected/r6",
+  "finishedAt": "2026-12-23T05:37:31.241Z",
+  "value": {
+    "status": "ok",
+    "rows": [
+      {
+        "test": "reject is saved and shown as Rejected",
+        "status": "passed",
+        "durationMs": 618,
+        "error": "",
+        "line": 6,
+        "browser": "chromium 159.0.8154.113",
+        "events": [
+          {
+            "seq": 1,
+            "at": 534,
+            "kind": "create",
+            "claimId": 1
+          },
+          {
+            "seq": 2,
+            "at": 552,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Pending"
+          },
+          {
+            "seq": 3,
+            "at": 632,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Pending"
+          },
+          {
+            "seq": 4,
+            "at": 774,
+            "kind": "decide",
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Rejected"
+          },
+          {
+            "seq": 5,
+            "at": 895,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Rejected"
+          }
+        ],
+        "startedAt": "2026-12-23T05:37:29.744Z",
+        "finishedAt": "2026-12-23T05:37:31.241Z",
+        "variant": "normal",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Rejected"
+          }
+        ],
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": null
+        },
+        "suspect": "early-check",
+        "setup": "alone",
+        "repetition": 6,
+        "seed": 6,
+        "patrol": 1
+      }
+    ]
+  }
+}

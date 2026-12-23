@@ -1,0 +1,9 @@
+{
+  "key": "p004/fixer/early-check",
+  "finishedAt": "2026-12-23T06:34:29.822Z",
+  "value": {
+    "status": "reused",
+    "patchId": "c0002-early-check",
+    "reason": "A verified patch exists, so Tirion was not called again."
+  }
+}

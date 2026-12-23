@@ -1,0 +1,18 @@
+{
+  "findingId": "early-check-b1f234cd",
+  "suspect": "early-check",
+  "branch": "testy/early-check-b1f234cd",
+  "base": "main",
+  "repo": "Zahir-Designer/testy-ai-agent-night-shift",
+  "patchId": "c0002-early-check",
+  "commit": "ee651c0a3e1d96a44c8370aafa17a943501b4361",
+  "pushedAt": "2026-12-23T05:58:42.541Z",
+  "pullRequest": {
+    "number": 2,
+    "url": "https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/2",
+    "state": "OPEN"
+  },
+  "bodyHash": "513e5e58345ee392",
+  "parent": "95b563da5ff630fff1276fb055e95bebbcec4a54",
+  "committedAt": "2026-12-23T05:58:39.918Z"
+}

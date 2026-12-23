@@ -1,0 +1,165 @@
+{
+  "id": "night-1",
+  "createdAt": "2026-12-23T05:36:50.033Z",
+  "status": "finished",
+  "config": {
+    "durationMs": 23400000,
+    "intervalMs": 900000,
+    "repetitions": 6,
+    "maxPatrols": null,
+    "proofRuns": 20,
+    "maxTirionCalls": 6,
+    "tirionTimeoutMs": 900000,
+    "tirionReconnectWaitMs": 5000,
+    "publish": true,
+    "sonarWaitMs": 300000,
+    "sonarPollMs": 15000,
+    "heartbeatMs": 5000
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "pid": 41745,
+      "startedAt": "2026-12-23T05:36:50.033Z",
+      "lastBeat": "2026-12-23T12:06:46.236Z",
+      "endedAt": "2026-12-23T12:06:50.036Z",
+      "endReason": "finished",
+      "resumed": null
+    }
+  ],
+  "patrols": [
+    {
+      "n": 1,
+      "startedAt": "2026-12-23T05:36:50.040Z",
+      "endedAt": "2026-12-23T05:40:18.456Z",
+      "status": "complete"
+    },
+    {
+      "n": 2,
+      "startedAt": "2026-12-23T05:55:18.461Z",
+      "endedAt": "2026-12-23T05:59:17.284Z",
+      "status": "complete"
+    },
+    {
+      "n": 3,
+      "startedAt": "2026-12-23T06:14:17.292Z",
+      "endedAt": "2026-12-23T06:17:33.870Z",
+      "status": "complete"
+    },
+    {
+      "n": 4,
+      "startedAt": "2026-12-23T06:32:33.876Z",
+      "endedAt": "2026-12-23T06:35:47.239Z",
+      "status": "complete"
+    },
+    {
+      "n": 5,
+      "startedAt": "2026-12-23T06:50:47.246Z",
+      "endedAt": "2026-12-23T06:53:54.361Z",
+      "status": "complete"
+    },
+    {
+      "n": 6,
+      "startedAt": "2026-12-23T07:08:54.368Z",
+      "endedAt": "2026-12-23T07:12:06.921Z",
+      "status": "complete"
+    },
+    {
+      "n": 7,
+      "startedAt": "2026-12-23T07:27:06.928Z",
+      "endedAt": "2026-12-23T07:30:19.118Z",
+      "status": "complete"
+    },
+    {
+      "n": 8,
+      "startedAt": "2026-12-23T07:45:19.124Z",
+      "endedAt": "2026-12-23T07:48:29.390Z",
+      "status": "complete"
+    },
+    {
+      "n": 9,
+      "startedAt": "2026-12-23T08:03:29.395Z",
+      "endedAt": "2026-12-23T08:06:41.542Z",
+      "status": "complete"
+    },
+    {
+      "n": 10,
+      "startedAt": "2026-12-23T08:21:41.551Z",
+      "endedAt": "2026-12-23T08:24:52.965Z",
+      "status": "complete"
+    },
+    {
+      "n": 11,
+      "startedAt": "2026-12-23T08:39:52.970Z",
+      "endedAt": "2026-12-23T08:43:03.696Z",
+      "status": "complete"
+    },
+    {
+      "n": 12,
+      "startedAt": "2026-12-23T08:58:03.703Z",
+      "endedAt": "2026-12-23T09:01:20.388Z",
+      "status": "complete"
+    },
+    {
+      "n": 13,
+      "startedAt": "2026-12-23T09:16:20.394Z",
+      "endedAt": "2026-12-23T09:19:36.249Z",
+      "status": "complete"
+    },
+    {
+      "n": 14,
+      "startedAt": "2026-12-23T09:34:36.255Z",
+      "endedAt": "2026-12-23T09:37:51.645Z",
+      "status": "complete"
+    },
+    {
+      "n": 15,
+      "startedAt": "2026-12-23T09:52:51.652Z",
+      "endedAt": "2026-12-23T09:56:01.189Z",
+      "status": "complete"
+    },
+    {
+      "n": 16,
+      "startedAt": "2026-12-23T10:11:01.200Z",
+      "endedAt": "2026-12-23T10:14:22.870Z",
+      "status": "complete"
+    },
+    {
+      "n": 17,
+      "startedAt": "2026-12-23T10:29:22.875Z",
+      "endedAt": "2026-12-23T10:32:37.938Z",
+      "status": "complete"
+    },
+    {
+      "n": 18,
+      "startedAt": "2026-12-23T10:47:37.944Z",
+      "endedAt": "2026-12-23T10:50:52.814Z",
+      "status": "complete"
+    },
+    {
+      "n": 19,
+      "startedAt": "2026-12-23T11:05:52.837Z",
+      "endedAt": "2026-12-23T11:09:06.629Z",
+      "status": "complete"
+    },
+    {
+      "n": 20,
+      "startedAt": "2026-12-23T11:24:06.638Z",
+      "endedAt": "2026-12-23T11:27:23.765Z",
+      "status": "complete"
+    },
+    {
+      "n": 21,
+      "startedAt": "2026-12-23T11:42:23.775Z",
+      "endedAt": "2026-12-23T11:45:39.059Z",
+      "status": "complete"
+    },
+    {
+      "n": 22,
+      "startedAt": "2026-12-23T12:00:39.070Z",
+      "endedAt": "2026-12-23T12:03:54.825Z",
+      "status": "complete"
+    }
+  ],
+  "reusedSteps": 0
+}

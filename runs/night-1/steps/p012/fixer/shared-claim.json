@@ -1,0 +1,9 @@
+{
+  "key": "p012/fixer/shared-claim",
+  "finishedAt": "2026-12-23T09:00:01.242Z",
+  "value": {
+    "status": "reused",
+    "patchId": "c0001-shared-claim",
+    "reason": "A verified patch exists, so Tirion was not called again."
+  }
+}

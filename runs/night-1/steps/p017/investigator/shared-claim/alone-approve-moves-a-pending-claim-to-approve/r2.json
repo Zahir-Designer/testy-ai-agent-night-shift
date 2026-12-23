@@ -1,0 +1,66 @@
+{
+  "key": "p017/investigator/shared-claim/alone-approve-moves-a-pending-claim-to-approve/r2",
+  "finishedAt": "2026-12-23T10:29:29.779Z",
+  "value": {
+    "status": "ok",
+    "rows": [
+      {
+        "test": "approve moves a pending claim to Approved",
+        "status": "passed",
+        "durationMs": 287,
+        "error": "",
+        "line": 11,
+        "browser": "chromium 159.0.8154.113",
+        "events": [
+          {
+            "seq": 2,
+            "at": 353,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Pending"
+          },
+          {
+            "seq": 3,
+            "at": 428,
+            "kind": "decide",
+            "claimId": 1,
+            "action": "approve",
+            "before": "Pending",
+            "after": "Approved"
+          },
+          {
+            "seq": 4,
+            "at": 429,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Approved"
+          }
+        ],
+        "startedAt": "2026-12-23T10:29:28.836Z",
+        "finishedAt": "2026-12-23T10:29:29.779Z",
+        "variant": "normal",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "approve",
+            "before": "Pending",
+            "after": "Approved"
+          }
+        ],
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": null
+        },
+        "suspect": "shared-claim",
+        "setup": "alone",
+        "repetition": 2,
+        "seed": 98,
+        "patrol": 17
+      }
+    ]
+  }
+}

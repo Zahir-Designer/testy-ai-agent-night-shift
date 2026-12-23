@@ -1,0 +1,182 @@
+{
+  "key": "p008/investigator/shared-claim",
+  "finishedAt": "2026-12-23T07:45:52.870Z",
+  "value": {
+    "cause": "shared-data",
+    "reason": "Every test passed alone. Together, \"reject moves a pending claim to Rejected\" opened claim #1 after \"approve moves a pending claim to Approved\" had already approved it (it showed Approved).",
+    "counts": [
+      {
+        "setup": "alone",
+        "test": "approve moves a pending claim to Approved",
+        "attempts": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "setup": "alone",
+        "test": "reject moves a pending claim to Rejected",
+        "attempts": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "setup": "together",
+        "test": "approve moves a pending claim to Approved",
+        "attempts": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "setup": "together",
+        "test": "reject moves a pending claim to Rejected",
+        "attempts": 6,
+        "passed": 0,
+        "failed": 6
+      }
+    ],
+    "sharedRecord": {
+      "claimId": 1,
+      "action": "approve",
+      "seenStatus": "Approved",
+      "changedBy": "approve moves a pending claim to Approved",
+      "suffered": "reject moves a pending claim to Rejected"
+    },
+    "seeds": [
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "errors": 0,
+    "attempts": 24,
+    "round": 8,
+    "startedAt": "2026-12-23T07:45:19.145Z",
+    "finishedAt": "2026-12-23T07:45:52.862Z",
+    "failingLines": [
+      19
+    ],
+    "conditions": {
+      "appFixture": "e6d769eab65a",
+      "browser": "chromium 159.0.8154.113",
+      "seeds": "43-48",
+      "appVariant": "as set by the test file (the Investigator forces none)",
+      "runner": "one worker, no retries, a fresh app and fresh data for every attempt"
+    },
+    "failures": [
+      {
+        "test": "reject moves a pending claim to Rejected",
+        "setup": "together",
+        "seed": 43,
+        "repetition": 1,
+        "line": 19,
+        "startedAt": "2026-12-23T07:45:21.169Z",
+        "finishedAt": "2026-12-23T07:45:25.065Z",
+        "claimIds": [
+          1
+        ],
+        "actions": [],
+        "error": "TimeoutError: locator.click: Timeout 3000ms exceeded.",
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": {
+            "claimId": 1,
+            "seenStatus": "Approved",
+            "decidedBy": "approve moves a pending claim to Approved",
+            "action": "approve"
+          }
+        }
+      },
+      {
+        "test": "reject moves a pending claim to Rejected",
+        "setup": "together",
+        "seed": 44,
+        "repetition": 2,
+        "line": 19,
+        "startedAt": "2026-12-23T07:45:26.769Z",
+        "finishedAt": "2026-12-23T07:45:30.667Z",
+        "claimIds": [
+          1
+        ],
+        "actions": [],
+        "error": "TimeoutError: locator.click: Timeout 3000ms exceeded.",
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": {
+            "claimId": 1,
+            "seenStatus": "Approved",
+            "decidedBy": "approve moves a pending claim to Approved",
+            "action": "approve"
+          }
+        }
+      },
+      {
+        "test": "reject moves a pending claim to Rejected",
+        "setup": "together",
+        "seed": 45,
+        "repetition": 3,
+        "line": 19,
+        "startedAt": "2026-12-23T07:45:32.285Z",
+        "finishedAt": "2026-12-23T07:45:36.220Z",
+        "claimIds": [
+          1
+        ],
+        "actions": [],
+        "error": "TimeoutError: locator.click: Timeout 3000ms exceeded.",
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": {
+            "claimId": 1,
+            "seenStatus": "Approved",
+            "decidedBy": "approve moves a pending claim to Approved",
+            "action": "approve"
+          }
+        }
+      }
+    ],
+    "failedSeeds": [
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "cleanRuns": [
+      {
+        "round": 8,
+        "seed": 43,
+        "clean": false
+      },
+      {
+        "round": 8,
+        "seed": 44,
+        "clean": false
+      },
+      {
+        "round": 8,
+        "seed": 45,
+        "clean": false
+      },
+      {
+        "round": 8,
+        "seed": 46,
+        "clean": false
+      },
+      {
+        "round": 8,
+        "seed": 47,
+        "clean": false
+      },
+      {
+        "round": 8,
+        "seed": 48,
+        "clean": false
+      }
+    ]
+  }
+}

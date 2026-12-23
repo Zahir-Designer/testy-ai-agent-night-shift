@@ -1,0 +1,431 @@
+{
+  "id": "workflow_checkpoint_b0806fdb-a689-4e59-8204-ece35bdc01f6",
+  "phase": "finished",
+  "superstep": 4,
+  "createdAt": "2026-12-23T07:48:29.385Z",
+  "completedNodeIds": [
+    "investigator",
+    "fixer",
+    "verifier",
+    "publisher",
+    "gatekeeper"
+  ],
+  "scheduledNodeIds": [
+    "investigator",
+    "fixer",
+    "verifier",
+    "publisher",
+    "gatekeeper"
+  ],
+  "matchedEdgeIds": [
+    "handoff-investigator-fixer",
+    "handoff-fixer-verifier",
+    "handoff-verifier-publisher",
+    "handoff-publisher-gatekeeper"
+  ],
+  "nextNodeIds": [],
+  "state": {
+    "input": {
+      "shiftId": "night-1",
+      "patrol": 8
+    },
+    "nodes": {
+      "investigator": {
+        "id": "tool_call_948ffbb4-bd9b-4504-a0f2-22c63ee61a02",
+        "name": "investigator",
+        "ok": true,
+        "content": {
+          "shared-claim": "shared-data",
+          "early-check": "early-check",
+          "app-bug": "app-bug"
+        },
+        "metadata": {
+          "durationMs": 116339,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "fixer": {
+        "id": "tool_call_9716f92d-941b-4391-ae54-bf28335a114e",
+        "name": "fixer",
+        "ok": true,
+        "content": {
+          "shared-claim": "reused",
+          "early-check": "reused",
+          "app-bug": "not-repaired"
+        },
+        "metadata": {
+          "durationMs": 20,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "verifier": {
+        "id": "tool_call_870afc7d-f3bc-44fd-a5f1-7117bc4d8a09",
+        "name": "verifier",
+        "ok": true,
+        "content": {
+          "shared-claim": "verified",
+          "early-check": "verified"
+        },
+        "metadata": {
+          "durationMs": 65937,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "publisher": {
+        "id": "tool_call_debbd92b-7c41-4953-a428-f9e65bb48897",
+        "name": "publisher",
+        "ok": true,
+        "content": {
+          "shared-claim": "published",
+          "early-check": "published",
+          "app-bug": "not-published"
+        },
+        "metadata": {
+          "durationMs": 5487,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "gatekeeper": {
+        "id": "tool_call_55e87fb1-dbd5-467d-bad2-abc114d06e07",
+        "name": "gatekeeper",
+        "ok": true,
+        "content": {
+          "gate": "passed",
+          "patches": {
+            "shared-claim": {
+              "patchId": "c0001-shared-claim",
+              "disposition": "ready-for-review",
+              "why": "SonarQube says passed for pull request #1"
+            },
+            "early-check": {
+              "patchId": "c0002-early-check",
+              "disposition": "ready-for-review",
+              "why": "SonarQube says passed for pull request #2"
+            }
+          }
+        },
+        "metadata": {
+          "durationMs": 2422,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      }
+    },
+    "steps": [
+      {
+        "nodeId": "investigator",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-23T07:45:19.141Z",
+        "endedAt": "2026-12-23T07:47:15.482Z",
+        "input": {
+          "shiftId": "night-1",
+          "patrol": 8
+        },
+        "output": {
+          "id": "tool_call_948ffbb4-bd9b-4504-a0f2-22c63ee61a02",
+          "name": "investigator",
+          "ok": true,
+          "content": {
+            "shared-claim": "shared-data",
+            "early-check": "early-check",
+            "app-bug": "app-bug"
+          },
+          "metadata": {
+            "durationMs": 116339,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_948ffbb4-bd9b-4504-a0f2-22c63ee61a02",
+          "name": "investigator",
+          "ok": true,
+          "content": {
+            "shared-claim": "shared-data",
+            "early-check": "early-check",
+            "app-bug": "app-bug"
+          },
+          "metadata": {
+            "durationMs": 116339,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      },
+      {
+        "nodeId": "fixer",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-23T07:47:15.490Z",
+        "endedAt": "2026-12-23T07:47:15.511Z",
+        "input": {
+          "id": "tool_call_948ffbb4-bd9b-4504-a0f2-22c63ee61a02",
+          "name": "investigator",
+          "ok": true,
+          "content": {
+            "shared-claim": "shared-data",
+            "early-check": "early-check",
+            "app-bug": "app-bug"
+          },
+          "metadata": {
+            "durationMs": 116339,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_9716f92d-941b-4391-ae54-bf28335a114e",
+          "name": "fixer",
+          "ok": true,
+          "content": {
+            "shared-claim": "reused",
+            "early-check": "reused",
+            "app-bug": "not-repaired"
+          },
+          "metadata": {
+            "durationMs": 20,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_9716f92d-941b-4391-ae54-bf28335a114e",
+          "name": "fixer",
+          "ok": true,
+          "content": {
+            "shared-claim": "reused",
+            "early-check": "reused",
+            "app-bug": "not-repaired"
+          },
+          "metadata": {
+            "durationMs": 20,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      },
+      {
+        "nodeId": "verifier",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-23T07:47:15.518Z",
+        "endedAt": "2026-12-23T07:48:21.455Z",
+        "input": {
+          "id": "tool_call_9716f92d-941b-4391-ae54-bf28335a114e",
+          "name": "fixer",
+          "ok": true,
+          "content": {
+            "shared-claim": "reused",
+            "early-check": "reused",
+            "app-bug": "not-repaired"
+          },
+          "metadata": {
+            "durationMs": 20,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_870afc7d-f3bc-44fd-a5f1-7117bc4d8a09",
+          "name": "verifier",
+          "ok": true,
+          "content": {
+            "shared-claim": "verified",
+            "early-check": "verified"
+          },
+          "metadata": {
+            "durationMs": 65937,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_870afc7d-f3bc-44fd-a5f1-7117bc4d8a09",
+          "name": "verifier",
+          "ok": true,
+          "content": {
+            "shared-claim": "verified",
+            "early-check": "verified"
+          },
+          "metadata": {
+            "durationMs": 65937,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      },
+      {
+        "nodeId": "publisher",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-23T07:48:21.461Z",
+        "endedAt": "2026-12-23T07:48:26.949Z",
+        "input": {
+          "id": "tool_call_870afc7d-f3bc-44fd-a5f1-7117bc4d8a09",
+          "name": "verifier",
+          "ok": true,
+          "content": {
+            "shared-claim": "verified",
+            "early-check": "verified"
+          },
+          "metadata": {
+            "durationMs": 65937,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_debbd92b-7c41-4953-a428-f9e65bb48897",
+          "name": "publisher",
+          "ok": true,
+          "content": {
+            "shared-claim": "published",
+            "early-check": "published",
+            "app-bug": "not-published"
+          },
+          "metadata": {
+            "durationMs": 5487,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_debbd92b-7c41-4953-a428-f9e65bb48897",
+          "name": "publisher",
+          "ok": true,
+          "content": {
+            "shared-claim": "published",
+            "early-check": "published",
+            "app-bug": "not-published"
+          },
+          "metadata": {
+            "durationMs": 5487,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      },
+      {
+        "nodeId": "gatekeeper",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-23T07:48:26.956Z",
+        "endedAt": "2026-12-23T07:48:29.380Z",
+        "input": {
+          "id": "tool_call_debbd92b-7c41-4953-a428-f9e65bb48897",
+          "name": "publisher",
+          "ok": true,
+          "content": {
+            "shared-claim": "published",
+            "early-check": "published",
+            "app-bug": "not-published"
+          },
+          "metadata": {
+            "durationMs": 5487,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_55e87fb1-dbd5-467d-bad2-abc114d06e07",
+          "name": "gatekeeper",
+          "ok": true,
+          "content": {
+            "gate": "passed",
+            "patches": {
+              "shared-claim": {
+                "patchId": "c0001-shared-claim",
+                "disposition": "ready-for-review",
+                "why": "SonarQube says passed for pull request #1"
+              },
+              "early-check": {
+                "patchId": "c0002-early-check",
+                "disposition": "ready-for-review",
+                "why": "SonarQube says passed for pull request #2"
+              }
+            }
+          },
+          "metadata": {
+            "durationMs": 2422,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_55e87fb1-dbd5-467d-bad2-abc114d06e07",
+          "name": "gatekeeper",
+          "ok": true,
+          "content": {
+            "gate": "passed",
+            "patches": {
+              "shared-claim": {
+                "patchId": "c0001-shared-claim",
+                "disposition": "ready-for-review",
+                "why": "SonarQube says passed for pull request #1"
+              },
+              "early-check": {
+                "patchId": "c0002-early-check",
+                "disposition": "ready-for-review",
+                "why": "SonarQube says passed for pull request #2"
+              }
+            }
+          },
+          "metadata": {
+            "durationMs": 2422,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  "graphFingerprint": "c70c11ec9d5ef71d346cad6ef2b231c1007beb9297eed2c0ecda1cd43f738848"
+}

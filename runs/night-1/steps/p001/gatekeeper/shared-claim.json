@@ -1,0 +1,26 @@
+{
+  "key": "p001/gatekeeper/shared-claim",
+  "finishedAt": "2026-12-23T05:40:18.424Z",
+  "value": {
+    "status": "passed",
+    "reason": "SonarQube Cloud quality gate reports OK.",
+    "gateStatus": "OK",
+    "failedConditions": [],
+    "openIssues": {
+      "total": 0,
+      "bySeverity": {
+        "INFO": 0,
+        "MINOR": 0,
+        "MAJOR": 0,
+        "CRITICAL": 0,
+        "BLOCKER": 0
+      }
+    },
+    "issues": [],
+    "commit": "9a7e0cc34a1fd4095a8ead17771701818eb7536b",
+    "pullRequest": 1,
+    "analysisDate": "2026-12-23T05:39:50+0000",
+    "checkedAt": "2026-12-23T05:40:18.416Z",
+    "patrol": 1
+  }
+}

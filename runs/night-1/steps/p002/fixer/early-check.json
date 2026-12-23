@@ -1,0 +1,8 @@
+{
+  "key": "p002/fixer/early-check",
+  "finishedAt": "2026-12-23T05:57:29.139Z",
+  "value": {
+    "status": "patched",
+    "patchId": "c0002-early-check"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "durationMs": 12768,
+  "timedOut": false,
+  "summary": "I edited only `shared-claim.spec.mjs`. I didn't run any tests, as instructed.\n\nThe fix swaps `test.beforeAll` for `test.beforeEach`. Each test now creates its own pending claim instead of both sharing claim #1. The reject test no longer opens a claim the approve test has already approved, which is what made its click time out.\n\nI left both tests and their assertions as they were. There are no retries or added waits.\n\nThe tests can't run in parallel here. They share one worker-scoped `app`, but each now has its own claim, so they don't interfere.",
+  "error": "tirion: session sess_55eb9aa994d2dbeb\ntool: glob, **/shared-claim.spec.mjs\ntool: read_slice, runs/night-1/work/c0001-shared-claim/patched/sample/shared-claim.spec.mjs\ntool: glob, *\ntool: read_slice, runs/night-1/work/c0001-shared-claim/patched/sample/support/app.mjs\ntool: apply_patch, runs/night-1/work/c0001-shared-claim/patched/sample/shared-claim.spec.mjs\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\ntirion: completed in 12s, 5 tool calls, 2 files, claude-sonnet-5-5, 116,615 input and 891 output tokens, $0.07, session sess_55eb9aa994d2dbeb",
+  "session": null,
+  "reconnects": 0,
+  "finishedAt": "2026-12-23T05:39:02.910Z"
+}

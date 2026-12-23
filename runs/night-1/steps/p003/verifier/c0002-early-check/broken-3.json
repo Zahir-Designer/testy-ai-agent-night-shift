@@ -1,0 +1,11 @@
+{
+  "key": "p003/verifier/c0002-early-check/broken-3",
+  "finishedAt": "2026-12-23T06:17:26.228Z",
+  "value": {
+    "seed": 18,
+    "ok": true,
+    "tests": [
+      "reject is saved and shown as Rejected: failed"
+    ]
+  }
+}

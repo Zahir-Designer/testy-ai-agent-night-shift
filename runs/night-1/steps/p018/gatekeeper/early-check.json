@@ -1,0 +1,26 @@
+{
+  "key": "p018/gatekeeper/early-check",
+  "finishedAt": "2026-12-23T10:50:52.782Z",
+  "value": {
+    "status": "passed",
+    "reason": "SonarQube Cloud quality gate reports OK.",
+    "gateStatus": "OK",
+    "failedConditions": [],
+    "openIssues": {
+      "total": 0,
+      "bySeverity": {
+        "INFO": 0,
+        "MINOR": 0,
+        "MAJOR": 0,
+        "CRITICAL": 0,
+        "BLOCKER": 0
+      }
+    },
+    "issues": [],
+    "commit": "ee651c0a3e1d96a44c8370aafa17a943501b4361",
+    "pullRequest": 2,
+    "analysisDate": "2026-12-23T05:58:48+0000",
+    "checkedAt": "2026-12-23T10:50:52.773Z",
+    "patrol": 18
+  }
+}

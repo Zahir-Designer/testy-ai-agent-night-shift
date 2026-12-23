@@ -1,0 +1,77 @@
+{
+  "gate": {
+    "status": "passed",
+    "reason": "SonarQube Cloud quality gate reports OK.",
+    "gateStatus": "OK",
+    "failedConditions": [],
+    "openIssues": {
+      "total": 0,
+      "bySeverity": {
+        "INFO": 0,
+        "MINOR": 0,
+        "MAJOR": 0,
+        "CRITICAL": 0,
+        "BLOCKER": 0
+      }
+    },
+    "checkedAt": "2026-12-23T06:53:53.114Z"
+  },
+  "pullRequests": {
+    "shared-claim": {
+      "status": "passed",
+      "reason": "SonarQube Cloud quality gate reports OK.",
+      "gateStatus": "OK",
+      "failedConditions": [],
+      "openIssues": {
+        "total": 0,
+        "bySeverity": {
+          "INFO": 0,
+          "MINOR": 0,
+          "MAJOR": 0,
+          "CRITICAL": 0,
+          "BLOCKER": 0
+        }
+      },
+      "issues": [],
+      "commit": "9a7e0cc34a1fd4095a8ead17771701818eb7536b",
+      "pullRequest": 1,
+      "analysisDate": "2026-12-23T05:39:50+0000",
+      "checkedAt": "2026-12-23T06:53:53.717Z",
+      "patrol": 5
+    },
+    "early-check": {
+      "status": "passed",
+      "reason": "SonarQube Cloud quality gate reports OK.",
+      "gateStatus": "OK",
+      "failedConditions": [],
+      "openIssues": {
+        "total": 0,
+        "bySeverity": {
+          "INFO": 0,
+          "MINOR": 0,
+          "MAJOR": 0,
+          "CRITICAL": 0,
+          "BLOCKER": 0
+        }
+      },
+      "issues": [],
+      "commit": "ee651c0a3e1d96a44c8370aafa17a943501b4361",
+      "pullRequest": 2,
+      "analysisDate": "2026-12-23T05:58:48+0000",
+      "checkedAt": "2026-12-23T06:53:54.330Z",
+      "patrol": 5
+    }
+  },
+  "patches": {
+    "shared-claim": {
+      "patchId": "c0001-shared-claim",
+      "disposition": "ready-for-review",
+      "why": "SonarQube says passed for pull request #1"
+    },
+    "early-check": {
+      "patchId": "c0002-early-check",
+      "disposition": "ready-for-review",
+      "why": "SonarQube says passed for pull request #2"
+    }
+  }
+}

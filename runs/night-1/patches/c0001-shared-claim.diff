@@ -1,0 +1,15 @@
+diff --git a/sample/shared-claim.spec.mjs b/sample/shared-claim.spec.mjs
+index 3c9d6fa..576ed2e 100644
+--- a/sample/shared-claim.spec.mjs
++++ b/sample/shared-claim.spec.mjs
+@@ -3,8 +3,8 @@ import { test, expect } from './support/app.mjs'
+ test.describe('expense decisions', () => {
+   let claimId
+ 
+-  // One pending claim is created for the whole file and both tests use it.
+-  test.beforeAll(async ({ app }) => {
++  // Each test gets its own fresh pending claim, so no test depends on another's decision.
++  test.beforeEach(async ({ app }) => {
+     claimId = await app.createClaim()
+   })
+ 

@@ -1,0 +1,9 @@
+{
+  "key": "p001/fixer/early-check",
+  "finishedAt": "2026-12-23T05:39:02.940Z",
+  "value": {
+    "status": "not-repaired",
+    "cause": "inconclusive",
+    "reason": "Collect more evidence before changing anything."
+  }
+}

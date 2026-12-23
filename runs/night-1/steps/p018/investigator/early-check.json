@@ -1,0 +1,157 @@
+{
+  "key": "p018/investigator/early-check",
+  "finishedAt": "2026-12-23T10:48:20.173Z",
+  "value": {
+    "cause": "early-check",
+    "reason": "The test looked at a claim that was still Pending, and the app saved the decision afterwards.",
+    "counts": [
+      {
+        "setup": "alone",
+        "test": "reject is saved and shown as Rejected",
+        "attempts": 6,
+        "passed": 3,
+        "failed": 3
+      }
+    ],
+    "seeds": [
+      103,
+      104,
+      105,
+      106,
+      107,
+      108
+    ],
+    "errors": 0,
+    "attempts": 6,
+    "round": 18,
+    "startedAt": "2026-12-23T10:48:13.299Z",
+    "finishedAt": "2026-12-23T10:48:20.166Z",
+    "failingLines": [
+      13
+    ],
+    "conditions": {
+      "appFixture": "e6d769eab65a",
+      "browser": "chromium 159.0.8154.113",
+      "seeds": "103-108",
+      "appVariant": "as set by the test file (the Investigator forces none)",
+      "runner": "one worker, no retries, a fresh app and fresh data for every attempt"
+    },
+    "failures": [
+      {
+        "test": "reject is saved and shown as Rejected",
+        "setup": "alone",
+        "seed": 106,
+        "repetition": 4,
+        "line": 13,
+        "startedAt": "2026-12-23T10:48:16.796Z",
+        "finishedAt": "2026-12-23T10:48:17.914Z",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Rejected"
+          }
+        ],
+        "error": "Error: expect(received).toBe(expected) // Object.is equality",
+        "markers": {
+          "leftPending": false,
+          "lateSave": true,
+          "sharedClaim": null
+        }
+      },
+      {
+        "test": "reject is saved and shown as Rejected",
+        "setup": "alone",
+        "seed": 107,
+        "repetition": 5,
+        "line": 13,
+        "startedAt": "2026-12-23T10:48:17.921Z",
+        "finishedAt": "2026-12-23T10:48:19.024Z",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Rejected"
+          }
+        ],
+        "error": "Error: expect(received).toBe(expected) // Object.is equality",
+        "markers": {
+          "leftPending": false,
+          "lateSave": true,
+          "sharedClaim": null
+        }
+      },
+      {
+        "test": "reject is saved and shown as Rejected",
+        "setup": "alone",
+        "seed": 108,
+        "repetition": 6,
+        "line": 13,
+        "startedAt": "2026-12-23T10:48:19.029Z",
+        "finishedAt": "2026-12-23T10:48:20.166Z",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Rejected"
+          }
+        ],
+        "error": "Error: expect(received).toBe(expected) // Object.is equality",
+        "markers": {
+          "leftPending": false,
+          "lateSave": true,
+          "sharedClaim": null
+        }
+      }
+    ],
+    "failedSeeds": [
+      106,
+      107,
+      108
+    ],
+    "cleanRuns": [
+      {
+        "round": 18,
+        "seed": 103,
+        "clean": true
+      },
+      {
+        "round": 18,
+        "seed": 104,
+        "clean": true
+      },
+      {
+        "round": 18,
+        "seed": 105,
+        "clean": true
+      },
+      {
+        "round": 18,
+        "seed": 106,
+        "clean": false
+      },
+      {
+        "round": 18,
+        "seed": 107,
+        "clean": false
+      },
+      {
+        "round": 18,
+        "seed": 108,
+        "clean": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "key": "p001/investigator/early-check",
+  "finishedAt": "2026-12-23T05:37:31.248Z",
+  "value": {
+    "cause": "inconclusive",
+    "reason": "No failure was observed in any attempt, so there is nothing to explain yet.",
+    "counts": [
+      {
+        "setup": "alone",
+        "test": "reject is saved and shown as Rejected",
+        "attempts": 6,
+        "passed": 6,
+        "failed": 0
+      }
+    ],
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "errors": 0,
+    "attempts": 6,
+    "round": 1,
+    "startedAt": "2026-12-23T05:37:24.192Z",
+    "finishedAt": "2026-12-23T05:37:31.241Z",
+    "failingLines": [],
+    "conditions": {
+      "appFixture": "e6d769eab65a",
+      "browser": "chromium 159.0.8154.113",
+      "seeds": "1-6",
+      "appVariant": "as set by the test file (the Investigator forces none)",
+      "runner": "one worker, no retries, a fresh app and fresh data for every attempt"
+    },
+    "failures": [],
+    "failedSeeds": [],
+    "cleanRuns": [
+      {
+        "round": 1,
+        "seed": 1,
+        "clean": true
+      },
+      {
+        "round": 1,
+        "seed": 2,
+        "clean": true
+      },
+      {
+        "round": 1,
+        "seed": 3,
+        "clean": true
+      },
+      {
+        "round": 1,
+        "seed": 4,
+        "clean": true
+      },
+      {
+        "round": 1,
+        "seed": 5,
+        "clean": true
+      },
+      {
+        "round": 1,
+        "seed": 6,
+        "clean": true
+      }
+    ]
+  }
+}

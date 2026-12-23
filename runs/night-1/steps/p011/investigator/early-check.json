@@ -1,0 +1,103 @@
+{
+  "key": "p011/investigator/early-check",
+  "finishedAt": "2026-12-23T08:40:33.034Z",
+  "value": {
+    "cause": "early-check",
+    "reason": "The test looked at a claim that was still Pending, and the app saved the decision afterwards.",
+    "counts": [
+      {
+        "setup": "alone",
+        "test": "reject is saved and shown as Rejected",
+        "attempts": 6,
+        "passed": 5,
+        "failed": 1
+      }
+    ],
+    "seeds": [
+      61,
+      62,
+      63,
+      64,
+      65,
+      66
+    ],
+    "errors": 0,
+    "attempts": 6,
+    "round": 11,
+    "startedAt": "2026-12-23T08:40:26.467Z",
+    "finishedAt": "2026-12-23T08:40:33.027Z",
+    "failingLines": [
+      13
+    ],
+    "conditions": {
+      "appFixture": "e6d769eab65a",
+      "browser": "chromium 159.0.8154.113",
+      "seeds": "61-66",
+      "appVariant": "as set by the test file (the Investigator forces none)",
+      "runner": "one worker, no retries, a fresh app and fresh data for every attempt"
+    },
+    "failures": [
+      {
+        "test": "reject is saved and shown as Rejected",
+        "setup": "alone",
+        "seed": 64,
+        "repetition": 4,
+        "line": 13,
+        "startedAt": "2026-12-23T08:40:29.718Z",
+        "finishedAt": "2026-12-23T08:40:30.880Z",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Rejected"
+          }
+        ],
+        "error": "Error: expect(received).toBe(expected) // Object.is equality",
+        "markers": {
+          "leftPending": false,
+          "lateSave": true,
+          "sharedClaim": null
+        }
+      }
+    ],
+    "failedSeeds": [
+      64
+    ],
+    "cleanRuns": [
+      {
+        "round": 11,
+        "seed": 61,
+        "clean": true
+      },
+      {
+        "round": 11,
+        "seed": 62,
+        "clean": true
+      },
+      {
+        "round": 11,
+        "seed": 63,
+        "clean": true
+      },
+      {
+        "round": 11,
+        "seed": 64,
+        "clean": false
+      },
+      {
+        "round": 11,
+        "seed": 65,
+        "clean": true
+      },
+      {
+        "round": 11,
+        "seed": 66,
+        "clean": true
+      }
+    ]
+  }
+}

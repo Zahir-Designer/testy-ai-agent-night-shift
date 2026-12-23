@@ -1,0 +1,105 @@
+{
+  "key": "p002/investigator/shared-claim/together-all/r6",
+  "finishedAt": "2026-12-23T05:55:52.004Z",
+  "value": {
+    "status": "ok",
+    "rows": [
+      {
+        "test": "approve moves a pending claim to Approved",
+        "status": "passed",
+        "durationMs": 228,
+        "error": "",
+        "line": 11,
+        "browser": "chromium 159.0.8154.113",
+        "events": [
+          {
+            "seq": 2,
+            "at": 303,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Pending"
+          },
+          {
+            "seq": 3,
+            "at": 372,
+            "kind": "decide",
+            "claimId": 1,
+            "action": "approve",
+            "before": "Pending",
+            "after": "Approved"
+          },
+          {
+            "seq": 4,
+            "at": 373,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Approved"
+          }
+        ],
+        "startedAt": "2026-12-23T05:55:48.068Z",
+        "finishedAt": "2026-12-23T05:55:52.004Z",
+        "variant": "normal",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "approve",
+            "before": "Pending",
+            "after": "Approved"
+          }
+        ],
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": null
+        },
+        "suspect": "shared-claim",
+        "setup": "together",
+        "repetition": 6,
+        "seed": 12,
+        "patrol": 2
+      },
+      {
+        "test": "reject moves a pending claim to Rejected",
+        "status": "failed",
+        "durationMs": 3096,
+        "error": "TimeoutError: locator.click: Timeout 3000ms exceeded.",
+        "line": 19,
+        "browser": "chromium 159.0.8154.113",
+        "events": [
+          {
+            "seq": 5,
+            "at": 458,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Approved"
+          }
+        ],
+        "startedAt": "2026-12-23T05:55:48.068Z",
+        "finishedAt": "2026-12-23T05:55:52.004Z",
+        "variant": "normal",
+        "claimIds": [
+          1
+        ],
+        "actions": [],
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": {
+            "claimId": 1,
+            "seenStatus": "Approved",
+            "decidedBy": "approve moves a pending claim to Approved",
+            "action": "approve"
+          }
+        },
+        "suspect": "shared-claim",
+        "setup": "together",
+        "repetition": 6,
+        "seed": 12,
+        "patrol": 2
+      }
+    ]
+  }
+}

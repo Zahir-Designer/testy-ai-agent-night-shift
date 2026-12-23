@@ -1,0 +1,17 @@
+{
+  "shared-claim": {
+    "status": "reused",
+    "patchId": "c0001-shared-claim",
+    "reason": "A verified patch exists, so Tirion was not called again."
+  },
+  "early-check": {
+    "status": "reused",
+    "patchId": "c0002-early-check",
+    "reason": "A verified patch exists, so Tirion was not called again."
+  },
+  "app-bug": {
+    "status": "not-repaired",
+    "cause": "app-bug",
+    "reason": "The test is right and the app is wrong. Fix the app; do not edit the test."
+  }
+}

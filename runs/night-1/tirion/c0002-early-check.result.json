@@ -1,0 +1,11 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "durationMs": 14567,
+  "timedOut": false,
+  "summary": "app to save the decision. I haven't run anything, as instructed.\n\nThe app saves a decision after a random delay of 60–420 ms. The old pause was sometimes shorter than that, so the test reloaded the page while the claim was still Pending.\n\nThe test now polls the app's own event log until it shows a `reject` decision for that claim. Only then does it reload the page and check that the status is `Rejected`. The final assertion is unchanged.\n\nOn the `broken-reject` variant the app still records the decision but leaves the claim Pending, so the test should fail there.\n\nI changed only that one file.",
+  "error": "tirion: session sess_6dff5270773f4c27\ntool: read_slice, runs/night-1/work/c0002-early-check/patched/sample/early-check.spec.mjs\ntool: shell, ls; ls support; cat support/app.mjs | head -80; grep -rl \"Rejected\" --include=* . 2>/dev/null | grep -v node_modules | head\ntool: shell, cat app-bug.spec.mjs; cat ../demo/server.mjs 2>/dev/null | head -150; ls ..\ntool: apply_patch, runs/night-1/work/c0002-early-check/patched/sample/early-check.spec.mjs\ntirion: completed in 14s, 4 tool calls, 1 file, claude-sonnet-5-5, 117,380 input and 994 output tokens, $0.07, session sess_6dff5270773f4c27",
+  "session": null,
+  "reconnects": 0,
+  "finishedAt": "2026-12-23T05:57:29.110Z"
+}

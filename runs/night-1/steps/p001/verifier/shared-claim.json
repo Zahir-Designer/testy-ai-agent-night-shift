@@ -1,0 +1,39 @@
+{
+  "key": "p001/verifier/shared-claim",
+  "finishedAt": "2026-12-23T05:39:41.513Z",
+  "value": {
+    "patchId": "c0001-shared-claim",
+    "status": "verified",
+    "reasons": [],
+    "proofSeeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      1000000,
+      1000001,
+      1000002,
+      1000003,
+      1000004,
+      1000005,
+      1000006,
+      1000007,
+      1000008,
+      1000009,
+      1000010,
+      1000011,
+      1000012,
+      1000013
+    ],
+    "fixed": {
+      "passed": 20,
+      "total": 20
+    },
+    "broken": {
+      "caught": 3,
+      "total": 3
+    }
+  }
+}

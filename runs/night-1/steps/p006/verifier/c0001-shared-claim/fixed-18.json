@@ -1,0 +1,12 @@
+{
+  "key": "p006/verifier/c0001-shared-claim/fixed-18",
+  "finishedAt": "2026-12-23T07:11:08.586Z",
+  "value": {
+    "seed": 1002511,
+    "ok": true,
+    "tests": [
+      "approve moves a pending claim to Approved: passed",
+      "reject moves a pending claim to Rejected: passed"
+    ]
+  }
+}

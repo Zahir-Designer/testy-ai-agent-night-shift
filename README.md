@@ -131,7 +131,7 @@ Copy `.env.example` to `.env` and set `TESTY_TIRION_BIN` (the Tirion executable)
 ### Run
 
 ```sh
-npm run shift -- --id night-1                          # 6.5 hours by default
+npm run shift -- --id my-night                         # 6.5 hours by default
 npm run shift -- --id try --duration 10m --interval 1m --repetitions 3 --patrols 2
 ```
 
@@ -140,7 +140,7 @@ Options: `--id`, `--duration` (default 6.5h), `--interval` (default 15m), `--rep
 ### Pull requests (off by default)
 
 ```sh
-npm run shift -- --id night-1 --publish     # with TESTY_GITHUB_REPO=owner/name in .env and gh signed in (gh auth login)
+npm run shift -- --id my-night --publish     # with TESTY_GITHUB_REPO=owner/name in .env and gh signed in (gh auth login)
 ```
 
 Without `TESTY_GITHUB_REPO` and `--publish` nothing is pushed or opened, and the report says so plainly (`Publishing is off: ...`). With both:

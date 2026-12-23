@@ -1,0 +1,66 @@
+{
+  "key": "p016/investigator/shared-claim/alone-reject-moves-a-pending-claim-to-rejected/r1",
+  "finishedAt": "2026-12-23T10:11:03.514Z",
+  "value": {
+    "status": "ok",
+    "rows": [
+      {
+        "test": "reject moves a pending claim to Rejected",
+        "status": "passed",
+        "durationMs": 243,
+        "error": "",
+        "line": 17,
+        "browser": "chromium 159.0.8154.113",
+        "events": [
+          {
+            "seq": 2,
+            "at": 290,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Pending"
+          },
+          {
+            "seq": 3,
+            "at": 374,
+            "kind": "decide",
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Rejected"
+          },
+          {
+            "seq": 4,
+            "at": 375,
+            "kind": "view",
+            "claimId": 1,
+            "status": "Rejected"
+          }
+        ],
+        "startedAt": "2026-12-23T10:11:02.676Z",
+        "finishedAt": "2026-12-23T10:11:03.514Z",
+        "variant": "normal",
+        "claimIds": [
+          1
+        ],
+        "actions": [
+          {
+            "claimId": 1,
+            "action": "reject",
+            "before": "Pending",
+            "after": "Rejected"
+          }
+        ],
+        "markers": {
+          "leftPending": false,
+          "lateSave": false,
+          "sharedClaim": null
+        },
+        "suspect": "shared-claim",
+        "setup": "alone",
+        "repetition": 1,
+        "seed": 91,
+        "patrol": 16
+      }
+    ]
+  }
+}

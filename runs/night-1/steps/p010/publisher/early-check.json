@@ -1,0 +1,15 @@
+{
+  "key": "p010/publisher/early-check",
+  "finishedAt": "2026-12-23T08:24:50.488Z",
+  "value": {
+    "status": "published",
+    "branch": "testy/early-check-b1f234cd",
+    "commit": "ee651c0a3e1d96a44c8370aafa17a943501b4361",
+    "pullRequest": {
+      "number": 2,
+      "url": "https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/2",
+      "state": "OPEN"
+    },
+    "opened": false
+  }
+}

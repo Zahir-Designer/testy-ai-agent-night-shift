@@ -1,0 +1,16 @@
+diff --git a/sample/early-check.spec.mjs b/sample/early-check.spec.mjs
+index ae370bc..bf64ae5 100644
+--- a/sample/early-check.spec.mjs
++++ b/sample/early-check.spec.mjs
+@@ -7,7 +7,10 @@ test('reject is saved and shown as Rejected', async ({ page, app }) => {
+   const claimId = await app.createClaim()
+   await page.goto(`/claims/${claimId}`)
+   await page.getByRole('button', { name: 'Reject', exact: true }).click()
+-  await page.waitForTimeout(250)
++  // Wait for the app to record the decision, not for a fixed time.
++  await expect.poll(() => app.server.events.some(event =>
++    event.kind === 'decide' && event.claimId === claimId && event.action === 'reject'
++  )).toBe(true)
+   await page.goto(`/claims/${claimId}`)
+   const status = await page.getByRole('status').innerText()
+   expect(status).toBe('Rejected')

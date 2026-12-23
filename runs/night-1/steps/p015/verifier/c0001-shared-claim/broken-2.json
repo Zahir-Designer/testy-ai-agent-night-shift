@@ -1,0 +1,12 @@
+{
+  "key": "p015/verifier/c0001-shared-claim/broken-2",
+  "finishedAt": "2026-12-23T09:55:18.594Z",
+  "value": {
+    "seed": 86,
+    "ok": true,
+    "tests": [
+      "approve moves a pending claim to Approved: passed",
+      "reject moves a pending claim to Rejected: failed"
+    ]
+  }
+}

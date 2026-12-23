@@ -1,0 +1,7 @@
+{
+  "id": "c0002-early-check",
+  "suspect": "early-check",
+  "patrol": 2,
+  "createdAt": "2026-12-23T05:57:29.135Z",
+  "file": "sample/early-check.spec.mjs"
+}

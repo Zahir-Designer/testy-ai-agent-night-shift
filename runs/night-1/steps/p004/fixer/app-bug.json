@@ -1,0 +1,9 @@
+{
+  "key": "p004/fixer/app-bug",
+  "finishedAt": "2026-12-23T06:34:29.826Z",
+  "value": {
+    "status": "not-repaired",
+    "cause": "app-bug",
+    "reason": "The test is right and the app is wrong. Fix the app; do not edit the test."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "key": "p004/publisher/shared-claim",
+  "finishedAt": "2026-12-23T06:35:41.460Z",
+  "value": {
+    "status": "published",
+    "branch": "testy/shared-claim-06e84f59",
+    "commit": "9a7e0cc34a1fd4095a8ead17771701818eb7536b",
+    "pullRequest": {
+      "number": 1,
+      "url": "https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/1",
+      "state": "OPEN"
+    },
+    "opened": false
+  }
+}
