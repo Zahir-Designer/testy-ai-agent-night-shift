@@ -5,7 +5,7 @@
 
 # TESTY AI agent - Night Shift
 
-[Get started](#get-started) · [Star TESTY on GitHub](https://github.com/Zahir-Designer/testy-ai-agent-night-shift)
+[Watch the 2-minute video](https://youtu.be/w3gLO-czfdg) · [Get started](#get-started) · [Star TESTY on GitHub](https://github.com/Zahir-Designer/testy-ai-agent-night-shift)
 
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=Zahir-Designer_testy-ai-agent-night-shift&metric=alert_status)](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift)
 
