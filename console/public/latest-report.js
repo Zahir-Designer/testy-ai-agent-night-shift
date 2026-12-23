@@ -13,20 +13,22 @@ export function latestReportLink(shifts) {
 
 // Points the link at the newest shift, or hides it when there is none. A console that cannot be reached leaves the link as it was.
 export async function refreshLatestReport(link) {
-  let overview
+  let target
   try {
-    overview = await api('/api/overview')
+    target = latestReportLink((await api('/api/overview')).shifts)
   } catch {
     return
   }
-  const target = latestReportLink(overview.shifts)
   link.hidden = target === null
   if (target) link.setAttribute('href', target.href)
 }
 
 // Keeps the link current while the page stays open, for example when a shift starts or finishes.
+// A refresh that fails in any way leaves the link as it was; the next tick or page change tries again.
 export function keepLatestReportCurrent(link) {
-  const refresh = () => refreshLatestReport(link)
+  const refresh = () => {
+    refreshLatestReport(link).catch(error => console.error('TESTY could not refresh the latest report link:', error))
+  }
   refresh()
   setInterval(refresh, REFRESH_MS)
   window.addEventListener('hashchange', refresh)

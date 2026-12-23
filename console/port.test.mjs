@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:net'
+import { readFile } from 'node:fs/promises'
+import { parseEnv } from 'node:util'
 import { DEFAULT_PORT, listenOnPort, portInUseMessage, readPort } from './port.mjs'
 import { createConsoleServer } from './server.mjs'
 import { request } from 'node:http'
@@ -9,6 +11,13 @@ test('without TESTY_PORT the console keeps its usual port', () => {
   assert.equal(DEFAULT_PORT, 4180)
   assert.equal(readPort({}), 4180)
   assert.equal(readPort({ TESTY_PORT: '' }), 4180)
+})
+
+test('an empty TESTY_PORT= line, as in .env.example, means the usual port', async () => {
+  const example = await readFile(new URL('../.env.example', import.meta.url), 'utf8')
+  assert.match(example, /^TESTY_PORT=$/m)
+  assert.equal(parseEnv(example).TESTY_PORT, '')
+  assert.equal(readPort(parseEnv(example)), DEFAULT_PORT)
 })
 
 test('TESTY_PORT is a whole number from 1024 to 65535 and nothing else', () => {

@@ -13,7 +13,7 @@ const NO_HOOKS = ['-c', 'core.hooksPath=/dev/null']
 function git(args, cwd) {
   return new Promise(resolve => {
     execFile(findProgram('git'), [...NO_HOOKS, ...args], { cwd, env: minimalEnvironment(), timeout: GIT_TIMEOUT_MS, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
-      resolve({ ok: !error, output: `${stdout}${stderr}`.trim() })
+      resolve({ ok: !error, output: `${stdout}${stderr}`.trim(), stdout })
     })
   })
 }
@@ -25,6 +25,13 @@ export async function checkGitProject(folder) {
   if (await realpath(top.output) !== folder) return { ok: false, reason: 'Pick the folder that holds the .git folder, so TESTY knows exactly which project to copy.' }
   const head = await git(['rev-parse', '--verify', 'HEAD'], folder)
   return head.ok ? { ok: true } : { ok: false, reason: 'This Git project has no commits yet. Commit your tests first; TESTY copies the last commit.' }
+}
+
+// The files in the last commit, as paths relative to the folder. The copy TESTY runs in holds exactly these and nothing else.
+// NUL-separated, so a name with spaces, accents or a newline is read back exactly as Git has it.
+export async function committedFiles(folder) {
+  const listed = await git(['ls-tree', '-r', '--name-only', '-z', 'HEAD'], folder)
+  return listed.ok ? new Set(listed.stdout.split('\0').filter(name => name !== '')) : new Set()
 }
 
 export async function addWorktree(folder, target) {

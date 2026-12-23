@@ -48,6 +48,38 @@ test('the folder is listed from its files, and a bad folder is explained', async
   } finally { await site.close() }
 })
 
+test('only test files in the last commit are listed or accepted, since the copy has nothing else', async () => {
+  const runner = fakeRunner()
+  const site = await startConsole({ deps: { runSpec: runner.runSpec, gapMs: 1 } })
+  try {
+    const folder = await makeProject(await mkdtemp(join(tmpdir(), 'testy-project-')))
+    await mkdir(join(folder, 'ignored'), { recursive: true })
+    await writeFile(join(folder, '.gitignore'), 'node_modules/\nignored/\n')
+    await writeFile(join(folder, 'ignored', 'hidden.spec.mjs'), SPEC)
+    await writeFile(join(folder, 'tests', 'untracked.spec.mjs'), SPEC)
+    await writeFile(join(folder, 'tests', 'staged.spec.mjs'), SPEC)
+    git(folder, 'add', 'tests/staged.spec.mjs')
+    const scan = (await site.call('POST', '/api/projects/scan', { folder })).json()
+    assert.deepEqual(scan.files.map(item => item.file), ['tests/a.spec.mjs'])
+    for (const file of ['ignored/hidden.spec.mjs', 'tests/untracked.spec.mjs', 'tests/staged.spec.mjs']) {
+      assert.equal((await site.call('POST', '/api/project-tests', { folder, file, repetitions: 3, confirmed: true })).status, 400, file)
+    }
+    assert.equal(runner.seen.length, 0)
+  } finally { await site.close() }
+})
+
+test('a committed test file whose name has spaces or accents is still listed', async () => {
+  const site = await startConsole()
+  try {
+    const folder = await makeProject(await mkdtemp(join(tmpdir(), 'testy-project-')))
+    await writeFile(join(folder, 'tests', 'caf\u00e9 menu.spec.mjs'), SPEC)
+    git(folder, 'add', '.')
+    git(folder, 'commit', '-q', '-m', 'more')
+    const scan = (await site.call('POST', '/api/projects/scan', { folder })).json()
+    assert.deepEqual(scan.files.map(item => item.file), ['tests/a.spec.mjs', 'tests/caf\u00e9 menu.spec.mjs'])
+  } finally { await site.close() }
+})
+
 test('a project test runs in an isolated worktree and leaves the original folder as it was', async () => {
   const runner = fakeRunner()
   const site = await startConsole({ deps: { runSpec: runner.runSpec, gapMs: 1 } })

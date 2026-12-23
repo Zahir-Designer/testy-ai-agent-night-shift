@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { latestReportLink } from './latest-report.js'
+import { keepLatestReportCurrent, latestReportLink } from './latest-report.js'
 
 const shift = (id, status, createdAt) => ({ id, status, createdAt })
 
@@ -27,6 +27,33 @@ test('the newest shift is the one used, whatever the order of the list', () => {
 
 test('an id that could change the address is never linked', () => {
   assert.equal(latestReportLink([shift('../../etc', 'finished', '2026-12-23T10:00:00Z')]), null)
+})
+
+test('a failed refresh leaves the link as it was and the next one tries again', async () => {
+  const timers = []
+  const saved = { window: globalThis.window, fetch: globalThis.fetch, setInterval: globalThis.setInterval, error: console.error }
+  const answers = [() => Promise.reject(new Error('down')), () => ({ ok: true, json: async () => ({ shifts: [{ id: 'a' }, { id: 'b' }] }) }), () => ({ ok: true, json: async () => ({ shifts: [shift('s1', 'finished', '2026-12-23T10:00:00Z')] }) })]
+  const link = { hidden: true, href: null, setAttribute(name, value) { this[name] = value } }
+  const logged = []
+  globalThis.window = { addEventListener() {} }
+  globalThis.setInterval = callback => { timers.push(callback) }
+  globalThis.fetch = () => answers.shift()()
+  console.error = (...args) => logged.push(args)
+  const settle = () => new Promise(done => setImmediate(done))
+  try {
+    keepLatestReportCurrent(link)
+    await settle()
+    assert.deepEqual([link.hidden, link.href], [true, null], 'unreachable console')
+    timers[0]()
+    await settle()
+    assert.deepEqual([link.hidden, link.href], [true, null], 'an answer that cannot be read')
+    timers[0]()
+    await settle()
+    assert.deepEqual([link.hidden, link.href], [false, '#/shift/s1/report'], 'tried again and worked')
+  } finally {
+    Object.assign(globalThis, { window: saved.window, fetch: saved.fetch, setInterval: saved.setInterval })
+    console.error = saved.error
+  }
 })
 
 test('the page has the link in its top navigation, hidden until a shift exists', async () => {

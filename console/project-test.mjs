@@ -2,7 +2,7 @@
 // The original folder is never edited. Repairing a project's own tests is not part of this version: this only measures.
 import { access, mkdir, symlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { addWorktree, checkGitProject, removeWorktree } from './git-worktree.mjs'
+import { addWorktree, checkGitProject, committedFiles, removeWorktree } from './git-worktree.mjs'
 import { onlyFields } from './guard.mjs'
 import { newId } from './ids.mjs'
 import { InputError } from './input-error.mjs'
@@ -13,9 +13,15 @@ import { parseRepetitions, repeatRuns, summarizeRuns } from './repeat.mjs'
 const PLAYWRIGHT_CLI = ['node_modules', '@playwright', 'test', 'cli.js']
 const NO_PLAYWRIGHT = 'This project has no Playwright installed. Run `npm install` in the project, then try again.'
 
+// Test files that can actually run: found in the folder and also in the last commit. Ignored, new or only staged files are not in the copy.
+async function runnableTestFiles(folder) {
+  const [found, committed] = await Promise.all([findTestFiles(folder), committedFiles(folder)])
+  return found.filter(item => committed.has(item.file))
+}
+
 export async function scanProject(body) {
   const folder = await resolveFolder(onlyFields(body, ['folder']).folder)
-  return { folder, git: await checkGitProject(folder), files: await findTestFiles(folder) }
+  return { folder, git: await checkGitProject(folder), files: await runnableTestFiles(folder) }
 }
 
 async function prepareCopy(ctx, job, folder) {
@@ -52,7 +58,7 @@ async function validProjectRequest(body) {
   const folder = await resolveFolder(body.folder)
   const git = await checkGitProject(folder)
   if (!git.ok) throw new InputError(git.reason)
-  const chosen = (await findTestFiles(folder)).find(item => item.file === body.file)
+  const chosen = (await runnableTestFiles(folder)).find(item => item.file === body.file)
   if (!chosen) throw new InputError('Pick one of the test files in the list.')
   return { folder, repetitions, chosen }
 }

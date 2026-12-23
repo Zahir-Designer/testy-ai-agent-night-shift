@@ -8,7 +8,7 @@ const WHOLE_NUMBER = /^[0-9]{1,5}$/
 export function readPort(env = process.env) {
   const text = env.TESTY_PORT
   if (text === undefined || text === '') return DEFAULT_PORT
-  const port = WHOLE_NUMBER.test(text) ? Number(text) : NaN
+  const port = WHOLE_NUMBER.test(text) ? Number(text) : Number.NaN
   if (!(port >= LOWEST_PORT && port <= HIGHEST_PORT)) throw new Error(`TESTY_PORT must be a whole number from ${LOWEST_PORT} to ${HIGHEST_PORT}.`)
   return port
 }
