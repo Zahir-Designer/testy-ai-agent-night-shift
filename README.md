@@ -222,6 +222,7 @@ Tirion wrote the code, one task at a time. Each task is a file in [`prompts/`](p
 | [16](prompts/16-gate-fix.md) | The cause of four SonarQube issues that had turned the gate red |
 | [17](prompts/17-friendly-shift-name.md) | A friendly name at the top of a shift instead of a folder name |
 | [18](prompts/18-exact-changes-stay-exact.md) | The report shows code changes exactly, and still hides private folders |
+| [19](prompts/19-nearest-playwright-settings.md) | "Test my project" uses the Playwright settings nearest to the test, and explains a missing browser |
 
 ### SonarQube issues found and fixed
 
@@ -244,6 +245,6 @@ A shift was killed with `kill -9` while the Verifier was checking a repair, and 
 
 ### The other AI tools used
 
-Tirion is the main coding tool for this project, and Omega runs the agents. Codex assisted with planning, the sample fixture, integration, documentation and verification. Claude Code assisted with planning, task briefs, review and testing, and placed the logo in the app, the report and this page. It also made the demo video in code, from real screens and real output; the voice in the video is made with Sarvam AI.
+Tirion is the main coding tool for this project, and Omega runs the agents. The tasks Tirion worked from are in [`prompts/`](prompts). GitHub also lists "claude" as a contributor, because Claude Code reviewed Tirion's work, tested it and saved the commits. Codex assisted with planning, the sample fixture, integration, documentation and verification. Claude Code assisted with planning, task briefs, review and testing, and placed the logo in the app, the report and this page. It also made the demo video in code, from real screens and real output; the voice in the video is made with Sarvam AI.
 
 Patches and advice are for developer review; TESTY never merges.

@@ -104,6 +104,32 @@ test('a project test runs in an isolated worktree and leaves the original folder
   } finally { await site.close() }
 })
 
+test('the nearest Playwright settings file in the copy reaches the run, and none is passed when there is none', async () => {
+  const runner = fakeRunner()
+  const site = await startConsole({ deps: { runSpec: runner.runSpec, gapMs: 1 } })
+  try {
+    const folder = await makeProject(await mkdtemp(join(tmpdir(), 'testy-project-')))
+    await writeFile(join(folder, 'playwright.config.mjs'), 'export default {}\n')
+    await writeFile(join(folder, 'tests', 'playwright.config.mjs'), 'export default {}\n')
+    git(folder, 'add', '.')
+    git(folder, 'commit', '-q', '-m', 'settings')
+    const request = { folder, file: 'tests/a.spec.mjs', repetitions: 3, confirmed: true }
+    const first = (await site.call('POST', '/api/project-tests', request)).json()
+    await waitFor(async () => (await site.call('GET', `/api/jobs/${first.id}`)).json().status === 'done', 'the first project test')
+    await idle(site)
+    assert.equal(runner.seen.length, 3)
+    const work = join(site.api.ctx.jobs.dir(first.id), 'work')
+    assert.ok(runner.seen.every(call => call.config === join(work, 'tests', 'playwright.config.mjs')), 'the nearest file is passed to every run')
+    git(folder, 'rm', '-q', 'tests/playwright.config.mjs', 'playwright.config.mjs')
+    git(folder, 'commit', '-q', '-m', 'no settings')
+    const second = (await site.call('POST', '/api/project-tests', request)).json()
+    await waitFor(async () => (await site.call('GET', `/api/jobs/${second.id}`)).json().status === 'done', 'the second project test')
+    await idle(site)
+    assert.equal(runner.seen.length, 6)
+    assert.ok(runner.seen.slice(3).every(call => call.config === null), 'no settings file is passed')
+  } finally { await site.close() }
+})
+
 test('a shift that is alive blocks a project test with one plain sentence', async () => {
   const runner = fakeRunner()
   const site = await startConsole({ deps: { runSpec: runner.runSpec, gapMs: 1 } })

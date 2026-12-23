@@ -8,6 +8,7 @@ import { onlyFields } from './guard.mjs'
 import { newId } from './ids.mjs'
 import { InputError } from './input-error.mjs'
 import { runInBackground } from './jobs.mjs'
+import { findPlaywrightSettings } from './playwright-settings.mjs'
 import { findTestFiles, resolveFolder } from './project-scan.mjs'
 import { parseRepetitions, repeatRuns, summarizeRuns } from './repeat.mjs'
 
@@ -42,7 +43,8 @@ async function measureProject({ ctx, job, folder, signal }) {
     throw error
   })
   try {
-    const runOnce = () => ctx.deps.runSpec({ cli, cwd: work, file: job.file, signal })
+    const config = await findPlaywrightSettings({ top: work, file: job.file })
+    const runOnce = () => ctx.deps.runSpec({ cli, cwd: work, file: job.file, config, signal })
     await repeatRuns({ count: job.repetitions, gapMs: 0, signal, runOnce, onRun: (run, runs) => { job.runs = [...runs]; ctx.jobs.save(job) } })
     if (signal.aborted) throw new Error('Stopped')
     Object.assign(job, { status: 'done', summary: summarizeRuns(job.runs), finishedAt: new Date().toISOString() })

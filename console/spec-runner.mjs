@@ -20,6 +20,13 @@ function execute(cli, args, options) {
   })
 }
 
+// Playwright names the browser's place on this computer when the browser is missing. That is a private folder, so the person is
+// told in one plain sentence, with the step to take, and the folder is never shown.
+export const BROWSER_MISSING = 'The browser these tests need is not installed on this computer. Run `npx playwright install` in the project, then try again.'
+const BROWSER_MISSING_SIGN = /Executable doesn't exist/
+
+export const plainRunError = message => (BROWSER_MISSING_SIGN.test(message) ? BROWSER_MISSING : message)
+
 const brief = rows => rows.map(({ test, status, line, error }) => ({ test, status, line, error }))
 
 async function readRows(reportFile, { error, stderr }) {
@@ -37,18 +44,20 @@ async function readRows(reportFile, { error, stderr }) {
 
 // Resolves to `{ status: 'passed' | 'failed' | 'error', tests, durationMs }`. A browser that would not start is an
 // error, never a failed test. A stop request is rethrown so the caller can end the job.
-export async function runSpecFile({ cli, cwd, file, env = {}, timeoutMs = RUN_TIMEOUT_MS, signal }) {
+// `config` is the full path of the Playwright settings file to use; without it Playwright looks in `cwd` by itself.
+export async function runSpecFile({ cli, cwd, file, config, env = {}, timeoutMs = RUN_TIMEOUT_MS, signal }) {
   const reportDir = await mkdtemp(join(tmpdir(), 'testy-console-'))
   const reportFile = join(reportDir, 'report.json')
   const started = Date.now()
   try {
-    const outcome = await execute(cli, ['test', file, '--reporter=json', '--retries=0', '--workers=1'], { cwd, env: cleanEnvironment({ ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: reportFile }), timeout: timeoutMs, signal })
+    const args = ['test', file, ...(config ? [`--config=${config}`] : []), '--reporter=json', '--retries=0', '--workers=1']
+    const outcome = await execute(cli, args, { cwd, env: cleanEnvironment({ ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: reportFile }), timeout: timeoutMs, signal })
     if (signal?.aborted) throw signal.reason ?? new Error('Stopped')
     const tests = brief(await readRows(reportFile, outcome))
     return { status: tests.every(row => row.status === 'passed') ? 'passed' : 'failed', tests, durationMs: Date.now() - started }
   } catch (error) {
     if (!(error instanceof RunnerError)) throw error
-    return { status: 'error', error: error.message, tests: [], durationMs: Date.now() - started }
+    return { status: 'error', error: plainRunError(error.message), tests: [], durationMs: Date.now() - started }
   } finally {
     await rm(reportDir, { recursive: true, force: true })
   }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { cleanEnvironment, runSpecFile } from './spec-runner.mjs'
+import { BROWSER_MISSING, cleanEnvironment, plainRunError, runSpecFile } from './spec-runner.mjs'
 
 // A stand-in for the Playwright command line: it writes the JSON report the real one would write.
 const FAKE_CLI = `import { writeFileSync } from 'node:fs'
@@ -39,6 +39,43 @@ test('a failing test is a failed run with its line, and a missing report is an e
   const broken = await runSpecFile({ cli, cwd: dir, file: 'a.spec.mjs', env: { FAKE_NO_REPORT: '1' } })
   assert.equal(broken.status, 'error')
   assert.match(broken.error, /wrote no report/)
+})
+
+// A stand-in that reports its own command line as the test title, so a test can see what Playwright would have been asked.
+const ECHO_CLI = `import { writeFileSync } from 'node:fs'
+writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, JSON.stringify({ errors: [], suites: [{ specs: [{ title: process.argv.slice(2).join('|'), line: 1, tests: [{ results: [{ status: 'passed' }] }] }] }] }))
+`
+
+test('the chosen settings file reaches the Playwright command, and without one nothing is added', async () => {
+  const { dir, cli } = await fakeCli()
+  await writeFile(cli, ECHO_CLI)
+  const config = join(dir, 'sample', 'playwright.config.mjs')
+  const withConfig = await runSpecFile({ cli, cwd: dir, file: 'sample/a.spec.mjs', config })
+  assert.equal(withConfig.tests[0].test, `test|sample/a.spec.mjs|--config=${config}|--reporter=json|--retries=0|--workers=1`)
+  const without = await runSpecFile({ cli, cwd: dir, file: 'sample/a.spec.mjs' })
+  assert.equal(without.tests[0].test, 'test|sample/a.spec.mjs|--reporter=json|--retries=0|--workers=1')
+})
+
+const MISSING_MESSAGE = "browserType.launch: Executable doesn't exist at /Users/private-person/Library/Caches/ms-playwright/chromium-1234/chrome"
+
+test('a missing browser is one plain sentence with the step to take, and never shows a private folder', async () => {
+  const { dir, cli } = await fakeCli()
+  const inReport = `import { writeFileSync } from 'node:fs'
+writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, JSON.stringify({ errors: [], suites: [{ specs: [{ title: 'a', line: 1, tests: [{ results: [{ status: 'failed', error: { message: ${JSON.stringify(MISSING_MESSAGE)} } }] }] }] }] }))
+`
+  const inStderr = `console.error(${JSON.stringify(MISSING_MESSAGE)})\nprocess.exit(1)\n`
+  for (const source of [inReport, inStderr]) {
+    await writeFile(cli, source)
+    const run = await runSpecFile({ cli, cwd: dir, file: 'a.spec.mjs' })
+    assert.equal(run.status, 'error')
+    assert.equal(run.error, BROWSER_MISSING)
+    assert.match(run.error, /npx playwright install/)
+    assert.doesNotMatch(run.error, /private-person|\/Users|ms-playwright/)
+  }
+})
+
+test('another failure of the run keeps its own words', () => {
+  assert.equal(plainRunError('Playwright wrote no report: exit 1'), 'Playwright wrote no report: exit 1')
 })
 
 test('a stop request ends the run instead of being counted as a result', async () => {
