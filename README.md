@@ -21,7 +21,7 @@ A flaky test passes on one run and fails on the next, although nobody changed th
 
 If the app is at fault, TESTY says so and leaves the test alone. If it is not sure, it says that too.
 
-**See real results:** draft pull requests [#1](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/1) and [#2](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/2), opened by TESTY itself. The sample tests in this repository contain faults that were placed there on purpose, so that TESTY has something real to find.
+**See real results:** the [morning report](https://zahir-designer.github.io/testy-ai-agent-night-shift/) of a shift that worked alone for 6 hours 30 minutes, and draft pull requests [#1](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/1) and [#2](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/2), opened by TESTY itself. The sample tests in this repository contain faults that were placed there on purpose, so that TESTY has something real to find.
 
 **How the tools work together:** [Tirion](https://github.com/tirioncode/tirion) built this project and writes every repair. [Omega](https://github.com/future-agi/omega) runs the five agents and saves their progress, so a stopped shift continues where it was. SonarQube Cloud checks this code and every repair.
 
@@ -225,17 +225,18 @@ Tirion wrote the code, one task at a time. Each task is a file in [`prompts/`](p
 
 ### SonarQube issues found and fixed
 
-SonarQube Cloud checks this code and every repair. It found real issues, and each one was fixed at its cause, never suppressed:
+SonarQube Cloud checks this code and every repair. By the evening of 23 December 2026 it had found 19 issues. All 19 were fixed at their cause; none was suppressed or marked as accepted. Twice that day the gate on `main` turned red, and the fix turned it green again:
 
 - Security findings (trusted program lookup, checked test paths, linear text handling): [`12ec565`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/12ec565).
 - Reliability issues (honest polling errors, linear log parsing): [`51a69d7`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/51a69d7).
-- `S7773` (use `Number.NaN`) and `S9383` (a promise that was neither awaited nor given a rejection handler): [`257c246`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/257c246), from [task 10](prompts/10-gate-fix.md).
+- `S7773` (use `Number.NaN`) and `S9383` (a promise that was neither awaited nor given a rejection handler): [`257c246`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/257c246), from [task 10](prompts/10-gate-fix.md). Red at 11:41, green at 11:46.
+- Two slow regular expressions (`S8786`), one more `S7773` and one more `S9383`: [`5f60f31`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/5f60f31), from [task 16](prompts/16-gate-fix.md). Red at 18:18, green at 18:27.
 
 The badge at the top of this page shows the quality gate as it is now.
 
 ### The long run
 
-TESTY worked alone for **6 hours 30 minutes in one session, 22 rounds, with no stop and no question for anyone**, started with `npm run shift -- --id night-1 --publish`. It ran on commit [`e283f3b`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/e283f3b); small improvements were made afterwards, so today's code is not exactly the code of that shift. The shift's own files are in [`runs/night-1/`](runs/night-1): the [log](runs/night-1/night-shift.log), the [morning report](runs/night-1/morning-report.md), the two [repairs Tirion wrote](runs/night-1/patches) and a [short note](runs/night-1/README.md). The two draft pull requests it holds, [#1](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/1) and [#2](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/2), were opened on real GitHub, and the one app bug it found was reported and its test left alone.
+TESTY worked alone for **6 hours 30 minutes in one session, 22 rounds, with no stop and no question for anyone**, started with `npm run shift -- --id night-1 --publish`. It ran on commit [`e283f3b`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/e283f3b); small improvements were made afterwards, so today's code is not exactly the code of that shift. The shift's own files are in [`runs/night-1/`](runs/night-1): the [log](runs/night-1/night-shift.log), the [morning report](runs/night-1/morning-report.md) (also as a [web page](https://zahir-designer.github.io/testy-ai-agent-night-shift/)), the two [repairs Tirion wrote](runs/night-1/patches) and a [short note](runs/night-1/README.md). The two draft pull requests it holds, [#1](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/1) and [#2](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/2), were opened on real GitHub, and the one app bug it found was reported and its test left alone.
 
 ### The pull-the-plug test
 
@@ -243,6 +244,6 @@ A shift was killed with `kill -9` while the Verifier was checking a repair, and 
 
 ### The other AI tools used
 
-Tirion is the main coding tool for this project, and Omega runs the agents. Codex assisted with planning, the sample fixture, integration, documentation and verification. Claude Code assisted with planning, task briefs, review and testing, and placed the logo in the app, the report and this page.
+Tirion is the main coding tool for this project, and Omega runs the agents. Codex assisted with planning, the sample fixture, integration, documentation and verification. Claude Code assisted with planning, task briefs, review and testing, and placed the logo in the app, the report and this page. It also made the demo video in code, from real screens and real output; the voice in the video is made with Sarvam AI.
 
 Patches and advice are for developer review; TESTY never merges.

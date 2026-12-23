@@ -103,14 +103,14 @@ Checked against the [official rules, scorecard and FAQ](https://www.wemakedevs.o
 
 | Rule | Status | Proof, or what is missing |
 |---|---|---|
-| Built with Tirion as the main coding tool; other AI tools listed in the README | On track | Tirion's tasks are in `prompts/`. Codex and Claude Code are listed in the README. |
+| Built with Tirion as the main coding tool; other AI tools listed in the README | Done | Tirion's tasks are in `prompts/`. Codex and Claude Code are listed in the README. |
 | Agents run on Omega | Done | `crew/shift.mjs` runs each round as an Omega workflow. |
 | Code, agents and SonarQube project created during the event | Done | Git history and the SonarQube project. |
 | Public repository, open-source licence, README, no secrets | Done | MIT licence. Scan for secrets before every push. |
-| SonarQube gate passes on `main`, unchanged | Done, recheck after every push | [Passed with 0 open issues](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift) at commit `2dd65b4`. We use SonarQube's standard "Sonar way" gate and never edit it. |
+| SonarQube gate passes on `main`, unchanged | Done, recheck after every push | [Passed with 0 open issues](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift) at commit `84f5186`. We use SonarQube's standard "Sonar way" gate and never edit it. |
 | Agents work alone for 6 hours or more, with a timestamped log in `runs/` | Done | 6 h 30 min in one session on 23 December 2026, 22 rounds, no stop and no question: [the log](runs/night-1/night-shift.log) and [what is in the folder](runs/night-1/README.md). |
-| Stop in the middle of a job, restart, and repeat no finished work | Works, not recorded yet | Rehearsed for real on 23 December 2026: killed during proof run 7, all 40 saved steps kept, the one Tirion call not repeated. Still to be recorded for the video. |
-| Demo video of 3 minutes or less | **Not yet** | Must show Tirion building, the agents working, the restart, the gate and the long run. |
+| Stop in the middle of a job, restart, and repeat no finished work | Done | Recorded on 23 December 2026: killed with `kill -9` in the middle of the proof runs, then resumed. Both finished agents and 11 finished proof runs were reused, and Tirion was not called again: [`runs/restart-test/`](runs/restart-test). |
+| Demo video of 3 minutes or less | Being finished, not uploaded yet | 2 min 21 s. It shows Tirion building, the agents working, the restart, the gate and the long run. The entrant uploads it. |
 | Feedback form on Tirion and Omega | **Not yet** | The entrant completes it when submitting. |
 
 ### What earns the points
@@ -121,7 +121,7 @@ Checked against the [official rules, scorecard and FAQ](https://www.wemakedevs.o
 | 25 | Clear agent roles, handoffs, saved progress, a long run and a readable log | Five roles work, and the 6 h 30 min run finished with a readable log. |
 | 20 | **Best level:** agents hand every code change to Tirion, and nothing merges until SonarQube passes it | Tirion writes every repair and a failed gate holds it. Built: the Publisher opens a draft pull request and the Gatekeeper reads SonarQube's result for it. Proven for real on 23 December 2026: draft pull requests [#1](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/1) and [#2](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/2) were opened, and SonarQube passed both. |
 | 20 | A real chore, and work that can be trusted | The broken-app proof, and honest "not sure" results. |
-| 10 | A clear video that shows both tools and the restart | Not started. |
+| 10 | A clear video that shows both tools and the restart | Being finished. The entrant uploads it and adds the link. |
 
 A tie is decided by the "work together" score, so the pull request step comes before extra features.
 
