@@ -21,8 +21,9 @@ function lineKind(line) {
   return 'same'
 }
 
-function linesHtml(c, rows) {
-  const shown = rows.slice(0, MOST_DIFF_LINES).map(line => `<span class="${lineKind(line)}">${c(line)}</span>`)
+// A line of the change is shown exactly as written, except for what is private (the narrower rule for code).
+function linesHtml({ diffLine }, rows, file) {
+  const shown = rows.slice(0, MOST_DIFF_LINES).map(line => `<span class="${lineKind(line)}">${diffLine(line, file)}</span>`)
   if (rows.length > MOST_DIFF_LINES) shown.push(`<span class="same">... ${rows.length - MOST_DIFF_LINES} more lines in the change</span>`)
   return shown.join('')
 }
@@ -32,11 +33,12 @@ function headHtml(c, patch, entry) {
   return `<p><strong>${c(entry.title)}</strong><br>${c(patch.file)}${sized}</p>`
 }
 
-function blockHtml({ c, diffs }, { problem, entry }) {
+function blockHtml(facts, { problem, entry }) {
+  const { c, diffs } = facts
   const head = headHtml(c, problem.patch, entry)
   const rows = diffRows(diffs[problem.patch.id])
   if (!rows) return `<div class="code">${head}<p>The exact lines were ${MISSING}.</p></div>`
-  return `<div class="code">${head}<pre>${linesHtml(c, rows)}</pre></div>`
+  return `<div class="code">${head}<pre>${linesHtml(facts, rows, problem.patch.file)}</pre></div>`
 }
 
 export function codeHtml(facts) {

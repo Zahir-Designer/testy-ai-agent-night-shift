@@ -1,7 +1,7 @@
 // Gathers the facts of one shift once. Every part of the report page is a pure function from these facts to HTML.
 import { loadReportAssets } from './report-assets.mjs'
 import { parseLog } from './report-log.mjs'
-import { createCleaner, escapeHtml } from './report-safe.mjs'
+import { createDiffCleaner, createProseCleaner, escapeHtml } from './report-safe.mjs'
 import { createClock } from './report-time.mjs'
 import { isNumber } from './report-text.mjs'
 import { causeEntry } from './report-words.mjs'
@@ -52,7 +52,8 @@ function shiftTimes(sessions, running) {
 
 export function gatherFacts(input) {
   const { morning = {}, log = '', sessions = [], status = 'finished', diffs = {}, answers = {}, includeAnswers = false } = input
-  const clean = createCleaner({ projectRoot: input.projectRoot, hide: input.hide })
+  const clean = createProseCleaner({ projectRoot: input.projectRoot, hide: input.hide })
+  const cleanDiffLine = createDiffCleaner({ projectRoot: input.projectRoot, hide: input.hide })
   const running = status === 'running'
   const measured = (morning.problems ?? []).filter(problem => problem.measured)
   const items = measured.map(problem => ({ problem, flags: classify(problem), entry: causeEntry(problem.cause, clean(problem.plain ?? '')) }))
@@ -62,6 +63,7 @@ export function gatherFacts(input) {
   return {
     morning, status, running, sessions, measured, failedOnes, clean, clock, diffs, answers, includeAnswers, ...times,
     c: value => escapeHtml(clean(value)),
+    diffLine: (line, file) => escapeHtml(cleanDiffLine(line, file)),
     assets: input.assets ?? loadReportAssets(),
     entries: parseLog(log),
     tally: tallyOf(failedOnes, measured, morning, running),

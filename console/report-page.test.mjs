@@ -295,3 +295,21 @@ test('the real shift night-1 reads as 6 h 30 min, 22 rounds and the counts of it
   assert.equal(early.classes.filter(kind => kind === 'p').length, 75)
   assert.ok(!html.includes('/Users/'))
 })
+
+test('the exact changes show code exactly, and still hide private folders and values', () => {
+  const diff = '@@ -1,2 +1,4 @@\n+// One pending claim is created for the whole file and both tests use it.\n+await page.goto(\'/\')\n+const secret = \'sk-secret-value-123\' // /Users/other/.ssh/id_rsa\n+const copy = `${a}` /** doc */\n'
+  const html = page([problem()], { diffs: { c1: diff }, hide: ['sk-secret-value-123'], projectRoot: '/Users/someone/project' })
+  const changes = html.slice(html.indexOf('For developers: the exact changes'))
+  assert.ok(changes.includes('<span class="add">+// One pending claim is created for the whole file and both tests use it.</span>'))
+  assert.ok(changes.includes('<span class="add">+await page.goto(&#39;/&#39;)</span>'))
+  assert.ok(changes.includes('`${a}` /** doc */'))
+  assert.ok(changes.includes('<span class="add">+const secret = &#39;[hidden]&#39; // a folder outside the project</span>'))
+  assert.ok(!html.includes('sk-secret-value-123') && !html.includes('/Users/'))
+})
+
+test('the real shift night-1 shows no hidden folder in its exact changes', () => {
+  const html = renderShiftReport(readShift(RUNS, 'night-1'), { now: Date.parse('2026-12-24T00:00:00Z'), timeZone: 'UTC' })
+  const changes = html.slice(html.indexOf('For developers: the exact changes'))
+  assert.ok(changes.includes('<pre>'), 'the changes section shows code')
+  assert.ok(!changes.includes('a folder outside the project'))
+})
