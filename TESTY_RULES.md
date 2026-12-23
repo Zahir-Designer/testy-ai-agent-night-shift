@@ -107,7 +107,7 @@ Checked against the [official rules, scorecard and FAQ](https://www.wemakedevs.o
 | Agents run on Omega | Done | `crew/shift.mjs` runs each round as an Omega workflow. |
 | Code, agents and SonarQube project created during the event | Done | Git history and the SonarQube project. |
 | Public repository, open-source licence, README, no secrets | Done | MIT licence. Scan for secrets before every push. |
-| SonarQube gate passes on `main`, unchanged | Done, recheck after every push | [Passed with 0 open issues](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift) at commit `84f5186`. We use SonarQube's standard "Sonar way" gate and never edit it. |
+| SonarQube gate passes on `main`, unchanged | Done, recheck after every push | [Passed with 0 open issues](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift) at commit `c200e89`. We use SonarQube's standard "Sonar way" gate and never edit it. |
 | Agents work alone for 6 hours or more, with a timestamped log in `runs/` | Done | 6 h 30 min in one session on 23 December 2026, 22 rounds, no stop and no question: [the log](runs/night-1/night-shift.log) and [what is in the folder](runs/night-1/README.md). |
 | Stop in the middle of a job, restart, and repeat no finished work | Done | Recorded on 23 December 2026: killed with `kill -9` in the middle of the proof runs, then resumed. Both finished agents and 11 finished proof runs were reused, and Tirion was not called again: [`runs/restart-test/`](runs/restart-test). |
 | Demo video of 3 minutes or less | Made, not uploaded yet | 2 min 21 s. It shows Tirion building, the agents working, the restart, the gate and the long run. The entrant uploads it. |

@@ -7,7 +7,7 @@ TESTY worked alone from 11:06 a.m. to 5:36 p.m. India Standard Time: **6 hours 3
 - [`patches/`](patches): the two repairs Tirion wrote.
 - `shift.json`, `patrols/`, `steps/`, `tirion/`, `publish/`: the saved progress and results behind the report.
 
-It ran 22 rounds on commit `e283f3b`, with this command:
+It ran 22 rounds on commit `e283f3b` (now numbered [`d7d94c2`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/d7d94c2), with the same files), with this command:
 
 ```sh
 npm run shift -- --id night-1 --publish
