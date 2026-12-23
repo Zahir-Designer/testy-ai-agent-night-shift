@@ -1,4 +1,5 @@
 import { publishingState, readPublication, saveSonarReading } from '../publication.mjs'
+import { refreshPullRequestText } from '../pull-request-refresh.mjs'
 import { NOT_CONFIGURED, failedConditionsOf, gateVerdict, getJson, sonarConnection } from '../sonar-http.mjs'
 import { SUSPECTS } from '../suspects.mjs'
 import { guarded, latestPatch, patrolKey } from './common.mjs'
@@ -54,6 +55,18 @@ async function readOnePullRequest(ctx, suspect, { id, published }) {
   return kept
 }
 
+// The pull request text shows SonarQube's result, so a finished result is written into it in the same round. A text that
+// cannot be updated is tried again next round; it must never fail this one.
+async function updatePullRequestText(ctx, suspect, reading) {
+  if (!DEFINITIVE.includes(reading.status)) return
+  try {
+    if (await refreshPullRequestText(ctx, suspect) === 'updated') ctx.log(ROLE, `Updated the text of the ${suspect.id} pull request with SonarQube's ${reading.status} result`)
+  } catch (error) {
+    if (ctx.signal?.aborted) throw error
+    ctx.log(ROLE, `The text of the ${suspect.id} pull request could not be updated: ${error.message}. TESTY tries again in the next round.`)
+  }
+}
+
 // Only a pull request that is open and holds a pushed commit has a result to read.
 async function readPullRequests(ctx) {
   const readings = {}
@@ -62,6 +75,7 @@ async function readPullRequests(ctx) {
     const { published } = publication
     if (published?.pullRequest?.state !== 'OPEN' || !published.pushedAt) continue
     readings[suspect.id] = await guarded(ctx, ROLE, `${patrolKey(ctx.patrol)}/gatekeeper/${suspect.id}`, () => readOnePullRequest(ctx, suspect, publication))
+    await updatePullRequestText(ctx, suspect, readings[suspect.id])
   }
   return readings
 }

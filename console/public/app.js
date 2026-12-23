@@ -1,5 +1,6 @@
 // The router: one screen per address after the #, each a small module that draws itself into <main>.
 import { h, setPage } from './dom.js'
+import { keepLatestReportCurrent } from './latest-report.js'
 import { jobView } from './view-job.js'
 import { liveView } from './view-live.js'
 import { morningView } from './view-morning.js'
@@ -64,3 +65,4 @@ function show() {
 
 window.addEventListener('hashchange', show)
 show()
+keepLatestReportCurrent(document.getElementById('latest-report'))

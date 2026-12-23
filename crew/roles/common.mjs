@@ -25,9 +25,14 @@ export function guarded(ctx, role, key, work) {
 }
 
 // Patches are saved once per Tirion call: patches/<id>.diff, <id>.json (origin), <id>.status.json (latest verdict).
+export function savedPatch(ctx, id) {
+  const origin = ctx.store.readJson(`patches/${id}.json`)
+  return origin ? { ...origin, status: ctx.store.readJson(`patches/${id}.status.json`) } : null
+}
+
 export function latestPatch(ctx, suspectId) {
   const ids = ctx.store.list('patches').filter(name => name.endsWith('.json') && !name.endsWith('.status.json'))
     .map(name => name.replace('.json', '')).filter(id => id.endsWith(`-${suspectId}`))
   const id = ids.at(-1)
-  return id ? { ...ctx.store.readJson(`patches/${id}.json`), status: ctx.store.readJson(`patches/${id}.status.json`) } : null
+  return id ? savedPatch(ctx, id) : null
 }

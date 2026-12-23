@@ -89,3 +89,11 @@ test('a change of cause between rounds is shown in the report', () => inReport(r
   assert.match(section(report, 'shared-claim.spec.mjs'), /- Round 2 reached a different cause than round 1: it changed from early-check to shared-data\./)
   assert.ok(!section(report, 'app-bug.spec.mjs').includes('different cause'))
 }))
+
+test('the report opens with one friendly line that is true for this shift, and the numbers come right after it', () => inReport(report => {
+  const lines = report.split('\n')
+  assert.equal(lines[0], '# Morning report: shift unit')
+  assert.equal(lines[2], 'TESTY found a real bug in your app. It needs a person, and it is listed first below.')
+  assert.match(lines[4], /^Tirion has proposed 1 patch; 1 passed verification/)
+  assert.equal(lines[6], '## What needs you')
+}))

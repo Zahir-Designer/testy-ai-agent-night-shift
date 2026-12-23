@@ -3,6 +3,7 @@
 // crew's own readers; a missing piece stays missing and is shown as missing, never filled in.
 import { beforeAfter } from '../crew/diff-view.mjs'
 import { findings } from '../crew/findings.mjs'
+import { morningGreeting } from '../crew/morning-greeting.mjs'
 import { failureLines } from '../crew/report.mjs'
 import { cleanRunChance, percentOf } from '../crew/measures.mjs'
 import { plainWords } from '../crew/plain-words.mjs'
@@ -12,6 +13,7 @@ import { latestPatch, patrolKey } from '../crew/roles/common.mjs'
 import { SUSPECTS } from '../crew/suspects.mjs'
 import { summarizeTime } from '../crew/timeline.mjs'
 import { summarize } from './morning-summary.mjs'
+import { shiftStatus } from './shifts.mjs'
 import { bulletItems, generalNeeds, needsByFile, sectionsOf } from './report-sections.mjs'
 
 const SAMPLE_NOTE = 'The sample tests contain faults that were placed there on purpose, so that TESTY has something real to find.'
@@ -118,10 +120,18 @@ export function buildMorningReport(entry, now = Date.now()) {
   const time = summarizeTime(state, now)
   const problems = orderByNeed(SUSPECTS.map(suspect => problemOf(ctx, suspect, needs)), needLines)
   const summary = summarize({ problems, gateStatus: ctx.gate?.gate?.status ?? null, workingMs: time.activeMs, interruptions: time.interruptions.length, failures: failureLines(store, state).length })
+  const greeting = morningGreeting({
+    status: shiftStatus(entry),
+    roundsFinished: state.patrols.filter(patrol => patrol.endedAt).length,
+    appBugs: problems.filter(problem => problem.measured && problem.cause === 'app-bug').length,
+    interruptions: time.interruptions,
+    failures: failureLines(store, state).length
+  })
   return {
     id: state.id,
     hasReport: store.has('morning-report.md'),
     roundsFinished: state.patrols.filter(patrol => patrol.endedAt).length,
+    greeting,
     summary,
     sampleNote: SAMPLE_NOTE,
     generalNeeds: generalNeeds(sections['What needs you'] ?? [], files),

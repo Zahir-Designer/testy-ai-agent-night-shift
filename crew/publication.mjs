@@ -23,6 +23,13 @@ export function publishingState(ctx) {
   return reasons.length === 0 ? { on: true } : { on: false, reason: `Publishing is off: ${reasons.join(' and ')}.` }
 }
 
+// The fingerprint of the pull request text last sent to GitHub. The Publisher and the Gatekeeper both edit that text,
+// so both read this one note to know whether the text on GitHub is already current. It is plain text, not part of the
+// publication record, so neither role can overwrite what the other knows.
+const sentBodyFile = id => `publish/${id}.body-hash.txt`
+export const readSentBodyHash = (ctx, id) => ctx.store.readText(sentBodyFile(id))?.trim() || null
+export const saveSentBodyHash = (ctx, id, hash) => ctx.store.writeText(sentBodyFile(id), `${hash}\n`)
+
 export const savePublication = (ctx, id, value) => ctx.store.writeJson(publishedFile(id), value)
 export const saveSonarReading = (ctx, id, value) => ctx.store.writeJson(sonarFile(id), value)
 

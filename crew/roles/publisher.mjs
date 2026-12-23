@@ -1,19 +1,17 @@
-import { createHash } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { findings } from '../findings.mjs'
 import { branchFor, createGh, createGit } from '../github.mjs'
 import { changedFiles } from '../patch-review.mjs'
-import { publishingState, readPublication, savePublication } from '../publication.mjs'
-import { pullRequestText, pullRequestTitle } from '../pull-request-text.mjs'
+import { publishingState, readPublication, readSentBodyHash, savePublication, saveSentBodyHash } from '../publication.mjs'
+import { pullRequestBody } from '../pull-request-refresh.mjs'
+import { pullRequestTitle } from '../pull-request-text.mjs'
 import { SUSPECTS } from '../suspects.mjs'
 import { applyPatch } from '../workspace.mjs'
 import { guarded, latestPatch, patrolKey } from './common.mjs'
 
 const ROLE = 'Publisher'
 const OPEN = 'OPEN'
-const hashOf = text => createHash('sha256').update(text).digest('hex').slice(0, 16)
 
 // ---- the patched file, built from the base branch so the commit holds exactly the verified change ----
 
@@ -51,39 +49,34 @@ async function pushStep(ctx, { git }, record) {
   return { ...record, pushedAt: new Date().toISOString() }
 }
 
-function bodyFor(ctx, suspect, patch) {
-  const items = findings(ctx.store, ctx.state, suspect.id, { includePatrol: ctx.patrol })
-  if (items.length === 0) throw new Error('No finding was saved for this test, so the pull request text cannot be written')
-  const text = pullRequestText({ suspect, items, patch, diff: ctx.store.readText(`patches/${patch.id}.diff`) ?? '', sonar: readPublication(ctx, suspect).sonar })
-  return { text, hash: hashOf(text) }
-}
-
 async function pullRequestStep(ctx, { gh }, record, suspect, patch) {
-  const body = bodyFor(ctx, suspect, patch)
+  const body = pullRequestBody(ctx, suspect, patch)
   const bodyFile = ctx.store.resolve(`publish/${record.findingId}.body.md`)
   ctx.store.writeText(`publish/${record.findingId}.body.md`, body.text)
   if (record.pullRequest) {
-    if (record.bodyHash !== body.hash) {
+    if ((readSentBodyHash(ctx, record.findingId) ?? record.bodyHash) !== body.hash) {
       await gh.editBody(record.pullRequest.number, bodyFile)
+      saveSentBodyHash(ctx, record.findingId, body.hash)
       ctx.log(ROLE, `Updated the text of pull request #${record.pullRequest.number}`)
     }
-    return { ...record, bodyHash: body.hash }
+    return record
   }
   const [existing] = await gh.findPullRequests(record.branch)
   if (existing) {
     ctx.log(ROLE, `Pull request #${existing.number} already exists for ${record.branch}; no duplicate opened`)
-    return { ...record, pullRequest: { number: existing.number, url: existing.url, state: existing.state }, bodyHash: record.bodyHash ?? null }
+    return { ...record, pullRequest: { number: existing.number, url: existing.url, state: existing.state } }
   }
   const created = await gh.createDraft({ branch: record.branch, title: pullRequestTitle(suspect), bodyFile })
+  saveSentBodyHash(ctx, record.findingId, body.hash)
   ctx.log(ROLE, `Opened draft pull request #${created.number}: ${created.url}`)
-  return { ...record, pullRequest: { ...created, state: OPEN, createdAt: new Date().toISOString() }, bodyHash: body.hash }
+  return { ...record, pullRequest: { ...created, state: OPEN, createdAt: new Date().toISOString() } }
 }
 
 // What the saved record for this patch already holds. A new patch (a follow-up repair) keeps the pull request and starts its own commit.
 function recordFor(ctx, suspect, patch) {
   const { id, published } = readPublication(ctx, suspect)
   if (published?.patchId === patch.id) return published
-  return { findingId: id, suspect: suspect.id, branch: branchFor(id), base: ctx.deps.github.base, repo: ctx.deps.github.repo, patchId: patch.id, commit: null, pushedAt: null, pullRequest: published?.pullRequest ?? null, bodyHash: published?.bodyHash ?? null }
+  return { findingId: id, suspect: suspect.id, branch: branchFor(id), base: ctx.deps.github.base, repo: ctx.deps.github.repo, patchId: patch.id, commit: null, pushedAt: null, pullRequest: published?.pullRequest ?? null }
 }
 
 // A pull request somebody closed or merged is theirs to decide; TESTY neither reopens it nor pushes to its branch.

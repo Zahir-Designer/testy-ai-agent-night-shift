@@ -181,3 +181,60 @@ test('a shift that does not exist, or is still empty, gives no invented report',
     assert.equal(report.roundsFinished, 0)
   } finally { await site.close() }
 })
+
+// ---- resting between rounds: the live screen names the time of the next round, never a count of seconds ----
+
+const at = (hour, minute) => new Date(2026, 11, 23, hour, minute, 0)
+
+function restingShift(runsDir, id, { config = {}, patrols = [{ n: 1, startedAt: at(10, 50).toISOString(), endedAt: at(11, 10).toISOString() }], sessionStart = at(10, 0) } = {}) {
+  const store = createStore(join(runsDir, id))
+  store.writeJson('shift.json', {
+    id, createdAt: sessionStart.toISOString(), status: 'running', reusedSteps: 0, patrols,
+    config: { durationMs: 6.5 * 3_600_000, intervalMs: 15 * 60_000, maxPatrols: null, publish: false, ...config },
+    sessions: [{ n: 1, pid: process.pid, startedAt: sessionStart.toISOString(), lastBeat: at(11, 11).toISOString() }]
+  })
+  store.writeJson('shift.lock', { pid: process.pid })
+}
+
+async function activityAt(id, setup, now) {
+  const site = await startConsole()
+  try {
+    restingShift(site.runsDir, id, setup)
+    return buildLiveView(readShift(site.runsDir, id), now.getTime()).activity
+  } finally { await site.close() }
+}
+
+test('a resting shift says when the next round starts, in local time', async () => {
+  assert.equal(await activityAt('resting', {}, at(11, 12)), 'Resting. Round 2 starts at about 11:25.')
+  assert.equal(await activityAt('resting-late', { patrols: [{ n: 4, startedAt: at(13, 50).toISOString(), endedAt: at(14, 0).toISOString() }], config: { intervalMs: 5 * 60_000 } }, at(14, 1)), 'Resting. Round 5 starts at about 14:05.')
+})
+
+test('a round that is due is not described as resting', async () => {
+  assert.equal(await activityAt('due', {}, at(11, 26)), 'Round 2 is about to start.')
+})
+
+test('the screen says so when no further round will start', async () => {
+  const lastRound = await activityAt('last', { config: { maxPatrols: 1 } }, at(11, 12))
+  assert.equal(lastRound, 'Round 1 is finished. It was the last round, so the shift is about to finish.')
+  const noTime = await activityAt('no-time', { config: { durationMs: 75 * 60_000 } }, at(11, 12))
+  assert.equal(noTime, 'Round 1 is finished. There is not enough time left for another round, so the shift ends at about 11:15.')
+})
+
+test('the resting line never counts seconds', async () => {
+  assert.doesNotMatch(await activityAt('plain', {}, at(11, 12)), /seconds/)
+})
+
+test('the morning screen opens with the same kind of friendly line, chosen from this shift\'s own results', async () => {
+  const site = await startConsole()
+  try {
+    const store = savedShift(site.runsDir, 'greeted', { status: 'finished', patrols: [{ n: 1, startedAt: stamp(20), endedAt: stamp(10) }] })
+    store.writeJson('shift.json', { ...store.readJson('shift.json'), sessions: [{ n: 1, pid: 1, startedAt: stamp(20), lastBeat: stamp(10), endedAt: stamp(10), endReason: 'finished' }] })
+    const greeting = () => buildMorningReport(readShift(site.runsDir, 'greeted'), NOW).greeting
+    assert.equal(greeting(), 'A clean shift: it finished and nothing went wrong.')
+    store.writeJson('steps/p001/investigator/app-bug.json', { value: { cause: 'app-bug', reason: 'Reject did nothing.', counts: [], round: 1 } })
+    assert.equal(greeting(), 'TESTY found a real bug in your app. It needs a person, and it is listed first below.')
+    const cutOff = savedShift(site.runsDir, 'cut', { patrols: [{ n: 1, startedAt: stamp(20), endedAt: stamp(10) }] })
+    assert.ok(cutOff)
+    assert.equal(buildMorningReport(readShift(site.runsDir, 'cut'), NOW).greeting, 'The shift was cut off and is not finished. Resume it and it carries on from its last saved step.')
+  } finally { await site.close() }
+})

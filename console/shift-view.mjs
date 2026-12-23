@@ -2,6 +2,7 @@
 // Nothing here is guessed: a stage is "done" only when the saved Omega checkpoint says so.
 import { summarizeTime } from '../crew/timeline.mjs'
 import { patrolKey } from '../crew/roles/common.mjs'
+import { restingLine } from './resting-line.mjs'
 import { shiftStatus } from './shifts.mjs'
 import { stageResult } from './stage-results.mjs'
 
@@ -41,13 +42,13 @@ function stageStates(finished, working, patrol, checkpoint) {
   })
 }
 
-function activityLine({ status, patrol, log, config }) {
+function activityLine({ status, patrol, log, state, now }) {
   if (status === 'interrupted') return 'The shift was cut off. Resume it and it continues from its last saved step.'
   if (status === 'stopped') return 'The shift was stopped. Resume it and it continues from its last saved step.'
   if (status === 'finished') return 'The shift is finished. Read the morning report.'
   if (status === 'error') return `The shift stopped with an error: ${log.findLast(entry => entry.role === 'Shift' && /error/i.test(entry.message))?.message ?? 'see the log below'}`
   if (!patrol) return 'Getting ready for the first round.'
-  if (patrol.endedAt) return `Round ${patrol.n} is finished. Waiting ${Math.round(config.intervalMs / 1000)} seconds before the next round.`
+  if (patrol.endedAt) return restingLine({ patrol, state, now })
   return log.findLast(entry => !entry.technical)?.message ?? `Round ${patrol.n} has started.`
 }
 
@@ -62,7 +63,7 @@ export function buildLiveView(entry, now = Date.now()) {
   return {
     id: state.id,
     status,
-    activity: activityLine({ status, patrol, log, config: state.config }),
+    activity: activityLine({ status, patrol, log, state, now }),
     round: patrol ? { n: patrol.n, of: state.config.maxPatrols ?? null, finished: Boolean(patrol.endedAt) } : null,
     stages: STAGES.map((stage, index) => ({ ...stage, state: states[index], result: stageResult(stage.id, store, patrol) })),
     elapsed: { workingMs: time.activeMs, budgetMs: state.config.durationMs, downtimeMs: time.downtimeMs, wallMs: time.wallMs, sessions: time.sessions },

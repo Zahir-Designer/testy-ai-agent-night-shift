@@ -1,7 +1,8 @@
-// Finds the Playwright test files in a local folder by reading them as text. Nothing in the folder is run to list it.
+// Finds the Playwright test files in a local folder by reading their import lines. Nothing in the folder is run to list it.
 import { readFile, readdir, realpath, stat } from 'node:fs/promises'
 import { isAbsolute, join, relative } from 'node:path'
 import { InputError } from './input-error.mjs'
+import { importsPlaywright } from './playwright-import.mjs'
 
 export const SCAN_LIMITS = { maxFiles: 200, maxDepth: 6, maxFileBytes: 200_000, maxTitles: 50 }
 
@@ -31,10 +32,14 @@ async function* walk(root, folder, depth) {
   }
 }
 
-function describeFile(text) {
-  if (!text.includes('@playwright/test')) return null
+function listTitles(text) {
   const titles = [...text.matchAll(TEST_TITLE)].map(match => match[1] ?? match[2] ?? match[3]).slice(0, SCAN_LIMITS.maxTitles)
   return titles.length > 0 ? { tests: titles } : null
+}
+
+async function describeFile(folder, path) {
+  if (!(await importsPlaywright(folder, path))) return null
+  return listTitles(await readFile(path, 'utf8'))
 }
 
 // Playwright test files under `folder`, as `{ file, tests }` with `file` relative to the folder.
@@ -44,7 +49,7 @@ export async function findTestFiles(folder) {
     if (found.length >= SCAN_LIMITS.maxFiles) break
     const info = await stat(path)
     if (info.size > SCAN_LIMITS.maxFileBytes) continue
-    const described = describeFile(await readFile(path, 'utf8'))
+    const described = await describeFile(folder, path)
     if (described) found.push({ file: relative(folder, path).split('\\').join('/'), ...described })
   }
   return found.sort((a, b) => a.file.localeCompare(b.file))

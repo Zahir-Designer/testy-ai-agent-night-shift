@@ -1,27 +1,55 @@
 # TESTY AI agent - Night Shift
 
-The rules TESTY follows, and that this code is checked against, are in [TESTY_RULES.md](TESTY_RULES.md). If code or a prompt conflicts with that file, the file wins.
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=Zahir-Designer_testy-ai-agent-night-shift&metric=alert_status)](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift)
 
-TESTY helps a developer decide what to change when a browser test passes alone and fails beside another test. In the bundled expense app, Approve and Reject can both open the same pending $25 taxi receipt. Only the first decision sticks. TESTY checks whether assigning a fresh receipt to each test removes that interference and whether the original check still catches a genuinely broken Reject button.
+**TESTY repairs flaky browser tests overnight, and proves each repair works.**
+
+A flaky test passes on one run and fails on the next, although nobody changed the app. Teams learn to press "run again" and stop trusting their tests. TESTY takes that chore over while you sleep:
+
+1. It runs each test many times and finds out **why** it fails.
+2. If the test is at fault, it hands the repair to **Tirion**, in a separate copy.
+3. It proves the repair: the test must pass 20 repeated runs, and must still **fail when the app is broken on purpose**.
+4. It opens a **draft pull request** and holds it until **SonarQube** passes it.
+5. It leaves a short morning report. **You decide what gets merged. TESTY never merges.**
+
+If the app is at fault, TESTY says so and leaves the test alone. If it is not sure, it says that too.
+
+**See real results:** draft pull requests [#1](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/1) and [#2](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/2), opened by TESTY itself. The sample tests in this repository contain faults that were placed there on purpose, so that TESTY has something real to find.
+
+**How the tools work together:** [Tirion](https://github.com/tirioncode/tirion) built this project and writes every repair. [Omega](https://github.com/future-agi/omega) runs the five agents and saves their progress, so a stopped shift continues where it was. SonarQube Cloud checks this code and every repair.
+
+## Set it up
+
+You need macOS or Linux, Node.js 22.18 or later, and Google Chrome.
+
+1. Install Tirion, open it once and connect a model: `curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh`
+2. Get TESTY: `git clone https://github.com/Zahir-Designer/testy-ai-agent-night-shift.git`, then `npm ci` inside the folder.
+3. Copy `.env.example` to `.env` and fill in:
+   - `TESTY_TIRION_BIN`: the full path that `which tirion` prints.
+   - `TESTY_TIRION_PASS_ENV=USER`, if Tirion uses your Claude Code sign-in.
+   - `SONAR_PROJECT_KEY=Zahir-Designer_testy-ai-agent-night-shift`. This project is public, so no token is needed.
+4. Run `npm run check`. It says what is ready, and names the one step to take for anything that is not.
+
+Then follow [Try it in four commands](#try-it-in-four-commands-a-judges-path), or open the console below. The rules TESTY follows are in [TESTY_RULES.md](TESTY_RULES.md). If code or a prompt conflicts with that file, the file wins.
 
 ## Open the local console
 
-Install Node.js 22.18 or later and Google Chrome. From this folder run:
+After the setup above, run:
 
 ```sh
-npm ci
 npm start
 ```
 
 `npm start` reads the settings file `.env` the same way `npm run shift` and `npm run check` do, so Setup and the shifts started from the console see the same tools.
 
-Open [TESTY in your browser](http://127.0.0.1:4180/). If you type `localhost:4180`, the page is sent on to `127.0.0.1:4180`; the console answers no other host name, and its API is not reachable through `localhost`. The console is a small web page that runs only on this computer. It has three ways to begin and four screens:
+Open [TESTY in your browser](http://127.0.0.1:4180/). If you type `localhost:4180`, the page is sent on to `127.0.0.1:4180`; the console answers no other host name, and its API is not reachable through `localhost`. If port 4180 is already in use, `npm start` stops with one sentence that says so. Choose another port with `TESTY_PORT` (a whole number from 1024 to 65535), for example `TESTY_PORT=4181 npm start`; the `Host` and `Origin` protections then follow that port, and so do the addresses above. The console is a small web page that runs only on this computer. It has three ways to begin and four screens:
 
 - **Try the sample app** starts a night shift on the bundled expense app, either a *Quick try* (one round, about 15 minutes at most) or the *Overnight shift* (6.5 hours). A shift starts only after you click Start. The console never turns publishing on: to open draft pull requests, start the shift in the terminal with `--publish`.
 - **Test a website** asks for the address, what to do in plain words, and what should appear when it works. An address alone cannot say what "correct" means, so you must say it. Tirion writes a Playwright test, and it must check every separate thing you expect, each with its own `expect` and a comment before it that quotes your words, in the form `// Checks: "..."`. TESTY refuses a test where such a comment is missing, quotes words you did not write, or is not followed by an `expect`; Tirion gets one automatic second attempt that names the problem, and then TESTY stops with a clear message. The console shows the test, with your expected result beside a plain list of what it checks and the question "Does this cover everything you expect?". TESTY cannot judge that by itself: you decide. Nothing runs until you have read it and clicked Run, which repeats it 3 to 20 times with a pause between runs and reports *steady pass*, *steady failure*, *flaky* or *not sure*, always with the counts. You must confirm that you may test the site. Only `http` and `https` addresses are accepted, the browser is held to the one site you named, and passwords are refused, never stored. Tirion is an AI model: it receives the address and the words you write.
-- **Test my project** takes the full path of a local Git folder that holds Playwright tests, lists them, and repeats the one you pick. **This runs your project's own code on this computer.** The original folder is never edited: the run happens in an isolated Git worktree (a copy of the last commit) that is removed afterwards. Git keeps a short record of that copy inside your `.git` folder while it exists. Install the project's dependencies first (`npm install` in that folder). This version measures how steady a project test is; it does not repair a project's tests.
-- **Live shift** shows the five agents (Investigator, Fixer, Verifier, Publisher, Gatekeeper) as stages, what each stage found in plain words, what is happening now, how long the shift has worked unattended, and the readable log. The log hides the workflow engine's own lines by default; *Show technical lines* brings them back. The screens say *round* everywhere. A shift whose process was cut off is shown as *cut off*, with a Resume button.
-- **Morning report** opens with a short summary counted from the saved results (for example: *2 tests repaired and proved. 1 app bug needs you. SonarQube passed. Worked alone for 10 min 00 s.*; interruptions and failures are added when there were any), then *What needs you*, where *Review the code change* links to the change on the page. For each test it shows the file and line, what happened with real counts, why, the code before and after, the broken-app proof, the clean run chance before and after, the SonarQube result and the pull request link. Failures and inconclusive results are shown as plainly as successes. It reads the crew's own `runs/<shift>/` files and shows a missing piece as missing.
+- **Test my project** takes the full path of a local Git folder that holds Playwright tests, lists them, and repeats the one you pick. A file is listed as a Playwright test only when a real `import` statement in it leads to `@playwright/test`, directly or through relative imports inside the folder (a helper such as `./support/app.mjs` counts; the chain is followed a few steps deep, never in a loop and never outside the folder). A mention of `@playwright/test` in a string or a comment does not count, and files that import `node:test` are not listed. **This runs your project's own code on this computer.** The original folder is never edited: the run happens in an isolated Git worktree (a copy of the last commit) that is removed afterwards. Git keeps a short record of that copy inside your `.git` folder while it exists. Install the project's dependencies first (`npm install` in that folder). This version measures how steady a project test is; it does not repair a project's tests.
+- **Live shift** shows the five agents (Investigator, Fixer, Verifier, Publisher, Gatekeeper) as stages, what each stage found in plain words, what is happening now, how long the shift has worked unattended, and the readable log. While the shift rests between rounds it says when the next one starts, in your local time (for example *Resting. Round 2 starts at about 11:25.*), never a count of seconds. The log hides the workflow engine's own lines by default; *Show technical lines* brings them back. The screens say *round* everywhere. A shift whose process was cut off is shown as *cut off*, with a Resume button.
+- **Latest report**, in the top navigation, opens the newest shift: its morning report when it is not running, its live screen while it runs. It is hidden until a shift exists.
+- **Morning report** opens with one short friendly line chosen by fixed rules from the shift's real results (a clean shift, a shift that was cut off or stopped, a real app bug, things that went wrong), then a short summary counted from the saved results (for example: *2 tests repaired and proved. 1 app bug needs you. SonarQube passed. Worked alone for 10 min 00 s.*; interruptions and failures are added when there were any), then *What needs you*, where *Review the code change* links to the change on the page. For each test it shows the file and line, what happened with real counts, why, the code before and after, the broken-app proof, the clean run chance before and after, the SonarQube result and the pull request link. Failures and inconclusive results are shown as plainly as successes. It reads the crew's own `runs/<shift>/` files and shows a missing piece as missing.
 - **Setup** runs the same check as `npm run check` for Node, Chrome, Tirion, GitHub and SonarQube: each is ready, or shows the exact step needed. No secret is shown. For Tirion this includes one tiny real call (see "Tirion's model sign-in" below). The answer is remembered for 10 minutes, so refreshing the page does not repeat the call; **Check again** asks again at once.
 
 The sample tests contain faults that were placed there on purpose, and the screens say so. The console keeps the loopback, `Host`, `Origin` and JSON content-type protections on every write, and does one job at a time.
@@ -119,13 +147,13 @@ Without `TESTY_GITHUB_REPO` and `--publish` nothing is pushed or opened, and the
 
 1. The Publisher builds one commit that changes only the repaired test file, on top of `origin/main`, **without touching your working folder or your checked-out branch**. It names the branch `testy/<finding-id>`, where the finding ID is the test's name plus a short fingerprint of its file, so it is the same after a restart.
 2. It pushes only that branch (a plain push, never `main`, never forced) and opens **one draft pull request** with `gh`. Before each step it looks at what already exists (the local branch, the remote branch, the open pull requests), and each finished step is saved in `runs/<shift>/publish/`. A restart between the commit, the push, opening the pull request and saving its reference therefore makes no second branch, commit or pull request.
-3. The pull request text is plain English, in this order: what failed and how often, why, what changed, the proof (repeated runs and the broken-app result), the SonarQube result, and what the developer should do. It says the sample faults are on purpose.
+3. The pull request text is plain English, in this order: what failed and how often, why, what changed, the proof (repeated runs and the broken-app result), the SonarQube result, and what the developer should do. It says the sample faults are on purpose. When the Gatekeeper gets a finished SonarQube result (`passed` or `failed`) for the pushed commit, it updates that text in the same round, so it never keeps saying SonarQube has not analysed the pull request. The text is edited only when it differs from what was sent last (kept in `runs/<shift>/publish/`, so a restart repeats nothing), and a failed edit is logged and tried again next round without failing the round.
 4. The Gatekeeper then reads SonarQube's result **for that pull request** (`SONAR_PROJECT_KEY`, and `SONAR_TOKEN` for a private project), waits a bounded time for the analysis to appear and accepts it only when it is for the commit that was pushed. A missing, old or unfinished result is `unknown` and stays on hold; later rounds check again. Only `passed` becomes `ready-for-review`.
 5. If SonarQube **fails** the pull request, its open issues are saved and handed to Tirion as a new repair attempt (within `--max-tirion-calls`, starting from the patch already published). The new patch must pass the Verifier again before the same branch gets a second commit.
 
 Optional settings: `TESTY_GITHUB_BASE` (default `main`), `TESTY_GH_BIN` (full path of `gh`; otherwise it is looked up in `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`), `TESTY_GITHUB_REMOTE` (default `https://github.com/<repo>.git`). TESTY never reads or logs the `gh` token: `gh` finds its own saved sign-in.
 
-Evidence lands in `runs/<shift-id>/`: `night-shift.log` (timestamped, one role per line), JSON evidence under `steps/`, `patrols/` and `tirion/`, proposed patches under `patches/` as unified diffs, and `morning-report.md`, which is rewritten after every patrol. The report leads with what needs the developer. For each test it gives the failing line, start and finish times, the round, the app fixture hash, the Chrome version and the run conditions, and for each repair the code before and after. Secrets and home directory paths are redacted before anything is written.
+Evidence lands in `runs/<shift-id>/`: `night-shift.log` (timestamped, one role per line), JSON evidence under `steps/`, `patrols/` and `tirion/`, proposed patches under `patches/` as unified diffs, and `morning-report.md`, which is rewritten after every patrol. The report starts with one short friendly line that is true for the shift, then the numbers, then what needs the developer. For each test it gives the failing line, start and finish times, the round, the app fixture hash, the Chrome version and the run conditions, and for each repair the code before and after. Secrets and home directory paths are redacted before anything is written.
 
 ### Resume and the pull-the-plug test
 

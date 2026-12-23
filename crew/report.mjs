@@ -1,6 +1,7 @@
 import { beforeAfter, codeBlock } from './diff-view.mjs'
 import { findings } from './findings.mjs'
 import { attentionRank } from './measures.mjs'
+import { morningGreeting } from './morning-greeting.mjs'
 import { plainWords } from './plain-words.mjs'
 import { causeChangeLines, cleanRunLines, measureLines, measuresOf, sharedRecordLines } from './report-measures.mjs'
 import { publicationNeed, publicationsBySuspect, publishingLines, pullRequestLines } from './report-publishing.mjs'
@@ -190,6 +191,18 @@ function headline(ctx) {
   return `${proposed}, ${plural(opened, 'draft pull request')} ${opened === 1 ? 'is' : 'are'} open and ${ready} passed SonarQube and wait for your review. Nothing was merged.`
 }
 
+// The opening line, chosen by fixed rules from what this shift really did (see morning-greeting.mjs).
+function greetingFor(ctx) {
+  const { state, store } = ctx
+  return morningGreeting({
+    status: state.status,
+    roundsFinished: state.patrols.filter(patrol => patrol.endedAt).length,
+    appBugs: SUSPECTS.filter(suspect => findings(store, state, suspect.id).at(-1)?.finding.cause === 'app-bug').length,
+    interruptions: ctx.time.interruptions,
+    failures: failureLines(store, state).length
+  })
+}
+
 export function renderReport(store, state, now = Date.now()) {
   const ctx = loadContext(store, state, now)
   const needs = [...signInNeeds(ctx.signIn), ...orderedNeeds(ctx)]
@@ -197,10 +210,12 @@ export function renderReport(store, state, now = Date.now()) {
   return [
     `# Morning report: shift ${state.id}`,
     '',
-    '## What needs you',
-    ...(needs.length > 0 ? needs.map((line, index) => `${index + 1}. ${line}`) : ['Nothing yet.']),
+    greetingFor(ctx),
     '',
     state.patrols.length === 0 ? 'No patrol has finished yet.' : headline(ctx),
+    '',
+    '## What needs you',
+    ...(needs.length > 0 ? needs.map((line, index) => `${index + 1}. ${line}`) : ['Nothing yet.']),
     '',
     'The sample tests in `sample/` contain faults that were placed there on purpose, so that TESTY has something real to find.',
     '',

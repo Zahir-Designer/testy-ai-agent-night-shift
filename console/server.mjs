@@ -4,11 +4,11 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 import { createApi } from './api.mjs'
+import { listenOnPort, readPort } from './port.mjs'
 import { HttpError, allowedWrite, expectedHost, homeAddress, hostAllowed, isHomePage, readJsonBody, sendRedirect, sendResponse, viaLocalhost } from './guard.mjs'
 
 export { allowedWrite } from './guard.mjs'
 
-export const PORT = 4180
 const PUBLIC_DIR = fileURLToPath(new URL('./public/', import.meta.url))
 const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript' }
 // Lower-case words, dashes and one extension: no dots, so no way out of the public folder.
@@ -64,11 +64,19 @@ export function createConsoleServer(options = {}) {
   return server
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// A problem starting the console is one plain sentence and a non-zero exit, never a stack trace.
+async function startFromCommandLine() {
+  const port = readPort()
   const server = createConsoleServer({ runsDir: join(fileURLToPath(new URL('..', import.meta.url)), 'runs') })
-  await new Promise((done, fail) => {
-    server.once('error', fail)
-    server.listen(PORT, '127.0.0.1', done)
-  })
-  console.log(`TESTY console: http://127.0.0.1:${PORT}/`)
+  await listenOnPort(server, port)
+  console.log(`TESTY console: http://127.0.0.1:${port}/`)
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    await startFromCommandLine()
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
 }
