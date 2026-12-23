@@ -75,8 +75,22 @@ function resumeControl(live, problem, scope) {
   return startButton(scope, { label: 'Resume the shift', id: 'resume', onStart: () => act('/api/shifts', { resumeId: live.id, confirmed: true }, problem) })
 }
 
+// The first seconds of a shift, before it has saved anything. The morning report shows the same words.
+export function startingWords() {
+  return [
+    h('h1', null, 'The shift is starting'),
+    h('p', { class: 'lead', role: 'status' }, 'This takes a few seconds. The five agents appear here by themselves.')
+  ]
+}
+
+function drawStarting(root) {
+  const problem = h('div', { id: 'problem' })
+  setPage(root, h('div', { class: 'stack' }, ...startingWords(), h('div', { class: 'row' }, stopControl({ status: 'running' }, problem)), problem))
+}
+
 function draw(root, live, error, scope) {
   if (error) return showLoadError(root, error)
+  if (live.starting) return drawStarting(root)
   const problem = h('div', { id: 'problem' })
   const [statusText, kind] = SHIFT_STATUS[live.status] ?? [live.status, '']
   setPage(root,
@@ -98,12 +112,15 @@ function draw(root, live, error, scope) {
 export function liveView(root, [id]) {
   const scope = createScope()
   const stopPolling = poll({
-    load: async () => (await api(`/api/shifts/${id}`)).live,
+    load: async () => {
+      const { live, starting } = await api(`/api/shifts/${id}`)
+      return starting ? { starting: true } : live
+    },
     render: (data, error) => {
       scope.clear()
       draw(root, data, error, scope)
     },
-    keepGoing: live => live?.status === 'running'
+    keepGoing: live => live?.starting === true || live?.status === 'running'
   })
   return () => {
     stopPolling()

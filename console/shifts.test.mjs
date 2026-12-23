@@ -246,3 +246,37 @@ test('the morning screen opens with the same kind of friendly line, chosen from 
     assert.equal(buildMorningReport(readShift(site.runsDir, 'cut'), NOW).greeting, 'The shift was cut off and is not finished. Resume it and it carries on from its last saved step.')
   } finally { await site.close() }
 })
+
+test('a shift this console has just started is "starting" until it saves its first file; any other unknown id is still a 404', async () => {
+  const spawn = fakeSpawn()
+  const site = await startConsole({ deps: { spawnShift: spawn.spawnShift } })
+  try {
+    const { id } = (await site.call('POST', '/api/shifts', { preset: 'quick', confirmed: true })).json()
+    const starting = await site.call('GET', `/api/shifts/${id}`)
+    assert.equal(starting.status, 200)
+    assert.deepEqual(starting.json(), { starting: true, live: null, morning: null })
+    const other = await site.call('GET', '/api/shifts/not-this-one')
+    assert.equal(other.status, 404)
+    assert.equal(other.json().error, 'There is no such shift.')
+    savedShift(site.runsDir, id, { alive: true })
+    const saved = (await site.call('GET', `/api/shifts/${id}`)).json()
+    assert.equal(saved.starting, undefined, 'a saved shift is drawn normally')
+    assert.equal(saved.live.id, id)
+    assert.equal((await site.call('POST', '/api/stop', {})).status, 200)
+    spawn.finish(1)
+    await new Promise(done => setImmediate(done))
+  } finally { await site.close() }
+})
+
+test('when the shift program ends before it writes anything, its id is unknown again', async () => {
+  const spawn = fakeSpawn()
+  const site = await startConsole({ deps: { spawnShift: spawn.spawnShift } })
+  try {
+    const { id } = (await site.call('POST', '/api/shifts', { preset: 'quick', confirmed: true })).json()
+    spawn.finish(1)
+    for (let tries = 0; tries < 50 && site.api.ctx.work.current; tries++) await new Promise(done => setTimeout(done, 10))
+    const gone = await site.call('GET', `/api/shifts/${id}`)
+    assert.equal(gone.status, 404)
+    assert.equal(gone.json().error, 'There is no such shift.')
+  } finally { await site.close() }
+})

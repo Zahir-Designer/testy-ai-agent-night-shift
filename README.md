@@ -223,6 +223,7 @@ Tirion wrote the code, one task at a time. Each task is a file in [`prompts/`](p
 | [17](prompts/17-friendly-shift-name.md) | A friendly name at the top of a shift instead of a folder name |
 | [18](prompts/18-exact-changes-stay-exact.md) | The report shows code changes exactly, and still hides private folders |
 | [19](prompts/19-nearest-playwright-settings.md) | "Test my project" uses the Playwright settings nearest to the test, and explains a missing browser |
+| [20](prompts/20-shift-is-starting.md) | The first seconds of a shift say "The shift is starting" instead of an error |
 
 ### SonarQube issues found and fixed
 

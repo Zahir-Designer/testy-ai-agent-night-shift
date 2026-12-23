@@ -65,8 +65,15 @@ function overview(ctx) {
   }
 }
 
+// A shift this console has just started writes nothing for its first seconds; until it does, it is "starting", not unknown.
+function isStarting(ctx, id) {
+  const current = ctx.work.current
+  return current?.kind === 'shift' && current.id === id
+}
+
 function shiftDetail(ctx, id) {
   const entry = readShift(ctx.runsDir, id)
+  if (!entry && isStarting(ctx, id)) return { starting: true, live: null, morning: null }
   if (!entry) throw new HttpError(404, 'There is no such shift.')
   return { live: buildLiveView(entry), morning: buildMorningReport(entry) }
 }
