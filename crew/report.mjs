@@ -5,6 +5,7 @@ import { plainWords } from './plain-words.mjs'
 import { causeChangeLines, cleanRunLines, measureLines, measuresOf, sharedRecordLines } from './report-measures.mjs'
 import { publicationNeed, publicationsBySuspect, publishingLines, pullRequestLines } from './report-publishing.mjs'
 import { latestPatch, patrolKey } from './roles/common.mjs'
+import { readSignIn } from './sign-in-notes.mjs'
 import { SUSPECTS } from './suspects.mjs'
 import { formatDuration, summarizeTime } from './timeline.mjs'
 
@@ -131,7 +132,15 @@ export function failureLines(store, state) {
   return [...new Set(found)]
 }
 
-const problems = ctx => [...new Set([...interruptionLines(ctx.time.interruptions), ...failureLines(ctx.store, ctx.state)])]
+// A sign-in problem that is still open leads "What needs you"; one that was solved is a fact of the shift, with its times.
+function signInNeeds(signIn) {
+  if (!signIn || signIn.solvedAt) return []
+  return [`Tirion cannot be used until its model sign-in is fixed (since ${signIn.since}). ${signIn.reason} Step: ${signIn.step} Until then no repair can be made; every round tries again by itself.`]
+}
+
+const solvedSignInLines = signIn => (signIn?.solvedAt ? [`${signIn.reason} It began at ${signIn.since} and was solved at ${signIn.solvedAt}.`] : [])
+
+const problems = ctx => [...new Set([...interruptionLines(ctx.time.interruptions), ...failureLines(ctx.store, ctx.state), ...solvedSignInLines(ctx.signIn)])]
 
 function gateLine(gate) {
   if (!gate) return 'Quality gate: not read yet.'
@@ -168,7 +177,7 @@ function loadContext(store, state, now) {
   const patches = Object.fromEntries(SUSPECTS.map(suspect => [suspect.id, latestPatch({ store }, suspect.id)]))
   const lastPatrol = state.patrols.findLast(patrol => store.has(`patrols/${patrolKey(patrol.n)}/gatekeeper.json`))
   const gate = lastPatrol ? store.readJson(`patrols/${patrolKey(lastPatrol.n)}/gatekeeper.json`) : null
-  return { store, state, patches, gate, publications: publicationsBySuspect(store), time: summarizeTime(state, now) }
+  return { store, state, patches, gate, signIn: readSignIn(store), publications: publicationsBySuspect(store), time: summarizeTime(state, now) }
 }
 
 function headline(ctx) {
@@ -183,7 +192,7 @@ function headline(ctx) {
 
 export function renderReport(store, state, now = Date.now()) {
   const ctx = loadContext(store, state, now)
-  const needs = orderedNeeds(ctx)
+  const needs = [...signInNeeds(ctx.signIn), ...orderedNeeds(ctx)]
   const trouble = problems(ctx)
   return [
     `# Morning report: shift ${state.id}`,

@@ -2,7 +2,6 @@
 // The HTTP protections live in server.mjs and guard.mjs; nothing here touches a socket.
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
-import { runChecks } from '../crew/check.mjs'
 import { runTirion, tirionSettings } from '../crew/tirion.mjs'
 import { HttpError } from './guard.mjs'
 import { isSafeId } from './ids.mjs'
@@ -11,6 +10,7 @@ import { buildMorningReport } from './morning.mjs'
 import { createProjectTest, scanProject } from './project-test.mjs'
 import { REPEAT_LIMITS } from './repeat.mjs'
 import { buildLiveView } from './shift-view.mjs'
+import { createSetupChecks } from './setup-checks.mjs'
 import { PRESETS, listShifts, readShift, spawnShiftProcess, startShift } from './shifts.mjs'
 import { runSpecFile } from './spec-runner.mjs'
 import { createWebsiteTest, runWebsiteTest } from './website-test.mjs'
@@ -19,8 +19,9 @@ import { WEBSITE_LIMITS } from './website-input.mjs'
 export const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 export function defaultDeps(env = process.env) {
+  const setup = createSetupChecks({ env })
   return {
-    runChecks: () => runChecks({ env }),
+    runChecks: options => setup.run(options),
     runTirion,
     tirionSettings: tirionSettings(env),
     runSpec: runSpecFile,
@@ -71,6 +72,7 @@ function stopWork(ctx) {
 const ROUTES = [
   ['GET', /^\/api\/overview$/, ctx => overview(ctx)],
   ['GET', /^\/api\/setup$/, async ctx => ({ checks: await ctx.deps.runChecks() })],
+  ['POST', /^\/api\/setup\/recheck$/, async ctx => ({ checks: await ctx.deps.runChecks({ fresh: true }) })],
   ['GET', /^\/api\/shifts\/([^/]+)$/, (ctx, [id]) => shiftDetail(ctx, id)],
   ['POST', /^\/api\/shifts$/, (ctx, _params, body) => startShift(ctx, body)],
   ['GET', /^\/api\/jobs\/([^/]+)$/, (ctx, [id]) => jobDetail(ctx, id)],

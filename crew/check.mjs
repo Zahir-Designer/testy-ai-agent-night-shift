@@ -6,6 +6,8 @@ import { isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGh, githubSettings } from './github.mjs'
 import { getJson, sonarConnection } from './sonar-http.mjs'
+import { checkTirionSignIn } from './tirion-sign-in.mjs'
+import { tirionSettings } from './tirion.mjs'
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const MIN_NODE = /^>=(\d+)\.(\d+)\.(\d+)$/
@@ -47,11 +49,14 @@ function chromeCheck(platform, env, candidates) {
   return found ? ready('Chrome', 'installed') : needs('Chrome', 'install Google Chrome (https://www.google.com/chrome/); the tests use the installed Chrome.')
 }
 
-function tirionCheck(env) {
+// Finding the program is not enough: an expired model sign-in only shows when Tirion is really asked something.
+async function tirionCheck(env, tirionSignIn) {
   const bin = env.TESTY_TIRION_BIN
   if (!bin) return needs('Tirion', 'set TESTY_TIRION_BIN in .env to the full path of the Tirion program.')
   if (!isAbsolute(bin)) return needs('Tirion', 'TESTY_TIRION_BIN must be the full path of the Tirion program, not a bare name.')
-  return isExecutable(bin) ? ready('Tirion', 'found') : needs('Tirion', 'TESTY_TIRION_BIN points to a file that is missing or not executable; check the path.')
+  if (!isExecutable(bin)) return needs('Tirion', 'TESTY_TIRION_BIN points to a file that is missing or not executable; check the path.')
+  const answer = await tirionSignIn(tirionSettings(env))
+  return answer.answering ? ready('Tirion', `found, ${answer.message}`) : needs('Tirion', answer.step)
 }
 
 async function githubCheck(env, signedIn) {
@@ -85,9 +90,11 @@ async function sonarCheck(env, fetchImpl) {
 
 const gh = settings => createGh({ repoRoot: REPO_ROOT, settings }).isSignedIn()
 
+const askTirion = settings => checkTirionSignIn({ settings })
+
 // Never throws for a missing tool: that is what the report is for.
-export async function runChecks({ env = process.env, fetchImpl = fetch, nodeVersion = process.versions.node, platform = process.platform, chromePaths, signedIn = gh } = {}) {
-  return [nodeCheck(nodeVersion), chromeCheck(platform, env, chromePaths), tirionCheck(env), await githubCheck(env, signedIn), await sonarCheck(env, fetchImpl)]
+export async function runChecks({ env = process.env, fetchImpl = fetch, nodeVersion = process.versions.node, platform = process.platform, chromePaths, signedIn = gh, tirionSignIn = askTirion } = {}) {
+  return [nodeCheck(nodeVersion), chromeCheck(platform, env, chromePaths), await tirionCheck(env, tirionSignIn), await githubCheck(env, signedIn), await sonarCheck(env, fetchImpl)]
 }
 
 export function describeChecks(results) {

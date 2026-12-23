@@ -2,18 +2,33 @@
 // A stand-in for `tirion --prompt`, used only by the crew's own tests and the short local patrol.
 // FAKE_TIRION_MODE: ok (default), fail, hang, no-change, skip-test, other-file,
 // drop:<N> (the first N calls for a file lose their connection after a half-finished edit and name their session)
-// drop-nameless (the connection drops without naming a session) or followup-skip (see below).
+// drop-nameless (the connection drops without naming a session), followup-skip (see below),
+// signed-out (every call says the model sign-in is missing) or signed-out:<N> (only the first N calls do, then it works).
 // A resumed call (`--resume <session> --prompt ...`) is told which file it is repairing by its session name.
+// The sign-in check (a prompt starting "TESTY sign-in check") is logged as "sign-in-check" and answers in every mode
+// except signed-out*, fail and hang, so the modes made for repairs do not change it.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const argAfter = name => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined)
 const session = argAfter('--resume')
 const prompt = argAfter('--prompt') ?? ''
-const file = session ? session.replace(/^fake-/, '') : /^Repair one flaky Playwright test\. Test file: (\S+)/m.exec(prompt)?.[1]
+const isSignInCheck = prompt.startsWith('TESTY sign-in check')
+const file = isSignInCheck ? 'sign-in-check' : session ? session.replace(/^fake-/, '') : /^Repair one flaky Playwright test\. Test file: (\S+)/m.exec(prompt)?.[1]
 const mode = process.env.FAKE_TIRION_MODE ?? 'ok'
 const logFile = process.env.FAKE_TIRION_LOG
-const callsSoFar = logFile && existsSync(logFile) ? readFileSync(logFile, 'utf8').split('\n').filter(line => line.startsWith(`${file}|`)).length : 0
+const earlierCalls = logFile && existsSync(logFile) ? readFileSync(logFile, 'utf8').split('\n').filter(Boolean) : []
+const callsSoFar = earlierCalls.filter(line => line.startsWith(`${file}|`)).length
 if (logFile) appendFileSync(logFile, `${file}|${mode}${session ? '|resume' : ''}\n`)
+
+const signedOut = mode === 'signed-out' || (mode.startsWith('signed-out:') && earlierCalls.length < Number(mode.slice('signed-out:'.length)))
+if (signedOut) {
+  console.error('tirion: session sess_fake0123456789abcd\ntirion: failed after 0s, no tool calls, session sess_fake0123456789abcd\nerror: Claude Code isn\'t signed in · sign in with `claude auth login`')
+  process.exit(1)
+}
+if (isSignInCheck && mode !== 'fail' && mode !== 'hang') {
+  console.log('fake Tirion is answering')
+  process.exit(0)
+}
 
 const separate = title => `  test('${title}', async ({ page, app }) => {\n    const claimId = await app.createClaim()\n    await page.goto(\`/claims/\${claimId}\`)\n`
 const FIXES = {
@@ -58,7 +73,7 @@ if (mode === 'fail') {
 if (mode === 'hang') await new Promise(resolve => setTimeout(resolve, 60_000))
 if (mode === 'other-file') writeFileSync('support/extra.mjs', '// not allowed\n')
 if (mode === 'skip-test') writeFileSync(file, `${readFileSync(file, 'utf8')}\ntest.skip('x', async () => {})\n`)
-if ((mode === 'ok' || mode === 'followup-skip' || mode.startsWith('drop:')) && FIXES[file]) writeFileSync(file, FIXES[file])
+if ((mode === 'ok' || mode === 'followup-skip' || mode.startsWith('drop:') || mode.startsWith('signed-out:')) && FIXES[file]) writeFileSync(file, FIXES[file])
 // A follow-up repair, asked for because SonarQube failed the pull request, adds its own visible change
 // (or, in mode followup-skip, a skipped test, which the Verifier must turn down).
 if (prompt.includes('SonarQube failed the pull request')) appendFileSync(file, mode === 'followup-skip' ? "\ntest.skip('x', async () => {})\n" : '// addressed the SonarQube findings\n')

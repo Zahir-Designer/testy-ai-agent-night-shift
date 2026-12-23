@@ -5,6 +5,7 @@ import { fixerRules } from '../rules.mjs'
 import { REPAIRABLE_CAUSES, SUSPECTS } from '../suspects.mjs'
 import { applyPatch, prepareWorkspace, createPatch } from '../workspace.mjs'
 import { RECONNECT_DEFAULTS } from '../tirion.mjs'
+import { signInProblem } from '../tirion-sign-in.mjs'
 import { guarded, latestPatch, patrolKey } from './common.mjs'
 
 const ROLE = 'Fixer'
@@ -22,6 +23,10 @@ function tirionCalls(ctx) {
     return { ...ctx.store.readJson(`tirion/${name}`), key, result: ctx.store.readJson(`tirion/${key}.result.json`) }
   })
 }
+
+// A call that failed because the model sign-in is missing says nothing about the repair or about Tirion's health:
+// it neither uses up the shift's limit of calls nor starts a backoff. The next round simply tries again.
+const countedCalls = calls => calls.filter(call => !call.result?.signIn)
 
 // A call is held back by a spent budget or by backoff after consecutive failures.
 // Backoff doubles with each failure: after one failure skip one patrol, after two skip two, then four.
@@ -91,18 +96,31 @@ async function askTirion(ctx, suspect, finding, call, dir) {
     onSession: info => ctx.store.writeJson(`tirion/${call.key}.session.json`, { ...info, savedAt: new Date().toISOString() }),
     onReconnect: info => ctx.log(ROLE, reconnectNote(info))
   })
-  return { ...outcome, finishedAt: new Date().toISOString() }
+  const problem = signInProblem(outcome)
+  return { ...outcome, finishedAt: new Date().toISOString(), ...(problem && { signIn: problem }) }
+}
+
+const WAITING_FOR_SIGN_IN = { status: 'waiting', reason: 'The repair is waiting for the Tirion sign-in (see the first item above); it is tried again next round.' }
+
+// The plain reason and the step go to the log and the report; the repair waits and is tried again in the next round.
+function waitForSignIn(ctx, problem) {
+  ctx.signIn.found({ ...problem, patrol: ctx.patrol })
+  ctx.log(ROLE, `Tirion is not signed in. ${problem.reason} Step: ${problem.step} The half-finished edit is discarded; this repair is tried again next round, and the call does not count against the limit.`)
+  return WAITING_FOR_SIGN_IN
 }
 
 async function callTirion(ctx, suspect, finding, call) {
   const dir = join(ctx.workDir, call.key)
   let result = ctx.store.readJson(`tirion/${call.key}.result.json`)
+  const isNew = !result
   if (result) ctx.noteReused?.(`tirion/${call.key}.result`)
   else {
     ctx.noteStarted?.(`tirion/${call.key}`)
     result = await askTirion(ctx, suspect, finding, call, dir)
     ctx.store.writeJson(`tirion/${call.key}.result.json`, result)
   }
+  if (result.signIn) return waitForSignIn(ctx, result.signIn)
+  if (isNew && result.status === 'succeeded') ctx.signIn.answering(ROLE)
   if (result.status !== 'succeeded') {
     ctx.tirionHold = true
     const how = result.timedOut ? 'timed out' : `exit ${result.exitCode}`
@@ -143,7 +161,8 @@ async function fixSuspect(ctx, suspect, finding) {
   if (!ctx.deps.tirionSettings) return { status: 'needs-human', reason: 'Tirion is not configured (TESTY_TIRION_BIN is not set), so no repair was attempted.' }
   const calls = tirionCalls(ctx)
   const resumable = calls.some(call => call.suspect === suspect.id && call.patrol === ctx.patrol)
-  const hold = resumable ? null : holdReason(ctx, calls)
+  if (!resumable && ctx.signIn.blocks(ctx.patrol)) return WAITING_FOR_SIGN_IN
+  const hold = resumable ? null : holdReason(ctx, countedCalls(calls))
   if (hold) return { status: 'waiting', reason: `No Tirion call this patrol: ${hold}.` }
   return callTirion(ctx, suspect, finding, nextCall(ctx, suspect, calls, attempt))
 }

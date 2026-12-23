@@ -96,6 +96,17 @@ test('a write body must be a small JSON object', async () => {
   } finally { await site.close() }
 })
 
+test('setup answers from what it remembers, and "Check again" asks the crew check afresh', async () => {
+  const asked = []
+  const site = await startConsole({ deps: { runChecks: async (options = {}) => { asked.push(options.fresh === true); return [] } } })
+  try {
+    await site.call('GET', '/api/setup')
+    const again = await site.call('POST', '/api/setup/recheck', {})
+    assert.equal(again.status, 200)
+    assert.deepEqual(again.json(), { checks: [] })
+    assert.deepEqual(asked, [false, true])
+  } finally { await site.close() }
+})
 test('the overview lists nothing when nothing has run, and says it is not busy', async () => {
   const site = await startConsole()
   try {

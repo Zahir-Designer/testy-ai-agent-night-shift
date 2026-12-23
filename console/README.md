@@ -21,6 +21,7 @@ Start, Try the sample app, Test a website, Test my project, Live shift, Morning 
 | `server.mjs` | HTTP server, static files, routing through the protections |
 | `guard.mjs` | Host, Origin and content type checks, headers, body limits |
 | `api.mjs` | The JSON routes, as a list |
+| `setup-checks.mjs` | The Setup check. Tirion's sign-in is a real call, so its answer is remembered for 10 minutes; `POST /api/setup/recheck` (the **Check again** button) asks again |
 | `shifts.mjs`, `shift-view.mjs`, `stage-results.mjs` | Starting, resuming and reading crew shifts in `runs/<id>/`; the live screen's data, with each stage's result in plain words and the log's technical lines marked |
 | `morning.mjs`, `morning-summary.mjs`, `report-sections.mjs` | The morning report as data, read from the crew's own files; the summary sentences at its top, counted from saved results |
 | `website-input.mjs`, `website-spec.mjs`, `website-checks.mjs`, `website-test.mjs` | Test a website: input checks, the task for Tirion (never built without the address, the goal and the expected result), the guard on the test it writes, the `// Checks: "..."` comments that say what each `expect` covers, the two-step flow |

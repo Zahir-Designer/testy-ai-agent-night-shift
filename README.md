@@ -22,7 +22,7 @@ Open [TESTY in your browser](http://127.0.0.1:4180/). If you type `localhost:418
 - **Test my project** takes the full path of a local Git folder that holds Playwright tests, lists them, and repeats the one you pick. **This runs your project's own code on this computer.** The original folder is never edited: the run happens in an isolated Git worktree (a copy of the last commit) that is removed afterwards. Git keeps a short record of that copy inside your `.git` folder while it exists. Install the project's dependencies first (`npm install` in that folder). This version measures how steady a project test is; it does not repair a project's tests.
 - **Live shift** shows the five agents (Investigator, Fixer, Verifier, Publisher, Gatekeeper) as stages, what each stage found in plain words, what is happening now, how long the shift has worked unattended, and the readable log. The log hides the workflow engine's own lines by default; *Show technical lines* brings them back. The screens say *round* everywhere. A shift whose process was cut off is shown as *cut off*, with a Resume button.
 - **Morning report** opens with a short summary counted from the saved results (for example: *2 tests repaired and proved. 1 app bug needs you. SonarQube passed. Worked alone for 10 min 00 s.*; interruptions and failures are added when there were any), then *What needs you*, where *Review the code change* links to the change on the page. For each test it shows the file and line, what happened with real counts, why, the code before and after, the broken-app proof, the clean run chance before and after, the SonarQube result and the pull request link. Failures and inconclusive results are shown as plainly as successes. It reads the crew's own `runs/<shift>/` files and shows a missing piece as missing.
-- **Setup** runs the same check as `npm run check` for Node, Chrome, Tirion, GitHub and SonarQube: each is ready, or shows the exact step needed. No secret is shown.
+- **Setup** runs the same check as `npm run check` for Node, Chrome, Tirion, GitHub and SonarQube: each is ready, or shows the exact step needed. No secret is shown. For Tirion this includes one tiny real call (see "Tirion's model sign-in" below). The answer is remembered for 10 minutes, so refreshing the page does not repeat the call; **Check again** asks again at once.
 
 The sample tests contain faults that were placed there on purpose, and the screens say so. The console keeps the loopback, `Host`, `Origin` and JSON content-type protections on every write, and does one job at a time.
 
@@ -46,7 +46,7 @@ Open `/claims/` followed by the returned ID on that server in two tabs. Approve 
 
 ```sh
 npm ci                                     # once
-npm run check                              # Node, Chrome, Tirion, GitHub and SonarQube: ready, or the one step needed
+npm run check                              # Node, Chrome, Tirion (found, signed in and answering), GitHub and SonarQube: ready, or the one step needed
 npm run shift -- --id demo                 # start a shift (add --publish to open draft pull requests, see below)
 npm run shift -- --resume demo             # resume it after you stopped it in the middle of a job
 ```
@@ -59,6 +59,16 @@ What to look for afterwards, in `runs/demo/`:
 - `morning-report.md`: starts with what needs you. Look at the `Time` section (downtime, finished steps reused, Tirion reconnects), the `Pull requests` section (publishing on or off, and why) and each test's section.
 
 `npm run check` prints no secret. If something is missing it names the one step to take, for example `set TESTY_TIRION_BIN in .env to the full path of the Tirion program`.
+
+### Tirion's model sign-in
+
+Finding the Tirion program does not show that its model sign-in still works, so `npm run check` and the console's Setup also make one tiny real Tirion call (the same `runTirion` code the Fixer uses): in an empty temporary folder that is removed afterwards, with a time limit of 60 seconds, no reconnecting, and a question that asks for no tool and no file change. It reports `signed in and answering`, or the exact step to take: sign in again, add `USER` to `TESTY_TIRION_PASS_ENV`, check the connection, or run Tirion by hand to see its error. The text is fixed: a session name, token or account name that Tirion prints is never repeated. This call costs one small model request each time it is made, so a real `npm run check` is not free.
+
+In a shift:
+
+- **At the start of each session** the shift makes the same check once and logs the result. If the sign-in is the problem, the log says so plainly and that repairs are waiting for it; the investigation carries on. Any other failure of the check is logged and the repairs still try, as before.
+- **When a repair call fails because of the sign-in** (Tirion's own error output says it is not signed in), the log and the report give the plain reason and the step to take instead of "Tirion failed (exit 1). Marked needs-human". That call does **not** use up `--max-tirion-calls` and starts no backoff. The repair is tried again in the next round; after a round has met the problem, its other repairs wait instead of failing the same way. Every other failure keeps the behavior described below.
+- **The morning report** lists the problem first under "What needs you" for as long as it lasts. After Tirion answers again (the next start check or a repair that finishes), the problem moves to "What went wrong" with the times it began and was solved. The record is `tirion/sign-in.json` in the shift's folder.
 
 ## The night crew
 

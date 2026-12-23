@@ -23,7 +23,8 @@ function makeWorld(extraEnv = {}) {
   const run = id => join(dir, 'runs', id)
   const json = (id, file) => JSON.parse(readFileSync(join(run(id), file), 'utf8'))
   const children = []
-  return { dir, env, run, json, children, pw: () => lines('pw.log'), tirion: () => lines('tirion.log'), cleanup: () => rmSync(dir, { recursive: true, force: true }) }
+  const isCheck = line => line.startsWith('sign-in-check|')
+  return { dir, env, run, json, children, pw: () => lines('pw.log'), tirion: () => lines('tirion.log').filter(line => !isCheck(line)), signInChecks: () => lines('tirion.log').filter(isCheck), cleanup: () => rmSync(dir, { recursive: true, force: true }) }
 }
 
 const groupAlive = pid => {
@@ -92,6 +93,9 @@ test('a two-patrol shift: causes found, Tirion called once per repair, patches v
   assert.deepEqual(Object.fromEntries(Object.entries(causes).map(([id, finding]) => [id, finding.cause])), { 'shared-claim': 'shared-data', 'early-check': 'early-check', 'app-bug': 'app-bug' })
   assert.deepEqual(Object.keys(world.json('full', 'patrols/p002/fixer.json')).map(id => world.json('full', 'patrols/p002/fixer.json')[id].status), ['reused', 'reused', 'not-repaired'])
   assert.equal(world.tirion().length, 2, 'the second patrol reuses verified patches instead of calling Tirion')
+  assert.equal(world.signInChecks().length, 1, 'the sign-in is checked once, when the shift starts')
+  assert.match(readFileSync(join(world.run('full'), 'night-shift.log'), 'utf8'), /\[Shift\s*\] Tirion check: signed in and answering/)
+  assert.equal(existsSync(join(world.run('full'), 'tirion/sign-in.json')), false, 'nothing is recorded when nothing is wrong')
   const verifier = world.json('full', 'patrols/p002/verifier.json')
   assert.equal(verifier['shared-claim'].status, 'verified')
   assert.deepEqual(verifier['early-check'].broken, { caught: 3, total: 3 })
@@ -281,4 +285,61 @@ test('a restart while Tirion is reconnecting continues the saved session instead
   assert.match(log, /Resumed: reused 1 finished role \(p001\/investigator\); continuing with step p001\/fixer\/shared-claim/)
   assert.match(log, /Resumed: reused 1 finished role \(p001\/investigator\) and 0 finished steps; continued at step p001\/fixer\/shared-claim/)
   assert.match(readFileSync(join(world.run('mid'), 'morning-report.md'), 'utf8'), /Last resume: reused 1 finished role and 0 finished steps; continued at step p001\/fixer\/shared-claim\./)
+}))
+
+// ---- an expired model sign-in must be noticed early, said plainly, and must not eat the shift's Tirion calls ----
+
+const SIGN_IN_STEP = /sign in to Tirion again on this computer/
+
+test('a sign-in that stays expired: said plainly, investigation carries on, calls are not used up, report lists it', () => inWorld({ FAKE_TIRION_MODE: 'signed-out' }, async world => {
+  const { code, output } = await launch(world, ['--id', 'out', '--patrols', '3', '--max-tirion-calls', '1', ...SHORT]).finished
+  assert.equal(code, 0, output)
+  const log = readFileSync(join(world.run('out'), 'night-shift.log'), 'utf8')
+  assert.equal(world.signInChecks().length, 1)
+  assert.match(log, /\[Shift\s*\] Tirion sign-in problem: Tirion's model sign-in has expired or is missing\. Step: sign in to Tirion again/)
+  assert.match(log, /The investigation carries on; repairs are waiting for the sign-in/)
+  assert.match(log, /\[Fixer\s*\] Tirion is not signed in\./)
+  assert.doesNotMatch(log, /Marked needs-human|sess_/)
+  assert.equal(world.json('out', 'patrols/p001/investigator.json')['shared-claim'].cause, 'shared-data', 'the investigation went on')
+  const fixerStatuses = patrol => Object.values(world.json('out', `patrols/${patrol}/fixer.json`)).map(item => item.status)
+  assert.deepEqual(fixerStatuses('p001'), ['waiting', 'waiting', 'not-repaired'], 'the start check already said so: no call is wasted')
+  assert.deepEqual(fixerStatuses('p002'), ['waiting', 'waiting', 'not-repaired'])
+  assert.deepEqual(fixerStatuses('p003'), ['waiting', 'waiting', 'not-repaired'])
+  assert.equal(world.tirion().length, 2, 'one real try in each of rounds 2 and 3; the limit of 1 was not used up by the sign-in failures')
+  assert.equal(world.json('out', 'tirion/c0001-shared-claim.result.json').signIn.reason, "Tirion's model sign-in has expired or is missing.")
+  assert.equal(existsSync(join(world.run('out'), 'patches')), false)
+  const record = world.json('out', 'tirion/sign-in.json')
+  assert.equal(record.solvedAt, undefined)
+  assert.equal(record.patrol, 3)
+  const report = readFileSync(join(world.run('out'), 'morning-report.md'), 'utf8')
+  const needs = report.slice(report.indexOf('## What needs you'), report.indexOf('## Time'))
+  assert.match(needs, /1\. Tirion cannot be used until its model sign-in is fixed \(since \d{4}-[\d\-T:.Z]+\)\. Tirion's model sign-in has expired or is missing\. Step: sign in to Tirion again/)
+  assert.doesNotMatch(report, /sess_|Tirion did not finish the repair/)
+}))
+
+test('a sign-in that is fixed during the shift: the repair is tried again next round, and the report says when it was solved', () => inWorld({ FAKE_TIRION_MODE: 'signed-out:2' }, async world => {
+  const { code, output } = await launch(world, ['--id', 'back', '--patrols', '3', '--max-tirion-calls', '2', ...SHORT]).finished
+  assert.equal(code, 0, output)
+  assert.deepEqual(world.tirion(), ['shared-claim.spec.mjs|signed-out:2', 'shared-claim.spec.mjs|signed-out:2', 'early-check.spec.mjs|signed-out:2'], 'the failed call was not counted, so both repairs fit in the limit of 2')
+  const statuses = patrol => Object.values(world.json('back', `patrols/${patrol}/fixer.json`)).map(item => item.status)
+  assert.deepEqual([statuses('p001'), statuses('p002'), statuses('p003')], [['waiting', 'waiting', 'not-repaired'], ['waiting', 'waiting', 'not-repaired'], ['patched', 'patched', 'not-repaired']])
+  assert.equal(world.json('back', 'patrols/p003/verifier.json')['shared-claim'].status, 'verified')
+  const record = world.json('back', 'tirion/sign-in.json')
+  assert.ok(record.since <= record.solvedAt, 'it has a start and an end')
+  const log = readFileSync(join(world.run('back'), 'night-shift.log'), 'utf8')
+  assert.match(log, /\[Fixer\s*\] Tirion answered again; the sign-in problem that began at \S+ is solved/)
+  const report = readFileSync(join(world.run('back'), 'morning-report.md'), 'utf8')
+  const needs = report.slice(report.indexOf('## What needs you'), report.indexOf('## Time'))
+  assert.doesNotMatch(needs, /Tirion cannot be used/, 'a solved problem no longer needs you')
+  assert.match(report.slice(report.indexOf('## What went wrong')), new RegExp(`Tirion's model sign-in has expired or is missing\\. It began at ${record.since} and was solved at ${record.solvedAt}`))
+}))
+
+test('a start check that fails for another reason is logged, and the repairs still try as they always did', () => inWorld({ FAKE_TIRION_MODE: 'fail' }, async world => {
+  const { code, output } = await launch(world, ['--id', 'other', '--patrols', '1', ...SHORT]).finished
+  assert.equal(code, 0, output)
+  const log = readFileSync(join(world.run('other'), 'night-shift.log'), 'utf8')
+  assert.match(log, /\[Shift\s*\] Tirion check: Tirion could not answer a tiny question\. Step: Tirion stopped with an error \(exit code 3\)/)
+  assert.equal(world.tirion().length, 1, 'the repair was still tried, and failed as before')
+  assert.equal(world.json('other', 'patrols/p001/fixer.json')['shared-claim'].status, 'needs-human')
+  assert.equal(existsSync(join(world.run('other'), 'tirion/sign-in.json')), false)
 }))

@@ -20,7 +20,10 @@ import { createResumeNotes } from './resume-notes.mjs'
 import { readPullRequestGate } from './sonar-pull-request.mjs'
 import { createLedger, createStore } from './store.mjs'
 import { activeMs } from './timeline.mjs'
+import { createSignInNotes } from './sign-in-notes.mjs'
 import { RECONNECT_DEFAULTS, runTirion, tirionSettings } from './tirion.mjs'
+import { SIGN_IN_CHECK_DEFAULTS, checkTirionSignIn } from './tirion-sign-in.mjs'
+import { checkTirionAtStart } from './tirion-start-check.mjs'
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const HOUR_MS = 3_600_000
@@ -34,6 +37,7 @@ const DEFAULTS = {
   maxTirionCalls: 6,
   tirionTimeoutMs: 15 * MINUTE_MS,
   tirionReconnectWaitMs: RECONNECT_DEFAULTS.waitMs,
+  tirionCheckTimeoutMs: SIGN_IN_CHECK_DEFAULTS.timeoutMs,
   publish: false,
   sonarWaitMs: SONAR_WAIT_DEFAULTS.waitMs,
   sonarPollMs: SONAR_WAIT_DEFAULTS.pollMs,
@@ -50,7 +54,7 @@ const ROLES = [
 
 export function defaultDeps(env = process.env) {
   return {
-    runPlaywright, runTirion, tirionSettings: tirionSettings(env), github: githubSettings(env),
+    runPlaywright, runTirion, checkTirionSignIn, tirionSettings: tirionSettings(env), github: githubSettings(env),
     readGate: () => readGate({ env }), readPullRequestGate: options => readPullRequestGate({ env, ...options })
   }
 }
@@ -175,7 +179,7 @@ async function runLocked(settings, dir) {
   }
   const ledger = createLedger(store, { onReuse: noteReused, onStart: key => resumeNotes.started(key) })
   const env = {
-    repoRoot: settings.repoRoot, store, ledger, state, save, log, signal: settings.signal, resumeNotes, noteReused, noteStarted: key => resumeNotes.started(key),
+    repoRoot: settings.repoRoot, store, ledger, state, save, log, signal: settings.signal, resumeNotes, noteReused, signIn: createSignInNotes(store, log), noteStarted: key => resumeNotes.started(key),
     workDir: join(dir, 'work'), sampleDir: join(settings.repoRoot, 'sample'), deps: { ...defaultDeps(), ...settings.deps }
   }
   state.status = 'running'
@@ -183,6 +187,7 @@ async function runLocked(settings, dir) {
   log('Shift', `Session ${session.n} started${previous ? ` after an earlier session that ${previous.endReason === 'interrupted' ? 'was interrupted' : 'ended'} at ${previous.endedAt}` : ''}`)
   save()
   try {
+    await checkTirionAtStart({ ...env, config: state.config }, (state.patrols.find(patrol => !patrol.endedAt) ?? { n: state.patrols.length + 1 }).n)
     await patrolLoop(env)
     state.status = settings.signal.aborted ? 'stopped' : 'finished'
   } catch (error) {
