@@ -3,8 +3,8 @@ import { test, expect } from './support/app.mjs'
 test.describe('expense decisions', () => {
   let claimId
 
-  // One pending claim is created for the whole file and both tests use it.
-  test.beforeAll(async ({ app }) => {
+  // Each test gets its own fresh pending claim, so no test depends on another's decision.
+  test.beforeEach(async ({ app }) => {
     claimId = await app.createClaim()
   })
 
