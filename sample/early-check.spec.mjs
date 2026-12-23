@@ -7,7 +7,8 @@ test('reject is saved and shown as Rejected', async ({ page, app }) => {
   const claimId = await app.createClaim()
   await page.goto(`/claims/${claimId}`)
   await page.getByRole('button', { name: 'Reject', exact: true }).click()
-  await page.waitForTimeout(250)
+  // Wait for the app to finish saving the decision, rather than guessing how long it takes.
+  await app.server.idle()
   await page.goto(`/claims/${claimId}`)
   const status = await page.getByRole('status').innerText()
   expect(status).toBe('Rejected')
