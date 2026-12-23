@@ -3,7 +3,7 @@
 import { summarizeTime } from '../crew/timeline.mjs'
 import { patrolKey } from '../crew/roles/common.mjs'
 import { restingLine } from './resting-line.mjs'
-import { shiftStatus } from './shift-state.mjs'
+import { shiftStatus, shiftTitle } from './shift-state.mjs'
 import { stageResult } from './stage-results.mjs'
 
 // The five agents in the order the crew runs them (crew/shift.mjs). The name is the role name in the log.
@@ -62,6 +62,8 @@ export function buildLiveView(entry, now = Date.now()) {
   const time = summarizeTime(state, now)
   return {
     id: state.id,
+    title: shiftTitle(state.config),
+    startedAt: state.createdAt ?? null,
     status,
     activity: activityLine({ status, patrol, log, state, now }),
     round: patrol ? { n: patrol.n, of: state.config.maxPatrols ?? null, finished: Boolean(patrol.endedAt) } : null,

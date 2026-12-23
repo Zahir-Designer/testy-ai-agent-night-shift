@@ -214,6 +214,9 @@ Tirion wrote the code, one task at a time. Each task is a file in [`prompts/`](p
 | [11](prompts/11-interface-data.md), [12](prompts/12-interface-screens.md), [13](prompts/13-interface-stories.md) | The data for the new interface, its shell and main screens, then the stories, guide, history, report and sharing |
 | [14](prompts/14-morning-report-page.md), [14b](prompts/14b-report-page-tidy.md) | The morning report page that people share, and its tidying |
 | [15](prompts/15-interface-last-fixes.md) | The last interface fixes: phone layout, aligned history rows, calmer notices and the tab icon |
+| [16](prompts/16-gate-fix.md) | The cause of four SonarQube issues that had turned the gate red |
+| [17](prompts/17-friendly-shift-name.md) | A friendly name at the top of a shift instead of a folder name |
+| [18](prompts/18-exact-changes-stay-exact.md) | The report shows code changes exactly, and still hides private folders |
 
 ### SonarQube issues found and fixed
 

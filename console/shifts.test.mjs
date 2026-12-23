@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createStore } from '../crew/store.mjs'
 import { buildMorningReport } from './morning.mjs'
 import { buildLiveView, parseLog } from './shift-view.mjs'
@@ -159,6 +160,22 @@ test('the morning report shows saved counts and code, and shows missing pieces a
     assert.match(report.summary.at(-1), /^Worked alone for 15 min/)
     store.writeJson('patrols/p001/fixer.json', { 'early-check': { status: 'needs-human', reason: 'Tirion is not configured.' } })
     assert.ok(buildMorningReport(readShift(site.runsDir, 'morning'), NOW).summary.includes('1 thing went wrong.'), 'a failure is in the summary')
+  } finally { await site.close() }
+})
+
+test('the shift page and its report are headed with the friendly name, and keep the folder name beside the start time', async () => {
+  const site = await startConsole()
+  try {
+    const entry = readShift(fileURLToPath(new URL('../runs', import.meta.url)), 'night-1')
+    assert.ok(entry, 'runs/night-1 is saved')
+    assert.equal(buildLiveView(entry, NOW).title, 'Sample app, long shift')
+    assert.equal(buildMorningReport(entry, NOW).title, 'Sample app, long shift')
+    assert.equal(buildLiveView(entry, NOW).startedAt, entry.state.createdAt)
+    savedShift(site.runsDir, 'shift-quick', { config: { durationMs: 900_000 } })
+    const detail = (await site.call('GET', '/api/shifts/shift-quick')).json()
+    assert.deepEqual([detail.live.title, detail.morning.title], ['Sample app, quick try', 'Sample app, quick try'])
+    const listed = (await site.call('GET', '/api/overview')).json().shifts.find(shift => shift.id === 'shift-quick')
+    assert.equal(listed.title, detail.live.title, 'the history list and the heading name a shift the same way')
   } finally { await site.close() }
 })
 

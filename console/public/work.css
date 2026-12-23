@@ -4,6 +4,8 @@
 .page h2 { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -.015em; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .stack-lg { display: flex; flex-direction: column; gap: 24px; }
+.started { display: block; font-size: 12px; line-height: 16px; color: var(--text3); margin-top: 4px; }
+.started code { font: 400 12px/16px var(--mono); letter-spacing: 0; }
 .lead { font-size: 16px; line-height: 24px; color: var(--text2); max-width: 46rem; }
 .muted { color: var(--text3); }
 .small { font-size: 13px; }

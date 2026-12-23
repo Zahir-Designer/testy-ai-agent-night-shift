@@ -12,7 +12,7 @@ function zoneOrDefault(timeZone) {
 export function createClock(timeZone) {
   const zone = zoneOrDefault(timeZone)
   const formatted = (iso, options, locale = 'en-GB') => {
-    const date = new Date(iso ?? NaN)
+    const date = new Date(iso ?? Number.NaN)
     return Number.isNaN(date.getTime()) ? null : new Intl.DateTimeFormat(locale, { timeZone: zone, ...options }).format(date)
   }
   return {

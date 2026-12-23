@@ -5,6 +5,7 @@ import { currentOverview } from './feed.js'
 import { SHIFT_STATUS, dateTime, duration, plainText, plural } from './format.js'
 import { poll } from './poll.js'
 import { createScope } from './scope.js'
+import { startedLine } from './shift-name.js'
 import { startButton } from './start-button.js'
 import { pill } from './state.js'
 
@@ -80,7 +81,8 @@ function draw(root, live, error, scope) {
   const [statusText, kind] = SHIFT_STATUS[live.status] ?? [live.status, '']
   setPage(root,
     h('div', { class: 'stack' },
-      h('div', { class: 'row-between' }, h('h1', null, `Shift ${live.id}`), pill(statusText, kind)),
+      h('div', { class: 'row-between' }, h('h1', null, live.title), pill(statusText, kind)),
+      h('p', null, startedLine(live)),
       h('p', { class: 'lead', role: 'status' }, plainText(live.activity)),
       h('div', { class: 'row' },
         stopControl(live, problem),

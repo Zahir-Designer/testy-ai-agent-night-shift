@@ -32,19 +32,20 @@ export function agentsCard(scope) {
 
   const say = text => rows.replaceChildren(h('p', { class: 'muted' }, text))
 
-  async function show(latest) {
+  function show(latest) {
     const key = latest ? [latest.id, latest.status, latest.roundsFinished, latest.workingMs].join('|') : ''
     if (key === shownKey) return
     shownKey = key
     if (!latest) return say('No shift has run yet, so there are no agents to show.')
     const mine = ++ticket
-    try {
-      const { live } = await api(`/api/shifts/${encodeURIComponent(latest.id)}`)
-      if (mine === ticket) rows.replaceChildren(...live.stages.map(agentRow))
-    } catch (error) {
-      shownKey = null
-      if (mine === ticket) say(`The agents could not be read: ${error.message}`)
-    }
+    api(`/api/shifts/${encodeURIComponent(latest.id)}`)
+      .then(({ live }) => {
+        if (mine === ticket) rows.replaceChildren(...live.stages.map(agentRow))
+      })
+      .catch(error => {
+        shownKey = null
+        if (mine === ticket) say(`The agents could not be read: ${error.message}`)
+      })
   }
   return { element, show }
 }

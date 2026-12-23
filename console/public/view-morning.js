@@ -9,6 +9,7 @@ import { poll } from './poll.js'
 import { detailsSection } from './report-details.js'
 import { findingCard } from './report-findings.js'
 import { shareReportButton } from './share-report.js'
+import { startedLine } from './shift-name.js'
 import { starLine, starLineWanted } from './star-line.js'
 
 function countStats(problems) {
@@ -27,7 +28,7 @@ function draw(root, report, error, share) {
   const shift = { id: report.id, answers: report.answers, onSaved: answers => { report.answers = answers } }
   const subtitle = report.summary.length > 0 ? report.summary.join(' ') : report.greeting
   setScreen(root,
-    hero('Morning report', subtitle, share),
+    hero(report.title, [subtitle, startedLine(report)], share),
     countStats(report.problems),
     band('pad',
       report.hasReport ? null : notice('info', h('strong', null, 'No report has been written yet'), h('p', null, 'The report is written after each finished round. This page updates by itself.')),

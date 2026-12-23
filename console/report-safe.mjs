@@ -22,10 +22,17 @@ const OUTSIDE_FOLDER = /(^|[\s("'=])\/[^\s"'<>)]+/g
 const HOME_FOLDER = /(^|[\s("'=])(?:~\/|\.\.\/|[A-Za-z]:\\)[^\s"'<>)]*/g
 const HIDDEN_FOLDER = 'a folder outside the project'
 
+// Plain string handling: a pattern for "slashes at the end" is slow on text that is full of slashes.
+function withoutTrailingSlashes(text) {
+  let end = text.length
+  while (end > 0 && text[end - 1] === '/') end -= 1
+  return text.slice(0, end)
+}
+
 // `projectRoot` is shown as a relative path or as "the project folder"; `hide` lists exact values (for example the ones
 // read from `.env`) that must never appear.
 export function createCleaner({ projectRoot = '', hide = [] } = {}) {
-  const root = String(projectRoot).replace(/\/+$/, '')
+  const root = withoutTrailingSlashes(String(projectRoot))
   const secrets = hide.filter(value => typeof value === 'string' && value.length >= 4)
   return value => {
     let text = plainText(String(value ?? ''))

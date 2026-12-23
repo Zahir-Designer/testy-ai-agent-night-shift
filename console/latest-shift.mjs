@@ -11,15 +11,38 @@ import { readShift, roundsFinished, shiftStatus, shiftTitle } from './shift-stat
 
 // Tirion prints one summary line when a call completes. The last such line is the one that counts.
 const COMPLETED_LINE = /^tirion: completed in /
-const COST_AND_TOKENS = /([\d,]+) input and [\d,]+ output tokens, \$(\d+)\.(\d{2})(?:,|$)/
+const INPUT_WORDS = ' input and '
+const OUTPUT_WORDS = ' output tokens, '
+const COUNT = /^[\d,]+$/
+const DOLLARS_AND_CENTS = /^\$(\d+)\.(\d{2})$/
 
 const toNumber = text => Number(text.replaceAll(',', ''))
+const isDigitOrComma = char => char === ',' || (char >= '0' && char <= '9')
+
+// The digits and commas that end `text`, found by walking back from its end, so long text is read once.
+function trailingCount(text) {
+  let start = text.length
+  while (start > 0 && isDigitOrComma(text[start - 1])) start -= 1
+  return text.slice(start)
+}
+
+// "<n> input and <n> output tokens, $<d>.<cc>" followed by a comma or the end of the line, read with plain string handling.
+function readCostLine(line) {
+  const inputAt = line.indexOf(INPUT_WORDS)
+  if (inputAt < 0) return null
+  const input = trailingCount(line.slice(0, inputAt))
+  const afterInput = line.slice(inputAt + INPUT_WORDS.length)
+  const outputAt = afterInput.indexOf(OUTPUT_WORDS)
+  if (!input || outputAt < 0 || !COUNT.test(afterInput.slice(0, outputAt))) return null
+  const cost = DOLLARS_AND_CENTS.exec(afterInput.slice(outputAt + OUTPUT_WORDS.length).split(',', 1)[0])
+  return cost ? { input, dollars: cost[1], cents: cost[2] } : null
+}
 
 // Whole cents, so adding calls up never drifts. `null` when the call has no such line or its cost is not plain dollars and cents.
 export function parseTirionCost(error) {
   const line = String(error ?? '').split('\n').map(text => text.trim()).findLast(text => COMPLETED_LINE.test(text))
-  const found = line ? COST_AND_TOKENS.exec(line) : null
-  return found ? { inputTokens: toNumber(found[1]), costCents: Number(found[2]) * 100 + Number(found[3]) } : null
+  const found = line ? readCostLine(line) : null
+  return found ? { inputTokens: toNumber(found.input), costCents: Number(found.dollars) * 100 + Number(found.cents) } : null
 }
 
 // One entry per Tirion call that counts against the limit; a call still running has no result yet.
