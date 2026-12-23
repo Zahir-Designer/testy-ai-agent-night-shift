@@ -1,0 +1,7 @@
+{
+  "id": "c0001-shared-claim",
+  "suspect": "shared-claim",
+  "patrol": 1,
+  "createdAt": "2026-12-23T12:33:45.054Z",
+  "file": "sample/shared-claim.spec.mjs"
+}

@@ -1,0 +1,43 @@
+/* The testing guide: the choice, the steps, the tools to connect once, and what a result means. */
+.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 24px; }
+.pick .choice { height: auto; white-space: normal; text-align: left; align-items: flex-start; gap: 12px; padding: 16px; background: none; border: 1px solid var(--line); }
+.pick .choice:hover { background: var(--fill); }
+.pick .choice[aria-pressed="true"] { border-color: var(--heat); background: var(--heatFill); }
+.pick .choice .i { margin-top: 2px; }
+.pick strong { font-weight: 500; display: block; }
+.pick small { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--text2); display: block; margin-top: 2px; }
+
+.need { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 32px; margin-top: 20px; color: var(--text2); }
+.need b { font-weight: 500; color: var(--text); }
+.steps { list-style: none; margin: 22px 0 0; padding: 0; }
+.steps > li { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 16px 0; border-top: 1px solid var(--line); align-items: start; }
+.steps .n { font: 400 13px/20px var(--mono); letter-spacing: 0; color: var(--heatText); }
+.steps strong { font-weight: 500; display: block; }
+.steps p { color: var(--text2); margin-top: 2px; }
+.eg { background: var(--fill); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 19px; color: var(--text2); overflow-wrap: anywhere; }
+.eg b { font-weight: 500; color: var(--text); display: block; }
+.eg .btn { height: 30px; padding: 5px 10px; font-size: 13px; margin-top: 8px; background: var(--card); border: 1px solid var(--line); }
+
+.setup { list-style: none; margin: 22px 0 0; padding: 0; }
+.setup > li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+.setup img { width: 40px; height: 40px; border-radius: 10px; background: #fff; }
+.setup strong { font-size: 16px; line-height: 24px; font-weight: 450; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.setup strong small { font-size: 13px; font-weight: 400; color: var(--text3); }
+.setup ol { margin: 6px 0 0; padding-left: 18px; color: var(--text2); }
+.setup ol li { padding: 2px 0; }
+.setup code { font: 400 12.5px/18px var(--mono); letter-spacing: 0; background: var(--fill); border-radius: 6px; padding: 2px 6px; overflow-wrap: anywhere; }
+.links { display: flex; flex-direction: column; gap: 8px; align-items: stretch; width: 178px; }
+.links a, .links button { font: 450 14px/20px var(--sans); color: var(--text); background: var(--fill); border: 0; border-radius: 10px; height: 36px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.links a:hover, .links button:hover { background: var(--fill2); }
+.links .i { width: 14px; height: 14px; }
+
+.wide .item { grid-template-columns: minmax(0, .7fr) minmax(0, 1.6fr) minmax(0, 1fr); }
+.wide .item .state { justify-self: start; }
+
+@media (max-width: 900px) {
+  .steps > li { grid-template-columns: 28px minmax(0, 1fr); }
+  .steps .eg { grid-column: 2; }
+  .setup > li { grid-template-columns: 40px minmax(0, 1fr); }
+  .links { grid-column: 2; margin-top: 8px; }
+  .wide .item { grid-template-columns: 1fr; }
+}

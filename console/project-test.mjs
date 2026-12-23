@@ -2,6 +2,7 @@
 // The original folder is never edited. Repairing a project's own tests is not part of this version: this only measures.
 import { access, mkdir, symlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import { takeSlot } from './busy.mjs'
 import { addWorktree, checkGitProject, committedFiles, removeWorktree } from './git-worktree.mjs'
 import { onlyFields } from './guard.mjs'
 import { newId } from './ids.mjs'
@@ -66,7 +67,7 @@ async function validProjectRequest(body) {
 export async function createProjectTest(ctx, body) {
   const { folder, repetitions, chosen } = await validProjectRequest(body)
   const id = newId('project')
-  const slot = ctx.work.begin('project', id)
+  const slot = takeSlot(ctx, 'project', id)
   try {
     const job = { id, kind: 'project', status: 'running', createdAt: new Date().toISOString(), startedAt: new Date().toISOString(), folder, file: chosen.file, tests: chosen.tests, repetitions, runs: [] }
     ctx.jobs.save(job)

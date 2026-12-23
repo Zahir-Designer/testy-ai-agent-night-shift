@@ -14,6 +14,9 @@ export function parseRepetitions(value) {
 
 const isError = run => run.status === 'error'
 
+// Runs that finished with a verdict: an error means the run itself could not be measured.
+export const completedRuns = runs => runs.filter(run => !isError(run))
+
 const passedCount = test => (test.status === 'passed' ? 1 : 0)
 
 function testRows(completed) {
@@ -41,7 +44,7 @@ export const VERDICT_TITLES = {
 
 // `runs` are the saved runs, each `{ status: 'passed' | 'failed' | 'error', tests: [{ test, status }] }`.
 export function summarizeRuns(runs) {
-  const completed = runs.filter(run => !isError(run))
+  const completed = completedRuns(runs)
   const failedRuns = completed.filter(run => run.status === 'failed').length
   const counts = { runs: runs.length, completed: completed.length, failedRuns, errors: runs.length - completed.length }
   const verdict = runs.length === 0 ? 'inconclusive' : verdictOf(counts)

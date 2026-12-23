@@ -1,5 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { request } from 'node:http'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { startConsole } from './test-support/harness.mjs'
 
 test('pages come with strict headers, and unknown or escaping paths are refused', async () => {
@@ -9,7 +13,7 @@ test('pages come with strict headers, and unknown or escaping paths are refused'
     assert.equal(page.status, 200)
     assert.match(page.headers['content-security-policy'], /default-src 'self'/)
     assert.equal(page.headers['cache-control'], 'no-store')
-    assert.match(page.text, /<main/)
+    assert.match(page.text, /<div id="app"/)
     for (const path of ['/%2e%2e/server.mjs', '/..%2fserver.mjs', '/nothing.js', '/style.css/../../server.mjs', '/api/unknown']) {
       assert.equal((await site.call('GET', path)).status, 404, path)
     }
@@ -125,4 +129,82 @@ test('setup reports what the crew check says, and nothing else', async () => {
   try {
     assert.deepEqual((await site.call('GET', '/api/setup')).json(), { checks })
   } finally { await site.close() }
+})
+
+// The harness client turns a body into text, which would damage bytes, so bytes are read here.
+function getBytes(port, path) {
+  return new Promise((resolve, reject) => {
+    const call = request({ host: '127.0.0.1', port, path, headers: { host: `127.0.0.1:${port}` } }, response => {
+      const chunks = []
+      response.on('data', chunk => chunks.push(chunk))
+      response.on('end', () => resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) }))
+    })
+    call.on('error', reject)
+    call.end()
+  })
+}
+
+const FONT = Buffer.from([0x77, 0x4f, 0x46, 0x32, 0xff, 0x00, 0x80, 0xc3, 0x28])
+const PICTURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xfe, 0xff])
+const SECURITY_HEADERS = ['cache-control', 'x-content-type-options', 'referrer-policy', 'content-security-policy']
+
+async function publicFolder() {
+  const dir = await mkdtemp(join(tmpdir(), 'testy-public-'))
+  await mkdir(join(dir, 'fonts'), { recursive: true })
+  await mkdir(join(dir, 'looks-like-a-file.png'), { recursive: true })
+  await writeFile(join(dir, 'index.html'), '<main>home</main>')
+  await writeFile(join(dir, 'app.js'), 'export const x = 1\n')
+  await writeFile(join(dir, 'fonts', 'body-regular.woff2'), FONT)
+  await writeFile(join(dir, 'logo.png'), PICTURE)
+  await writeFile(join(dir, 'icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+  await writeFile(join(dir, 'sunrise.json'), '{"v":1,"layers":[]}')
+  await writeFile(join(dir, 'font.woff'), FONT)
+  return dir
+}
+
+test('woff2, svg, png and json come from public as bytes, with their own type and the same headers as a page', async () => {
+  const publicDir = await publicFolder()
+  const site = await startConsole({ publicDir })
+  try {
+    const page = await getBytes(site.port, '/')
+    const expected = {
+      '/fonts/body-regular.woff2': ['font/woff2', FONT],
+      '/logo.png': ['image/png', PICTURE],
+      '/icon.svg': ['image/svg+xml; charset=utf-8', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')],
+      '/sunrise.json': ['application/json; charset=utf-8', Buffer.from('{"v":1,"layers":[]}')],
+      '/app.js': ['text/javascript; charset=utf-8', Buffer.from('export const x = 1\n')]
+    }
+    assert.equal(page.headers['content-type'], 'text/html; charset=utf-8')
+    for (const [path, [type, bytes]] of Object.entries(expected)) {
+      const answer = await getBytes(site.port, path)
+      assert.equal(answer.status, 200, path)
+      assert.equal(answer.headers['content-type'], type, path)
+      assert.deepEqual(answer.body, bytes, path)
+      for (const name of SECURITY_HEADERS) assert.equal(answer.headers[name], page.headers[name], `${path} ${name}`)
+    }
+    assert.equal(page.headers['cache-control'], 'no-store')
+    assert.match(page.headers['content-security-policy'], /^default-src 'self'; script-src 'self'/)
+  } finally {
+    await site.close()
+    await rm(publicDir, { recursive: true, force: true })
+  }
+})
+
+test('the path rule is as strict for the new types as for the old ones', async () => {
+  const publicDir = await publicFolder()
+  const site = await startConsole({ publicDir })
+  try {
+    const paths = [
+      '/fonts/Body-Regular.woff2', '/logo.PNG', '/font.woff', '/logo.png/', '/logo.png.png', '/.png', '/%2e%2e%2flogo.png', '/fonts/..%2flogo.png',
+      '/fonts%2fbody-regular.woff2', '/logo.png%00', '/missing.png', '/looks-like-a-file.png', '/fonts/body_regular.woff2', '/logo.gif', '/logo.jsonx'
+    ]
+    for (const path of paths) {
+      const answer = await getBytes(site.port, path)
+      assert.ok([404, 403].includes(answer.status), `${path} gave ${answer.status}`)
+      assert.notEqual(answer.status, 200, path)
+    }
+  } finally {
+    await site.close()
+    await rm(publicDir, { recursive: true, force: true })
+  }
 })

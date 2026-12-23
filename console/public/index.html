@@ -3,28 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <title>TESTY: repairs flaky browser tests</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/tab-icon.svg">
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/parts.css">
+  <link rel="stylesheet" href="/forms.css">
+  <link rel="stylesheet" href="/work.css">
+  <link rel="stylesheet" href="/story.css">
+  <link rel="stylesheet" href="/guide.css">
+  <link rel="stylesheet" href="/results.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to the content</a>
-  <header class="top">
-    <div class="top-inner">
-      <a class="brand" href="#/" aria-label="TESTY, back to the start">TESTY</a>
-      <nav aria-label="Main">
-        <a href="#/" data-nav="start">Start</a>
-        <a href="#/setup" data-nav="setup">Setup</a>
-        <a href="#/" id="latest-report" data-nav="latest" hidden>Latest report</a>
-      </nav>
-    </div>
-  </header>
-  <main id="main" tabindex="-1">
-    <p class="page">Loading TESTY…</p>
-  </main>
-  <footer class="foot">
-    <p>TESTY runs on this computer only. It never merges anything: a person decides.</p>
-  </footer>
+  <div id="app"><p class="booting">Loading TESTY…</p></div>
+  <noscript><p class="booting">TESTY needs JavaScript to draw its screens.</p></noscript>
 </body>
 </html>

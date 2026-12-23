@@ -1,0 +1,11 @@
+{
+  "status": "succeeded",
+  "exitCode": 0,
+  "durationMs": 12400,
+  "timedOut": false,
+  "summary": "ause was that both tests shared one claim, created once in `beforeAll`. When \"approve\" ran first, \"reject\" opened claim #1 already showing Approved and its click on Reject timed out.\n\nI replaced `beforeAll` with `beforeEach`, so each test now creates its own pending claim. Both tests keep their names and their expected results (`Approved` and `Rejected`), and I added no retries or pauses.\n\nI didn't check the \"still fails on a broken app\" rule. It should hold: the reject test now always starts from a pending claim, so against the `broken-reject` app variant its `Rejected` assertion should fail.",
+  "error": "work/c0001-shared-claim/patched/sample/tests/shared-claim.spec.mjs, failed: path does not exist or is inaccessible: runs/restart-test/work/c0001-shared-claim/patched/sample/tests/shared-claim.spec.mjs (did you mean: sample/shared-claim.spec.mjs?)\ntool: read_slice\ntool: apply_patch, runs/restart-test/work/c0001-shared-claim/patched/sample/shared-claim.spec.mjs\ntirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session\ntirion: completed in 11s, 4 tool calls, 1 failed, 2 files, claude-sonnet-5-5, 95,485 input and 996 output tokens, $0.07, session sess_5d40ab9539dbbd38",
+  "session": null,
+  "reconnects": 0,
+  "finishedAt": "2026-12-23T12:33:45.026Z"
+}

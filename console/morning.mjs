@@ -12,8 +12,9 @@ import { measuresOf } from '../crew/report-measures.mjs'
 import { latestPatch, patrolKey } from '../crew/roles/common.mjs'
 import { SUSPECTS } from '../crew/suspects.mjs'
 import { summarizeTime } from '../crew/timeline.mjs'
+import { readAnswers } from './answers.mjs'
 import { summarize } from './morning-summary.mjs'
-import { shiftStatus } from './shifts.mjs'
+import { shiftStatus } from './shift-state.mjs'
 import { bulletItems, generalNeeds, needsByFile, sectionsOf } from './report-sections.mjs'
 
 const SAMPLE_NOTE = 'The sample tests contain faults that were placed there on purpose, so that TESTY has something real to find.'
@@ -130,6 +131,7 @@ export function buildMorningReport(entry, now = Date.now()) {
   return {
     id: state.id,
     hasReport: store.has('morning-report.md'),
+    answers: readAnswers(store),
     roundsFinished: state.patrols.filter(patrol => patrol.endedAt).length,
     greeting,
     summary,

@@ -1,5 +1,7 @@
 # TESTY AI agent - Night Shift
 
+[Get started](#get-started) · [Star TESTY on GitHub](https://github.com/Zahir-Designer/testy-ai-agent-night-shift)
+
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=Zahir-Designer_testy-ai-agent-night-shift&metric=alert_status)](https://sonarcloud.io/project/overview?id=Zahir-Designer_testy-ai-agent-night-shift)
 
 **TESTY repairs flaky browser tests overnight, and proves each repair works.**
@@ -18,23 +20,31 @@ If the app is at fault, TESTY says so and leaves the test alone. If it is not su
 
 **How the tools work together:** [Tirion](https://github.com/tirioncode/tirion) built this project and writes every repair. [Omega](https://github.com/future-agi/omega) runs the five agents and saves their progress, so a stopped shift continues where it was. SonarQube Cloud checks this code and every repair.
 
-## Set it up
+## Get started
 
-You need macOS or Linux, Node.js 22.18 or later, and Google Chrome.
+**You need** macOS or Linux, Node.js 22.18 or later, and Google Chrome.
+
+1. Get TESTY: `git clone https://github.com/Zahir-Designer/testy-ai-agent-night-shift.git`
+2. Go into the folder: `cd testy-ai-agent-night-shift`
+3. Install what it uses: `npm ci`
+4. Start the console: `npm start`
+
+**Then open** [http://127.0.0.1:4180/](http://127.0.0.1:4180/) in your browser. For a first look, nothing else is needed: the Overview, the guide, the history and the sample app screens all open. Tirion and SonarQube can be connected later, when you want TESTY to write and check repairs (see below).
+
+### Connect Tirion and SonarQube later
 
 1. Install Tirion, open it once and connect a model: `curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh`
-2. Get TESTY: `git clone https://github.com/Zahir-Designer/testy-ai-agent-night-shift.git`, then `npm ci` inside the folder.
-3. Copy `.env.example` to `.env` and fill in:
+2. Copy `.env.example` to `.env` and fill in:
    - `TESTY_TIRION_BIN`: the full path that `which tirion` prints.
    - `TESTY_TIRION_PASS_ENV=USER`, if Tirion uses your Claude Code sign-in.
    - `SONAR_PROJECT_KEY=Zahir-Designer_testy-ai-agent-night-shift`. This project is public, so no token is needed.
-4. Run `npm run check`. It says what is ready, and names the one step to take for anything that is not.
+3. Run `npm run check`. It says what is ready, and names the one step to take for anything that is not.
 
 Then follow [Try it in four commands](#try-it-in-four-commands-a-judges-path), or open the console below. The rules TESTY follows are in [TESTY_RULES.md](TESTY_RULES.md). If code or a prompt conflicts with that file, the file wins.
 
 ## Open the local console
 
-After the setup above, run:
+Once you have followed Get started, run:
 
 ```sh
 npm start
@@ -42,15 +52,26 @@ npm start
 
 `npm start` reads the settings file `.env` the same way `npm run shift` and `npm run check` do, so Setup and the shifts started from the console see the same tools.
 
-Open [TESTY in your browser](http://127.0.0.1:4180/). If you type `localhost:4180`, the page is sent on to `127.0.0.1:4180`; the console answers no other host name, and its API is not reachable through `localhost`. If port 4180 is already in use, `npm start` stops with one sentence that says so. Choose another port with `TESTY_PORT` (a whole number from 1024 to 65535), for example `TESTY_PORT=4181 npm start`; the `Host` and `Origin` protections then follow that port, and so do the addresses above. The console is a small web page that runs only on this computer. It has three ways to begin and four screens:
+Open [TESTY in your browser](http://127.0.0.1:4180/). If you type `localhost:4180`, the page is sent on to `127.0.0.1:4180`; the console answers no other host name, and its API is not reachable through `localhost`. If port 4180 is already in use, `npm start` stops with one sentence that says so. Choose another port with `TESTY_PORT` (a whole number from 1024 to 65535), for example `TESTY_PORT=4181 npm start`; the `Host` and `Origin` protections then follow that port, and so do the addresses above. The console is a small web page that runs only on this computer. Its menu has these screens, and every older address (`#/setup`, `#/shift/<id>`, `#/job/<id>`) still works:
+
+- **Overview** shows the facts of the newest shift, the connected tools and the five agents. It starts nothing.
+- **Why TESTY** tells the story in three parts, with the three facts of the newest shift (left out when no shift has run). **Testing guide** says, for each thing you may have (a website link, a project folder, nothing at all), the steps to follow, how to connect your tools once, and what a result means. Its words are in `guide-words.js`.
+- **History** lists every shift and test, newest first, with a search by name and filters for the type and for the last 7 or 30 days. It says plainly how many are shown (for example `6 of 11 shown`), and each row opens its result.
 
 - **Try the sample app** starts a night shift on the bundled expense app, either a *Quick try* (one round, about 15 minutes at most) or the *Overnight shift* (6.5 hours). A shift starts only after you click Start. The console never turns publishing on: to open draft pull requests, start the shift in the terminal with `--publish`.
 - **Test a website** asks for the address, what to do in plain words, and what should appear when it works. An address alone cannot say what "correct" means, so you must say it. Tirion writes a Playwright test, and it must check every separate thing you expect, each with its own `expect` and a comment before it that quotes your words, in the form `// Checks: "..."`. TESTY refuses a test where such a comment is missing, quotes words you did not write, or is not followed by an `expect`; Tirion gets one automatic second attempt that names the problem, and then TESTY stops with a clear message. The console shows the test, with your expected result beside a plain list of what it checks and the question "Does this cover everything you expect?". TESTY cannot judge that by itself: you decide. Nothing runs until you have read it and clicked Run, which repeats it 3 to 20 times with a pause between runs and reports *steady pass*, *steady failure*, *flaky* or *not sure*, always with the counts. You must confirm that you may test the site. Only `http` and `https` addresses are accepted, the browser is held to the one site you named, and passwords are refused, never stored. Tirion is an AI model: it receives the address and the words you write.
 - **Test my project** takes the full path of a local Git folder that holds Playwright tests, lists them, and repeats the one you pick. A file is listed as a Playwright test only when a real `import` statement in it leads to `@playwright/test`, directly or through relative imports inside the folder (a helper such as `./support/app.mjs` counts; the chain is followed a few steps deep, never in a loop and never outside the folder). A mention of `@playwright/test` in a string or a comment does not count, and files that import `node:test` are not listed. Only files that are in the last commit are listed, because the run uses a copy of that commit (a file Git ignores, or that was never committed, is not in the copy). **This runs your project's own code on this computer.** The original folder is never edited: the run happens in an isolated Git worktree (a copy of the last commit) that is removed afterwards. Git keeps a short record of that copy inside your `.git` folder while it exists. Install the project's dependencies first (`npm install` in that folder). This version measures how steady a project test is; it does not repair a project's tests.
 - **Live shift** shows the five agents (Investigator, Fixer, Verifier, Publisher, Gatekeeper) as stages, what each stage found in plain words, what is happening now, how long the shift has worked unattended, and the readable log. While the shift rests between rounds it says when the next one starts, in your local time (for example *Resting. Round 2 starts at about 11:25.*), never a count of seconds. The log hides the workflow engine's own lines by default; *Show technical lines* brings them back. The screens say *round* everywhere. A shift whose process was cut off is shown as *cut off*, with a Resume button.
-- **Latest report**, in the top navigation, opens the newest shift: its morning report when it is not running, its live screen while it runs. It is hidden until a shift exists.
-- **Morning report** opens with one short friendly line chosen by fixed rules from the shift's real results (a clean shift, a shift that was cut off or stopped, a real app bug, things that went wrong), then a short summary counted from the saved results (for example: *2 tests repaired and proved. 1 app bug needs you. SonarQube passed. Worked alone for 10 min 00 s.*; interruptions and failures are added when there were any), then *What needs you*, where *Review the code change* links to the change on the page. For each test it shows the file and line, what happened with real counts, why, the code before and after, the broken-app proof, the clean run chance before and after, the SonarQube result and the pull request link. Failures and inconclusive results are shown as plainly as successes. It reads the crew's own `runs/<shift>/` files and shows a missing piece as missing.
-- **Setup** runs the same check as `npm run check` for Node, Chrome, Tirion, GitHub and SonarQube: each is ready, or shows the exact step needed. No secret is shown. For Tirion this includes one tiny real call (see "Tirion's model sign-in" below). The answer is remembered for 10 minutes, so refreshing the page does not repeat the call; **Check again** asks again at once.
+- **Running now** opens the work in progress. TESTY does one job at a time, and a shift started from the terminal counts as busy too: every start button then shows the wait and opens the running work.
+- **Report** (`#/report`) opens the newest shift's morning report; `#/shift/<id>/report` opens a given one.
+- **Morning report** opens with one short friendly line chosen by fixed rules from the shift's real results (a clean shift, a shift that was cut off or stopped, a real app bug, things that went wrong), then a short summary counted from the saved results (for example: *2 tests repaired and proved. 1 app bug needs you. SonarQube passed. Worked alone for 10 min 00 s.*; interruptions and failures are added when there were any), then *What needs you*, where *Review the code change* links to the change on the page. For each test it shows the file and line, what happened with real counts, why, the code before and after, the broken-app proof, the clean run chance before and after, the SonarQube result and the pull request link. Failures and inconclusive results are shown as plainly as successes. It reads the crew's own `runs/<shift>/` files and shows a missing piece as missing. The page opens with the summary, the counts, and for each problem the bars before and after the repair and the proof. Everything else (the counts, the failing order, the code before and after, SonarQube, the pull request, what went wrong) is under **Show the details**. **Correct**, **False alarm** and **Look later** are saved with the shift and are the person's opinion: they change no count and no verdict. At the end of a finished report, and of a finished website or project result, one line asks for a star on GitHub. It is never a pop-up and never comes before a result exists.
+- **Setup** (the *Connected tools* on the Overview, also at `#/setup`) runs the same check as `npm run check` for Node, Chrome, Tirion, GitHub and SonarQube: each is ready, or shows the exact step needed. No secret is shown. For Tirion this includes one tiny real call (see "Tirion's model sign-in" below). The answer is remembered for 10 minutes, so refreshing the page does not repeat the call; **Check again** asks again at once.
+
+**Sharing.** The report and the history have a **Share** button. You can copy a short summary, open, save or print the designed report page (`GET /api/shifts/<id>/report.html`; adding `?answers=1` includes your answers, which you can leave out), and for the history save one HTML file or a spreadsheet (CSV). TESTY sends nothing by itself: you choose who gets it. Shared files show the project folder's name and the site's name only, never folder paths or web addresses with their query. Every value in the HTML file is escaped, and every value in the CSV is quoted, with a `'` in front of one that starts with `=`, `+`, `-` or `@`.
+
+**Themes.** The page follows the light or dark setting of your computer until you choose one with the theme button; TESTY then remembers your choice.
+
+**Licences of what is bundled.** The fonts Inter and Geist Mono are under the SIL Open Font License (OFL), and the Phosphor icons are under the MIT licence. Their licence texts are in `console/public/fonts/` and `console/public/icons/`.
 
 The sample tests contain faults that were placed there on purpose, and the screens say so. The console keeps the loopback, `Host`, `Origin` and JSON content-type protections on every write, and does one job at a time.
 
@@ -176,4 +197,44 @@ Every finished step and every finished Tirion repair is a file written atomicall
 
 Tirion is the main coding tool for this project. Codex and Claude Code helped with planning, review and testing.
 
-Tirion built the local investigation and console. Codex assisted with planning, the sample fixture, integration, documentation and verification. Claude Code assisted with planning, task briefs, review and testing. The night crew in `crew/` asks Tirion for a test-only repair and verifies the patch, including against a deliberately broken app. The draft pull request step is built and tested only against a fake `gh`, a fake SonarQube and a local bare repository: it has not yet been run against real GitHub. A passing SonarQube quality gate on `main` and a qualifying six-hour run are not done yet. Patches and advice are for developer review; TESTY never merges.
+### How Tirion built TESTY
+
+Tirion wrote the code, one task at a time. Each task is a file in [`prompts/`](prompts), and the commit that delivered it says "Built with Tirion".
+
+| Task | What it delivered |
+|---|---|
+| [Console build prompt](TIRION_PROMPT.md) | The local investigation and the first console |
+| [2](prompts/02-night-crew.md), [2b](prompts/02b-crew-fixes.md) | The night crew of five agents on Omega, the sample suite, and the live fixes that matched it to the rule book |
+| [2c](prompts/02c-research-and-code-quality.md) | The first SonarQube findings fixed, and the research-based measurements (failure frequency, clean run chance, 20 proof runs) |
+| [3](prompts/03-pull-request-step.md) | The draft pull request step, Tirion reconnection and the readiness check |
+| [4](prompts/04-interface.md), [5](prompts/05-polish.md) | The first interface, then SonarQube reliability fixes and words that match the counts |
+| [6](prompts/06-redirect-fix.md), [7](prompts/07-website-test-goal.md) | The safe `localhost` redirect, and a website test that must check what the person asked for |
+| [8](prompts/08-sign-in-check.md), [9](prompts/09-real-try-fixes.md) | An expired Tirion sign-in noticed early, and the faults found by using TESTY for real |
+| [10](prompts/10-gate-fix.md) | The two SonarQube issues that failed `main`, fixed at their cause |
+| [11](prompts/11-interface-data.md), [12](prompts/12-interface-screens.md), [13](prompts/13-interface-stories.md) | The data for the new interface, its shell and main screens, then the stories, guide, history, report and sharing |
+| [14](prompts/14-morning-report-page.md), [14b](prompts/14b-report-page-tidy.md) | The morning report page that people share, and its tidying |
+| [15](prompts/15-interface-last-fixes.md) | The last interface fixes: phone layout, aligned history rows, calmer notices and the tab icon |
+
+### SonarQube issues found and fixed
+
+SonarQube Cloud checks this code and every repair. It found real issues, and each one was fixed at its cause, never suppressed:
+
+- Security findings (trusted program lookup, checked test paths, linear text handling): [`12ec565`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/12ec565).
+- Reliability issues (honest polling errors, linear log parsing): [`51a69d7`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/51a69d7).
+- `S7773` (use `Number.NaN`) and `S9383` (a promise that was neither awaited nor given a rejection handler): [`257c246`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/257c246), from [task 10](prompts/10-gate-fix.md).
+
+The badge at the top of this page shows the quality gate as it is now.
+
+### The long run
+
+TESTY worked alone for **6 hours 30 minutes in one session, 22 rounds, with no stop and no question for anyone**, started with `npm run shift -- --id night-1 --publish`. It ran on commit [`e283f3b`](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/commit/e283f3b); small improvements were made afterwards, so today's code is not exactly the code of that shift. The shift's own files are in [`runs/night-1/`](runs/night-1): the [log](runs/night-1/night-shift.log), the [morning report](runs/night-1/morning-report.md), the two [repairs Tirion wrote](runs/night-1/patches) and a [short note](runs/night-1/README.md). The two draft pull requests it holds, [#1](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/1) and [#2](https://github.com/Zahir-Designer/testy-ai-agent-night-shift/pull/2), were opened on real GitHub, and the one app bug it found was reported and its test left alone.
+
+### The pull-the-plug test
+
+A shift was killed with `kill -9` while the Verifier was checking a repair, and then resumed. It reused both finished agents and 11 finished proof runs, did not call Tirion again, and finished the job. The terminal output, the log and the report are in [`runs/restart-test/`](runs/restart-test).
+
+### The other AI tools used
+
+Tirion is the main coding tool for this project, and Omega runs the agents. Codex assisted with planning, the sample fixture, integration, documentation and verification. Claude Code assisted with planning, task briefs, review and testing.
+
+Patches and advice are for developer review; TESTY never merges.

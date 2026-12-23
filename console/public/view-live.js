@@ -1,10 +1,14 @@
 // The live shift: five agents as stages, what is happening now, how long it has worked unattended, and the log.
 import { api } from './api.js'
-import { h, notice, pill, setPage, showLoadError } from './dom.js'
+import { h, notice, setPage, showLoadError } from './dom.js'
+import { currentOverview } from './feed.js'
 import { SHIFT_STATUS, dateTime, duration, plainText, plural } from './format.js'
 import { poll } from './poll.js'
+import { createScope } from './scope.js'
+import { startButton } from './start-button.js'
+import { pill } from './state.js'
 
-const STAGE_STATE = { done: ['Done', 'good'], working: ['Working now', 'live'], waiting: ['Waiting', ''] }
+const STAGE_STATE = { done: ['Done', 'good'], working: ['Working now', 'live'], waiting: ['Waiting', 'idle'] }
 
 function stageCard(stage, index) {
   const [text, kind] = STAGE_STATE[stage.state]
@@ -58,18 +62,29 @@ async function act(path, body, problem) {
   }
 }
 
-function draw(root, live, error) {
+// Only work this console started can be stopped from here. A shift started in the terminal is stopped there.
+function stopControl(live, problem) {
+  if (live.status !== 'running') return null
+  if (currentOverview()?.busy?.canStop === false) return notice('info', h('strong', null, 'Started in the terminal'), h('p', null, 'Stop this shift in the terminal where it runs.'))
+  return h('button', { class: 'btn danger', type: 'button', id: 'stop', onclick: () => act('/api/stop', {}, problem) }, 'Stop the shift')
+}
+
+function resumeControl(live, problem, scope) {
+  if (!['interrupted', 'stopped'].includes(live.status)) return null
+  return startButton(scope, { label: 'Resume the shift', id: 'resume', onStart: () => act('/api/shifts', { resumeId: live.id, confirmed: true }, problem) })
+}
+
+function draw(root, live, error, scope) {
   if (error) return showLoadError(root, error)
   const problem = h('div', { id: 'problem' })
   const [statusText, kind] = SHIFT_STATUS[live.status] ?? [live.status, '']
-  const resumable = ['interrupted', 'stopped'].includes(live.status)
   setPage(root,
     h('div', { class: 'stack' },
       h('div', { class: 'row-between' }, h('h1', null, `Shift ${live.id}`), pill(statusText, kind)),
       h('p', { class: 'lead', role: 'status' }, plainText(live.activity)),
       h('div', { class: 'row' },
-        live.status === 'running' ? h('button', { class: 'btn danger', type: 'button', id: 'stop', onclick: () => act('/api/stop', {}, problem) }, 'Stop the shift') : null,
-        resumable ? h('button', { class: 'btn', type: 'button', id: 'resume', onclick: () => act('/api/shifts', { resumeId: live.id, confirmed: true }, problem) }, 'Resume the shift') : null,
+        stopControl(live, problem),
+        resumeControl(live, problem, scope),
         h('a', { class: 'btn secondary', href: `#/shift/${live.id}/report` }, 'Open the morning report')),
       problem),
     h('ol', { class: 'stages', 'aria-label': 'The five agents' }, live.stages.map(stageCard)),
@@ -79,9 +94,17 @@ function draw(root, live, error) {
 }
 
 export function liveView(root, [id]) {
-  return poll({
+  const scope = createScope()
+  const stopPolling = poll({
     load: async () => (await api(`/api/shifts/${id}`)).live,
-    render: (data, error) => draw(root, data, error),
+    render: (data, error) => {
+      scope.clear()
+      draw(root, data, error, scope)
+    },
     keepGoing: live => live?.status === 'running'
   })
+  return () => {
+    stopPolling()
+    scope.clear()
+  }
 }

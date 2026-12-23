@@ -1,0 +1,16 @@
+{
+  "shared-claim": {
+    "status": "patched",
+    "patchId": "c0001-shared-claim"
+  },
+  "early-check": {
+    "status": "not-repaired",
+    "cause": "inconclusive",
+    "reason": "Collect more evidence before changing anything."
+  },
+  "app-bug": {
+    "status": "not-repaired",
+    "cause": "app-bug",
+    "reason": "The test is right and the app is wrong. Fix the app; do not edit the test."
+  }
+}

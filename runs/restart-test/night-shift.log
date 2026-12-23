@@ -1,0 +1,60 @@
+2026-12-23T12:32:33.538Z [Shift       ] Session 1 started
+2026-12-23T12:32:33.553Z [Shift       ] Patrol 1 started
+2026-12-23T12:32:33.556Z [Shift       ] Omega workflow.step.started · investigator
+2026-12-23T12:32:35.209Z [Investigator] shared-claim alone "approve moves a pending claim to Approved" seed 1: 1/1 passed
+2026-12-23T12:32:36.025Z [Investigator] shared-claim alone "reject moves a pending claim to Rejected" seed 1: 1/1 passed
+2026-12-23T12:32:39.922Z [Investigator] shared-claim together seed 1: 1/2 passed
+2026-12-23T12:32:40.733Z [Investigator] shared-claim alone "approve moves a pending claim to Approved" seed 2: 1/1 passed
+2026-12-23T12:32:41.548Z [Investigator] shared-claim alone "reject moves a pending claim to Rejected" seed 2: 1/1 passed
+2026-12-23T12:32:45.469Z [Investigator] shared-claim together seed 2: 1/2 passed
+2026-12-23T12:32:46.490Z [Investigator] shared-claim alone "approve moves a pending claim to Approved" seed 3: 1/1 passed
+2026-12-23T12:32:47.335Z [Investigator] shared-claim alone "reject moves a pending claim to Rejected" seed 3: 1/1 passed
+2026-12-23T12:32:51.268Z [Investigator] shared-claim together seed 3: 1/2 passed
+2026-12-23T12:32:51.275Z [Investigator] shared-claim: shared-data. Every test passed alone. Together, "reject moves a pending claim to Rejected" opened claim #1 after "approve moves a pending claim to Approved" had already approved it (it showed Approved).
+2026-12-23T12:32:52.352Z [Investigator] early-check alone "reject is saved and shown as Rejected" seed 1: 1/1 passed
+2026-12-23T12:32:53.441Z [Investigator] early-check alone "reject is saved and shown as Rejected" seed 2: 1/1 passed
+2026-12-23T12:32:54.555Z [Investigator] early-check alone "reject is saved and shown as Rejected" seed 3: 1/1 passed
+2026-12-23T12:32:54.561Z [Investigator] early-check: inconclusive. No failure was observed in any attempt, so there is nothing to explain yet.
+2026-12-23T12:32:55.374Z [Investigator] app-bug alone "approve works on a fresh claim" seed 1: 1/1 passed
+2026-12-23T12:33:01.198Z [Investigator] app-bug alone "reject works on a fresh claim" seed 1: 0/1 passed
+2026-12-23T12:33:07.231Z [Investigator] app-bug together seed 1: 1/2 passed
+2026-12-23T12:33:08.046Z [Investigator] app-bug alone "approve works on a fresh claim" seed 2: 1/1 passed
+2026-12-23T12:33:13.867Z [Investigator] app-bug alone "reject works on a fresh claim" seed 2: 0/1 passed
+2026-12-23T12:33:19.856Z [Investigator] app-bug together seed 2: 1/2 passed
+2026-12-23T12:33:20.708Z [Investigator] app-bug alone "approve works on a fresh claim" seed 3: 1/1 passed
+2026-12-23T12:33:26.570Z [Investigator] app-bug alone "reject works on a fresh claim" seed 3: 0/1 passed
+2026-12-23T12:33:32.549Z [Investigator] app-bug together seed 3: 1/2 passed
+2026-12-23T12:33:32.557Z [Investigator] app-bug: app-bug. reject works on a fresh claim failed in every attempt on a fresh claim, and the app logged the decision without changing the claim.
+2026-12-23T12:33:32.566Z [Shift       ] Omega workflow.step.finished · investigator
+2026-12-23T12:33:32.575Z [Shift       ] Omega workflow.step.started · fixer
+2026-12-23T12:33:32.587Z [Fixer       ] Handing shared-claim.spec.mjs to Tirion (call c0001-shared-claim, limit 900s)
+2026-12-23T12:33:45.060Z [Fixer       ] Tirion proposed patch c0001-shared-claim
+2026-12-23T12:33:45.082Z [Shift       ] Omega workflow.step.finished · fixer
+2026-12-23T12:33:45.087Z [Shift       ] Omega workflow.step.started · verifier
+2026-12-23T12:34:18.084Z [Shift       ] Session 2 started after an earlier session that was interrupted at 2026-12-23T12:33:53.555Z
+2026-12-23T12:34:18.091Z [Shift       ] Patrol 1 resumed from its saved checkpoint
+2026-12-23T12:34:18.095Z [Shift       ] Omega workflow.step.started · verifier
+2026-12-23T12:34:18.097Z [Shift       ] Resumed: reused 2 finished roles (p001/investigator, p001/fixer); continuing with step p001/verifier/shared-claim
+2026-12-23T12:34:18.111Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-1 reused, not repeated
+2026-12-23T12:34:18.111Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-2 reused, not repeated
+2026-12-23T12:34:18.111Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-3 reused, not repeated
+2026-12-23T12:34:18.112Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-4 reused, not repeated
+2026-12-23T12:34:18.112Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-5 reused, not repeated
+2026-12-23T12:34:18.112Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-6 reused, not repeated
+2026-12-23T12:34:18.112Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-7 reused, not repeated
+2026-12-23T12:34:18.112Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-8 reused, not repeated
+2026-12-23T12:34:18.112Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-9 reused, not repeated
+2026-12-23T12:34:18.112Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-10 reused, not repeated
+2026-12-23T12:34:18.112Z [Shift       ] Finished step p001/verifier/c0001-shared-claim/fixed-11 reused, not repeated
+2026-12-23T12:34:45.026Z [Verifier    ] c0001-shared-claim: verified
+2026-12-23T12:34:45.044Z [Shift       ] Omega workflow.step.finished · verifier
+2026-12-23T12:34:45.053Z [Shift       ] Omega workflow.step.started · publisher
+2026-12-23T12:34:45.064Z [Publisher   ] Publishing is off: this shift was not started with --publish. Verified patches stay in the patches folder; nothing was pushed or opened.
+2026-12-23T12:34:45.064Z [Shift       ] Omega workflow.step.finished · publisher
+2026-12-23T12:34:45.069Z [Shift       ] Omega workflow.step.started · gatekeeper
+2026-12-23T12:34:45.594Z [Gatekeeper  ] Quality gate passed. SonarQube Cloud quality gate reports OK.
+2026-12-23T12:34:45.606Z [Shift       ] Omega workflow.step.finished · gatekeeper
+2026-12-23T12:34:45.620Z [Shift       ] Patrol 1 complete
+2026-12-23T12:34:45.638Z [Reporter    ] Morning report updated after patrol 1
+2026-12-23T12:34:45.639Z [Shift       ] Resumed: reused 2 finished roles (p001/investigator, p001/fixer) and 11 finished steps (p001/verifier/c0001-shared-claim/fixed-1, p001/verifier/c0001-shared-claim/fixed-2, p001/verifier/c0001-shared-claim/fixed-3, p001/verifier/c0001-shared-claim/fixed-4, p001/verifier/c0001-shared-claim/fixed-5, p001/verifier/c0001-shared-claim/fixed-6, p001/verifier/c0001-shared-claim/fixed-7, p001/verifier/c0001-shared-claim/fixed-8 and 3 more); continued at step p001/verifier/shared-claim
+2026-12-23T12:34:45.686Z [Shift       ] Session 2 ended: finished

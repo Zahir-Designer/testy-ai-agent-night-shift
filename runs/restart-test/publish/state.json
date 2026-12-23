@@ -1,0 +1,6 @@
+{
+  "on": false,
+  "reason": "Publishing is off: this shift was not started with --publish.",
+  "patrol": 1,
+  "checkedAt": "2026-12-23T12:34:45.056Z"
+}

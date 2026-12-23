@@ -1,0 +1,83 @@
+/* The parts the main screens are built from: title block, facts, cards, tools, rows, state marks, pictures. */
+.hero { min-height: 236px; padding: 84px 24px 0; position: relative; overflow: hidden; isolation: isolate; }
+.hero h1 { font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -.024em; }
+.hero p { font-size: 16px; line-height: 24px; color: var(--text2); margin-top: 2px; max-width: 640px; }
+.hero pre { position: absolute; right: 24px; bottom: 24px; margin: 0; font: 400 9px/11px var(--mono); letter-spacing: 0; color: var(--art); z-index: -1; text-align: right; }
+.hero .act { position: absolute; right: 24px; top: 24px; }
+
+.band { position: relative; border-top: 1px solid var(--line); }
+/* The line runs out to both edges of the window, past the page column. */
+.band::before { content: ""; position: absolute; top: -1px; left: -100vw; width: 300vw; height: 1px; background: var(--line); pointer-events: none; }
+.pad { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.stats > div { padding: 16px 24px 14px; border-right: 1px solid var(--line); }
+.stats > div:last-child { border: 0; }
+.stats dt { font: 400 12px/16px var(--mono); letter-spacing: 0; text-transform: uppercase; color: var(--text3); }
+.stats dd { margin: 0; }
+.stats .value { font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -.02em; margin-top: 4px; }
+.stats .note { font-size: 13px; color: var(--text3); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 32px; scroll-margin-top: 80px; }
+.card h2 { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -.015em; }
+.card .sub { color: var(--text3); margin-top: 4px; max-width: 46rem; }
+.card .row-between { align-items: flex-start; }
+.card .needs { margin-top: 16px; }
+.card .starts { margin-top: 20px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 12px; margin-top: 24px; }
+/* A tool card: its name, its one-line role and its state. What a tool needs comes under that first line, across the card. */
+.tool { border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.tool img, .logo-icon { width: 40px; height: 40px; border-radius: 10px; background: #fff; flex: none; }
+.logo-icon { background: var(--fill); display: grid; place-items: center; }
+.tool strong { font-size: 16px; line-height: 24px; font-weight: 450; display: block; }
+.tool small { font-size: 13px; line-height: 18px; color: var(--text3); display: block; overflow-wrap: anywhere; }
+.tool .note { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 18px; color: var(--text3); overflow-wrap: anywhere; word-break: break-word; }
+.card .stack { margin-top: 16px; }
+
+/* A state is an icon in a filled circle, a colour and a word. */
+.state { font-size: 13px; font-weight: 450; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.badge { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; color: #fff; font: 600 13px/1 var(--sans); background: #5f5f5c; }
+.badge .i { width: 13px; height: 13px; color: #fff; }
+.badge.good { background: #1f7a3d; }
+.badge.heat { background: #cb420c; }
+.badge.bad { background: #c92a1c; }
+.badge.idle { background: #5f5f5c; }
+.tag { display: inline-block; font-size: 13px; font-weight: 450; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--fill); white-space: nowrap; }
+
+.rows { margin-top: 20px; }
+.item { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.7fr) 150px; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.item strong { font-weight: 450; display: flex; align-items: center; gap: 10px; }
+.item strong .i { color: var(--text3); }
+.item span { color: var(--text2); overflow-wrap: anywhere; }
+.item .state { color: var(--text); justify-self: end; }
+
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; margin-top: 24px; }
+.pick { border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.pick p { color: var(--text2); }
+
+/* A picture made of typed characters, in two layers (see picture.js). */
+.art { container-type: inline-size; position: relative; aspect-ratio: 158 / 102; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
+.art pre { position: absolute; inset: 0; margin: 0; font: 400 1.055cqw/1.0582cqw var(--mono); letter-spacing: 0; color: var(--grain); }
+.art pre + pre { color: var(--heat); }
+.art.solid { background: var(--heat); border-color: var(--heat); }
+.art.solid pre { color: #fff; }
+
+@media (max-width: 1000px) {
+  .hero pre { display: none; }
+  .item { grid-template-columns: 1fr auto; }
+  .item span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .stats { grid-template-columns: 1fr; }
+  .stats > div { border-right: 0; border-top: 1px solid var(--line); }
+  .stats > div:first-child { border-top: 0; }
+  .card { padding: 20px; }
+  .hero { padding-top: 72px; }
+  .hero .act { position: static; margin-top: 16px; }
+}
+@media (max-width: 560px) {
+  .hero { padding-inline: 16px; }
+  .pad { padding: 16px; }
+}

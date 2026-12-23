@@ -3,7 +3,7 @@
 import { summarizeTime } from '../crew/timeline.mjs'
 import { patrolKey } from '../crew/roles/common.mjs'
 import { restingLine } from './resting-line.mjs'
-import { shiftStatus } from './shifts.mjs'
+import { shiftStatus } from './shift-state.mjs'
 import { stageResult } from './stage-results.mjs'
 
 // The five agents in the order the crew runs them (crew/shift.mjs). The name is the role name in the log.

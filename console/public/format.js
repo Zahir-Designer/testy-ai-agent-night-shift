@@ -14,6 +14,13 @@ export function dateTime(iso) {
   return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
+// A date and time to the minute, with the year: for lists, summaries and files that people keep.
+export function dateMinutes(iso, timeZone) {
+  const date = new Date(iso)
+  if (!iso || Number.isNaN(date.getTime())) return 'not recorded'
+  return date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone })
+}
+
 export const percent = value => (value === null || value === undefined ? 'n/a' : `${value}%`)
 
 // The crew's own log and report say "patrol"; every screen says "round".

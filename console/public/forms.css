@@ -1,0 +1,57 @@
+/* Forms, the rounded form box, notices and tables. */
+.box { max-width: 648px; margin: 48px auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 32px -14px rgba(0, 0, 0, .08); display: block; }
+.box .line { border-bottom: 1px solid var(--line); }
+.box .line:first-child { border-radius: 20px 20px 0 0; }
+.box .line:focus-within { box-shadow: inset 0 0 0 2px var(--heat); }
+.box .line label { display: flex; align-items: center; gap: 12px; padding: 12px; font-size: 16px; }
+.box .chip { font-size: 14px; color: var(--text3); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; width: 124px; white-space: nowrap; flex: none; text-align: center; }
+.box .hint { padding: 0 12px 10px 148px; }
+.box input[type="text"], .box input[type="url"], .box textarea { border: 0; background: none; color: var(--text); font: inherit; outline: 0; width: 100%; padding: 0; border-radius: 0; resize: vertical; }
+.box textarea { min-height: 0; resize: none; overflow: hidden; display: block; line-height: 24px; }
+.box .end { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; flex-wrap: wrap; }
+/* The tick, its label and the button share one row, the button centred; the line under the label starts where the label starts. */
+.box .end.permit { align-items: center; }
+.permission { flex: 1 1 280px; }
+.permission .check { align-items: center; }
+.permission .check input { margin: 0; }
+.permission .hint { padding: 0 0 0 28px; margin-top: 2px; }
+.box .end .start { margin-left: auto; }
+.box #problem:not(:empty), .box #result:not(:empty) { padding: 0 12px 12px; }
+.box .check { align-items: center; }
+::placeholder { color: var(--text3); }
+
+form { display: flex; flex-direction: column; gap: 20px; }
+form.box { display: block; gap: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, legend { font-weight: 500; }
+.hint { color: var(--text3); font-size: 13px; line-height: 18px; }
+input[type="text"], input[type="url"], input[type="number"], textarea, select { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 100%; }
+input[type="number"] { max-width: 8rem; }
+textarea { min-height: 5.5rem; resize: vertical; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.check { display: flex; gap: 12px; align-items: flex-start; }
+.check input { margin-top: 3px; width: 16px; height: 16px; flex: none; accent-color: var(--heatBtn); }
+
+/* A notice has a full 1px border in a soft tint of its colour; the icon before the title has that colour too. */
+.notice { --tone: var(--label); border: 1px solid color-mix(in srgb, var(--tone) 32%, transparent); border-radius: 12px; padding: 14px 16px; background: var(--card); display: flex; flex-direction: column; gap: 4px; }
+.notice.warn { --tone: var(--heat); background: var(--heatFill); }
+.notice.bad { --tone: var(--bad); }
+.notice.good { --tone: var(--good); }
+.notice strong { font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.notice strong .i { color: var(--tone); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 12px 14px; border-top: 1px solid var(--line); vertical-align: top; font-weight: 400; }
+thead th { border-top: 0; color: var(--text3); font-weight: 500; }
+
+@media (max-width: 560px) {
+  .box { margin: 24px 16px; }
+  .box .line label { flex-direction: column; align-items: stretch; gap: 8px; }
+  .box .chip { width: auto; align-self: flex-start; }
+  .box .hint { padding-left: 12px; }
+  .box .end, .box .end.permit { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  .permission { flex: none; }
+  .box .end .start { margin-left: 0; display: flex; }
+  .box .end .start .btn { flex: 1; justify-content: center; }
+}

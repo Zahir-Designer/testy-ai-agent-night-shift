@@ -42,12 +42,18 @@ export function allowedWrite(request, host = expectedHost(request)) {
     (!headers['sec-fetch-site'] || headers['sec-fetch-site'] === 'same-origin')
 }
 
-export function sendResponse(response, status, value, type = 'application/json') {
+// `contentType` is the whole header value, so binary files can go out without a charset. Only a page with a policy of
+// its own (the shared report) names another `policy`; everything else gets the console's.
+export function sendBytes(response, status, bytes, contentType, policy = CONTENT_SECURITY_POLICY) {
   response.writeHead(status, {
-    'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': CONTENT_SECURITY_POLICY
+    'Content-Type': contentType, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': policy
   })
-  response.end(type === 'application/json' ? JSON.stringify(value) : value)
+  response.end(bytes)
+}
+
+export function sendResponse(response, status, value, type = 'application/json') {
+  sendBytes(response, status, type === 'application/json' ? JSON.stringify(value) : value, `${type}; charset=utf-8`)
 }
 
 // The body must be a small JSON object. Anything else is refused before any code looks at it.

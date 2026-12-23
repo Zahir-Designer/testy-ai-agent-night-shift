@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { savedShift } from './shift-fixture.mjs'
 import { idle, startConsole, waitFor } from './test-support/harness.mjs'
 
 const SPEC = "import { test } from '@playwright/test'\ntest('works', async () => {})\ntest(\"it's fine\", async () => {})\n"
@@ -100,6 +101,19 @@ test('a project test runs in an isolated worktree and leaves the original folder
     assert.equal(job.summary.verdict, 'steady-pass')
     assert.equal(git(folder, 'worktree', 'list').trim().split('\n').length, 1, 'the copy is removed again')
     assert.equal(git(folder, 'status', '--porcelain=v1', '--ignored'), before, 'the original folder is unchanged')
+  } finally { await site.close() }
+})
+
+test('a shift that is alive blocks a project test with one plain sentence', async () => {
+  const runner = fakeRunner()
+  const site = await startConsole({ deps: { runSpec: runner.runSpec, gapMs: 1 } })
+  try {
+    const folder = await makeProject(await mkdtemp(join(tmpdir(), 'testy-project-')))
+    savedShift(site.runsDir, 'terminal', { alive: true })
+    const answer = await site.call('POST', '/api/project-tests', { folder, file: 'tests/a.spec.mjs', repetitions: 3, confirmed: true })
+    assert.equal(answer.status, 409)
+    assert.equal(answer.json().error, 'A shift is already running. Wait for it to finish.')
+    assert.equal(runner.seen.length, 0)
   } finally { await site.close() }
 })
 

@@ -1,12 +1,10 @@
 // Shifts saved under runs/<id>/: which exist, whether one is running, and how a new one is started or stopped.
 import { spawn } from 'node:child_process'
-import { readdirSync } from 'node:fs'
-import { join } from 'node:path'
-import { processIsAlive } from '../crew/lock.mjs'
-import { createStore } from '../crew/store.mjs'
+import { assertFree } from './busy.mjs'
 import { HttpError, onlyFields } from './guard.mjs'
-import { isSafeId, newId } from './ids.mjs'
+import { newId } from './ids.mjs'
 import { InputError } from './input-error.mjs'
+import { readShift, roundsFinished, shiftEntries, shiftStatus, shiftTitle } from './shift-state.mjs'
 
 // Two ways to start a shift on the bundled sample app. Publishing is never an option here: it stays off.
 export const PRESETS = {
@@ -14,44 +12,12 @@ export const PRESETS = {
   overnight: { title: 'Overnight shift', summary: 'Rounds every 15 minutes for 6.5 hours, with 6 repetitions per test in each round.', flags: [] }
 }
 
-export function readShift(runsDir, id) {
-  if (!isSafeId(id)) return null
-  const store = createStore(join(runsDir, id))
-  const state = store.readJson('shift.json')
-  return state ? { store, state } : null
-}
-
-// The process named in the lock file, when it is still alive.
-function livePid(store) {
-  let lock = null
-  try {
-    lock = store.readJson('shift.lock')
-  } catch {
-    return null
-  }
-  return Number.isInteger(lock?.pid) && processIsAlive(lock.pid) ? lock.pid : null
-}
-
-// "interrupted" is a shift that says it is running while no process is: it was cut off and can be resumed.
-export function shiftStatus({ store, state }) {
-  if (livePid(store)) return 'running'
-  return state.status === 'running' ? 'interrupted' : state.status
-}
-
 export function summarizeShift(entry) {
   const { state } = entry
-  return { id: state.id, status: shiftStatus(entry), createdAt: state.createdAt, patrols: state.patrols.length, patrolsFinished: state.patrols.filter(patrol => patrol.endedAt).length }
+  return { id: state.id, status: shiftStatus(entry), title: shiftTitle(state.config), createdAt: state.createdAt, patrols: state.patrols.length, patrolsFinished: roundsFinished(state), roundsFinished: roundsFinished(state) }
 }
 
-export function listShifts(runsDir) {
-  let names = []
-  try {
-    names = readdirSync(runsDir)
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error
-  }
-  return names.map(name => readShift(runsDir, name)).filter(Boolean).map(summarizeShift).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-}
+export const listShifts = runsDir => shiftEntries(runsDir).map(summarizeShift).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
 // Starts the shift program in its own process group, so closing the terminal does not end the shift.
 export function spawnShiftProcess({ repoRoot, args }) {
@@ -83,7 +49,7 @@ function argumentsFor(body, runsDir) {
 export function startShift(ctx, body) {
   onlyFields(body, ['preset', 'resumeId', 'confirmed'])
   if (body.confirmed !== true) throw new InputError('A shift starts only after you click Start.')
-  if (listShifts(ctx.runsDir).some(shift => shift.status === 'running')) throw new HttpError(409, 'A shift is already running. Wait for it to finish.')
+  assertFree(ctx)
   const { id, args } = argumentsFor(body, ctx.runsDir)
   const slot = ctx.work.begin('shift', id)
   try {

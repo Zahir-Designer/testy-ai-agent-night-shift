@@ -1,0 +1,32 @@
+/* The story: three closed boxes one below another, each with its number, title, points and small picture. */
+.tales { display: grid; gap: 20px; padding: 28px 24px; }
+.tale { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 250px); gap: 48px; align-items: center; padding: 32px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.mark { font: 400 12px/16px var(--mono); letter-spacing: 0; text-transform: uppercase; color: var(--text3); margin: 0 0 20px; }
+.mark b { color: var(--heatText); font-weight: 400; }
+.mark span { color: var(--text); padding-left: .5ch; }
+.tale h2 { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -.015em; margin: 0 0 10px; text-wrap: balance; }
+.tale .say { font-size: 15px; line-height: 24px; color: var(--text2); max-width: 58ch; margin: 0; }
+.tale ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+.tale li { display: flex; gap: 8px; font-size: 15px; line-height: 22px; color: var(--text); max-width: 58ch; }
+.tale li .i { color: var(--heatText); margin-top: 2px; }
+.tale .spot { min-height: 1px; }
+.tales.no-art .tale { grid-template-columns: minmax(0, 1fr); }
+.tales.no-art .spot { display: none; }
+
+.versus { width: 100%; border-collapse: collapse; margin-top: 20px; }
+.versus th, .versus td { text-align: left; padding: 13px 16px 13px 0; border-top: 1px solid var(--line); vertical-align: top; font-weight: 400; color: var(--text2); width: 38%; }
+.versus th:first-child { width: 24%; color: var(--text); }
+.versus thead th { font-weight: 500; color: var(--text); }
+.versus td:last-child { color: var(--text); }
+.source { font-size: 13px; color: var(--text3); margin-top: 16px; }
+.source a { color: var(--heatText); }
+.steps-wide .item { grid-template-columns: minmax(0, .7fr) minmax(0, 2fr); }
+.next { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 18px; }
+.next.bare { border: 0; padding: 0; }
+
+@media (max-width: 1000px) {
+  .tales { padding: 16px; }
+  .tale { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px; }
+  .tale .art { max-width: 230px; }
+  .steps-wide .item { grid-template-columns: 1fr; gap: 4px; }
+}

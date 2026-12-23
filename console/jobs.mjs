@@ -7,6 +7,7 @@ import { HttpError } from './guard.mjs'
 import { isSafeId } from './ids.mjs'
 
 const WORKING = new Set(['writing', 'running'])
+export const JOB_RUNNING = 'TESTY is busy with another job. Wait for it to finish, or stop it first.'
 
 // Only one thing runs at a time: tests are run on this computer, and the sites tested must not be hit in parallel.
 export function createWork() {
@@ -16,8 +17,8 @@ export function createWork() {
       return current
     },
     begin(kind, id) {
-      if (current) throw new HttpError(409, 'TESTY is busy with another job. Wait for it to finish, or stop it first.')
-      current = { kind, id, controller: new AbortController() }
+      if (current) throw new HttpError(409, JOB_RUNNING)
+      current = { kind, id, startedAt: new Date().toISOString(), controller: new AbortController() }
       return current
     },
     end(work) {
@@ -25,6 +26,8 @@ export function createWork() {
     }
   }
 }
+
+export const jobTitle = job => (job.kind === 'website' ? job.target.url : `${job.file} in ${job.folder}`)
 
 export function createJobs({ runsDir, repoRoot }) {
   const storeOf = id => createStore(join(runsDir, id), createRedactor({ repoRoot }))

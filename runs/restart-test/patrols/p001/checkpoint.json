@@ -1,0 +1,370 @@
+{
+  "id": "workflow_checkpoint_5f1db464-ed68-45dd-89f9-842109cc084d",
+  "phase": "finished",
+  "superstep": 4,
+  "createdAt": "2026-12-23T12:34:45.612Z",
+  "completedNodeIds": [
+    "investigator",
+    "fixer",
+    "verifier",
+    "publisher",
+    "gatekeeper"
+  ],
+  "scheduledNodeIds": [
+    "investigator",
+    "fixer",
+    "verifier",
+    "publisher",
+    "gatekeeper"
+  ],
+  "matchedEdgeIds": [
+    "handoff-investigator-fixer",
+    "handoff-fixer-verifier",
+    "handoff-verifier-publisher",
+    "handoff-publisher-gatekeeper"
+  ],
+  "nextNodeIds": [],
+  "state": {
+    "input": {
+      "shiftId": "restart-test",
+      "patrol": 1
+    },
+    "nodes": {
+      "investigator": {
+        "id": "tool_call_2a6192d7-78e4-4b03-a212-61faeba86772",
+        "name": "investigator",
+        "ok": true,
+        "content": {
+          "shared-claim": "shared-data",
+          "early-check": "inconclusive",
+          "app-bug": "app-bug"
+        },
+        "metadata": {
+          "durationMs": 59009,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "fixer": {
+        "id": "tool_call_bd9ce5e7-50d4-4501-9776-10e093a40910",
+        "name": "fixer",
+        "ok": true,
+        "content": {
+          "shared-claim": "patched",
+          "early-check": "not-repaired",
+          "app-bug": "not-repaired"
+        },
+        "metadata": {
+          "durationMs": 12507,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "verifier": {
+        "id": "tool_call_264ec4e9-da90-4688-a2f7-6befb9f1099a",
+        "name": "verifier",
+        "ok": true,
+        "content": {
+          "shared-claim": "verified"
+        },
+        "metadata": {
+          "durationMs": 26946,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "publisher": {
+        "id": "tool_call_de44d0b3-c03b-4ac2-9246-619a34188137",
+        "name": "publisher",
+        "ok": true,
+        "content": {
+          "publishing": "off"
+        },
+        "metadata": {
+          "durationMs": 8,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      },
+      "gatekeeper": {
+        "id": "tool_call_52240137-5365-43d3-bddf-f3eb4b29f23f",
+        "name": "gatekeeper",
+        "ok": true,
+        "content": {
+          "gate": "passed",
+          "patches": {
+            "shared-claim": {
+              "patchId": "c0001-shared-claim",
+              "disposition": "ready-for-review",
+              "why": "the quality gate is passed"
+            }
+          }
+        },
+        "metadata": {
+          "durationMs": 536,
+          "annotations": {
+            "risk": "low",
+            "idempotent": true
+          }
+        }
+      }
+    },
+    "steps": [
+      {
+        "nodeId": "investigator",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 0,
+        "startedAt": "2026-12-23T12:32:33.556Z",
+        "endedAt": "2026-12-23T12:33:32.566Z",
+        "input": {
+          "shiftId": "restart-test",
+          "patrol": 1
+        },
+        "output": {
+          "id": "tool_call_2a6192d7-78e4-4b03-a212-61faeba86772",
+          "name": "investigator",
+          "ok": true,
+          "content": {
+            "shared-claim": "shared-data",
+            "early-check": "inconclusive",
+            "app-bug": "app-bug"
+          },
+          "metadata": {
+            "durationMs": 59009,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      },
+      {
+        "nodeId": "fixer",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 1,
+        "startedAt": "2026-12-23T12:33:32.575Z",
+        "endedAt": "2026-12-23T12:33:45.082Z",
+        "input": {
+          "id": "tool_call_2a6192d7-78e4-4b03-a212-61faeba86772",
+          "name": "investigator",
+          "ok": true,
+          "content": {
+            "shared-claim": "shared-data",
+            "early-check": "inconclusive",
+            "app-bug": "app-bug"
+          },
+          "metadata": {
+            "durationMs": 59009,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_bd9ce5e7-50d4-4501-9776-10e093a40910",
+          "name": "fixer",
+          "ok": true,
+          "content": {
+            "shared-claim": "patched",
+            "early-check": "not-repaired",
+            "app-bug": "not-repaired"
+          },
+          "metadata": {
+            "durationMs": 12507,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      },
+      {
+        "nodeId": "verifier",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 2,
+        "startedAt": "2026-12-23T12:34:18.095Z",
+        "endedAt": "2026-12-23T12:34:45.044Z",
+        "input": {
+          "id": "tool_call_bd9ce5e7-50d4-4501-9776-10e093a40910",
+          "name": "fixer",
+          "ok": true,
+          "content": {
+            "shared-claim": "patched",
+            "early-check": "not-repaired",
+            "app-bug": "not-repaired"
+          },
+          "metadata": {
+            "durationMs": 12507,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_264ec4e9-da90-4688-a2f7-6befb9f1099a",
+          "name": "verifier",
+          "ok": true,
+          "content": {
+            "shared-claim": "verified"
+          },
+          "metadata": {
+            "durationMs": 26946,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_264ec4e9-da90-4688-a2f7-6befb9f1099a",
+          "name": "verifier",
+          "ok": true,
+          "content": {
+            "shared-claim": "verified"
+          },
+          "metadata": {
+            "durationMs": 26946,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      },
+      {
+        "nodeId": "publisher",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 3,
+        "startedAt": "2026-12-23T12:34:45.053Z",
+        "endedAt": "2026-12-23T12:34:45.064Z",
+        "input": {
+          "id": "tool_call_264ec4e9-da90-4688-a2f7-6befb9f1099a",
+          "name": "verifier",
+          "ok": true,
+          "content": {
+            "shared-claim": "verified"
+          },
+          "metadata": {
+            "durationMs": 26946,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_de44d0b3-c03b-4ac2-9246-619a34188137",
+          "name": "publisher",
+          "ok": true,
+          "content": {
+            "publishing": "off"
+          },
+          "metadata": {
+            "durationMs": 8,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_de44d0b3-c03b-4ac2-9246-619a34188137",
+          "name": "publisher",
+          "ok": true,
+          "content": {
+            "publishing": "off"
+          },
+          "metadata": {
+            "durationMs": 8,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      },
+      {
+        "nodeId": "gatekeeper",
+        "kind": "tool",
+        "status": "succeeded",
+        "superstep": 4,
+        "startedAt": "2026-12-23T12:34:45.069Z",
+        "endedAt": "2026-12-23T12:34:45.606Z",
+        "input": {
+          "id": "tool_call_de44d0b3-c03b-4ac2-9246-619a34188137",
+          "name": "publisher",
+          "ok": true,
+          "content": {
+            "publishing": "off"
+          },
+          "metadata": {
+            "durationMs": 8,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "output": {
+          "id": "tool_call_52240137-5365-43d3-bddf-f3eb4b29f23f",
+          "name": "gatekeeper",
+          "ok": true,
+          "content": {
+            "gate": "passed",
+            "patches": {
+              "shared-claim": {
+                "patchId": "c0001-shared-claim",
+                "disposition": "ready-for-review",
+                "why": "the quality gate is passed"
+              }
+            }
+          },
+          "metadata": {
+            "durationMs": 536,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        },
+        "toolResult": {
+          "id": "tool_call_52240137-5365-43d3-bddf-f3eb4b29f23f",
+          "name": "gatekeeper",
+          "ok": true,
+          "content": {
+            "gate": "passed",
+            "patches": {
+              "shared-claim": {
+                "patchId": "c0001-shared-claim",
+                "disposition": "ready-for-review",
+                "why": "the quality gate is passed"
+              }
+            }
+          },
+          "metadata": {
+            "durationMs": 536,
+            "annotations": {
+              "risk": "low",
+              "idempotent": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  "graphFingerprint": "c70c11ec9d5ef71d346cad6ef2b231c1007beb9297eed2c0ecda1cd43f738848"
+}

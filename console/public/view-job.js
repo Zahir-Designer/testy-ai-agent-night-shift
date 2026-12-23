@@ -1,8 +1,12 @@
 // One website or project test: Tirion writing it, the person reading it, the repeated runs, and the plain verdict.
 import { api } from './api.js'
-import { checkbox, codeBlock, field, h, notice, pill, setPage, showLoadError, table } from './dom.js'
+import { checkbox, codeBlock, field, h, notice, setPage, showLoadError, table } from './dom.js'
 import { JOB_STATUS, LABEL_TEXT, dateTime, percent, plural } from './format.js'
 import { poll } from './poll.js'
+import { createScope } from './scope.js'
+import { starLine, starLineWanted } from './star-line.js'
+import { startButton } from './start-button.js'
+import { pill } from './state.js'
 
 const WORKING = ['writing', 'running']
 const RUN_RESULT = { passed: ['Passed', 'good'], failed: ['Failed', 'bad'], error: ['Could not run', 'warn'] }
@@ -36,13 +40,13 @@ function summarySection(job) {
     h('p', { class: 'muted small' }, 'This describes only these runs. It does not promise how the test will behave tomorrow.'))
 }
 
-function reviewForm(job, limits, onRun) {
+function reviewForm(job, limits, onRun, scope) {
   return h('form', { class: 'panel', id: 'run-form', onsubmit: onRun },
     h('h2', null, 'Run it'),
     h('p', null, 'TESTY repeats this test and reports whether it passes steadily, fails steadily, or is flaky.'),
     field('repetitions', 'How many times to run it', h('input', { type: 'number', id: 'repetitions', min: limits.min, max: limits.max, value: limits.defaultRuns, required: true, 'aria-describedby': 'repetitions-hint' }), `From ${limits.min} to ${limits.max}, with a ${limits.gapMs / 1000} second pause between runs.`),
     checkbox('allowed', `I am allowed to test ${job.target.origin}.`),
-    h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit', id: 'run' }, 'Run the test')))
+    h('div', { class: 'row' }, startButton(scope, { label: 'Run the test', id: 'run', submit: true })))
 }
 
 // The person's expected result beside what the test checks. TESTY proved only that each line is in the person's own
@@ -68,7 +72,7 @@ function stateNotice(job) {
   return null
 }
 
-function draw(root, data, error, onRun, stop) {
+function draw(root, data, error, onRun, stop, scope) {
   if (error) return showLoadError(root, error)
   const { job, limits, busy } = data
   const [statusText, kind] = JOB_STATUS[job.status] ?? [job.status, '']
@@ -80,10 +84,11 @@ function draw(root, data, error, onRun, stop) {
     job.test ? h('section', { class: 'stack', 'aria-labelledby': 'test-title' }, h('h2', { id: 'test-title' }, 'The test Tirion wrote'),
       job.status === 'review' ? notice('warn', h('strong', null, 'Read it before you run it'), h('p', null, 'This is code, and it will run on this computer. TESTY refused any test that opens another site, loads other code or hides errors, but you are the final check.')) : null,
       codeBlock(job.test.split('\n'), 'Playwright test written by Tirion')) : null,
-    job.status === 'review' ? reviewForm(job, limits.repeat, onRun) : null,
+    job.status === 'review' ? reviewForm(job, limits.repeat, onRun, scope) : null,
     job.summary ? summarySection(job) : null,
     job.runs.length > 0 ? h('section', { class: 'stack', 'aria-labelledby': 'runs-title' }, h('h2', { id: 'runs-title' }, 'Every run'), runsTable(job)) : null,
-    h('p', null, h('a', { href: '#/' }, 'Back to the start')))
+    h('p', null, h('a', { href: '#/' }, 'Back to the overview')),
+    starLineWanted({ finished: job.status === 'done', hasResult: Boolean(job.summary) }) ? starLine() : null)
 }
 
 async function load(id) {
@@ -102,9 +107,17 @@ export function jobView(root, [id]) {
     }
   }
   const stop = () => api('/api/stop', {}).catch(failure => document.getElementById('stop').after(notice('bad', h('p', null, failure.message))))
-  return poll({
+  const scope = createScope()
+  const stopPolling = poll({
     load: () => load(id),
-    render: (data, error) => draw(root, data, error, run, stop),
+    render: (data, error) => {
+      scope.clear()
+      draw(root, data, error, run, stop, scope)
+    },
     keepGoing: data => WORKING.includes(data?.job.status)
   })
+  return () => {
+    stopPolling()
+    scope.clear()
+  }
 }

@@ -2,6 +2,7 @@
 // Second: TESTY repeats that test the chosen number of times, with a pause between runs, and reports how steady it is.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { takeSlot } from './busy.mjs'
 import { HttpError, onlyFields } from './guard.mjs'
 import { newId } from './ids.mjs'
 import { InputError } from './input-error.mjs'
@@ -56,7 +57,7 @@ async function writeTest({ ctx, job, signal }) {
 export function createWebsiteTest(ctx, body) {
   const input = parseWebsiteInput(onlyFields(body, ['url', 'goal', 'expected', 'confirmed']))
   const id = newId('web')
-  const slot = ctx.work.begin('website', id)
+  const slot = takeSlot(ctx, 'website', id)
   try {
     const job = { id, kind: 'website', status: 'writing', createdAt: new Date().toISOString(), target: { url: input.url, origin: input.origin }, goal: input.goal, expected: input.expected, confirmedAllowed: true, test: null, runs: [] }
     ctx.jobs.save(job)
@@ -85,7 +86,7 @@ export function runWebsiteTest(ctx, id, body) {
   if (job.status !== 'review') throw new HttpError(409, 'This test is not waiting to be run.')
   const repetitions = parseRepetitions(body.repetitions)
   if (body.confirmed !== true) throw new InputError('Tick the box to confirm that you are allowed to test this site.')
-  const slot = ctx.work.begin('website', id)
+  const slot = takeSlot(ctx, 'website', id)
   Object.assign(job, { status: 'running', repetitions, startedAt: new Date().toISOString(), pauseSeconds: ctx.deps.gapMs / 1000 })
   ctx.jobs.save(job)
   runInBackground({ work: ctx.work, slot, jobs: ctx.jobs, job, task: signal => repeatTest({ ctx, job, signal }) })

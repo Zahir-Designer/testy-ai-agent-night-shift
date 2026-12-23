@@ -1,0 +1,54 @@
+{
+  "id": "restart-test",
+  "createdAt": "2026-12-23T12:32:33.538Z",
+  "status": "finished",
+  "config": {
+    "durationMs": 900000,
+    "intervalMs": 60000,
+    "repetitions": 3,
+    "maxPatrols": 1,
+    "proofRuns": 20,
+    "maxTirionCalls": 6,
+    "tirionTimeoutMs": 900000,
+    "tirionReconnectWaitMs": 5000,
+    "publish": false,
+    "sonarWaitMs": 300000,
+    "sonarPollMs": 15000,
+    "heartbeatMs": 5000
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "pid": 5910,
+      "startedAt": "2026-12-23T12:32:33.538Z",
+      "lastBeat": "2026-12-23T12:33:53.555Z",
+      "endedAt": "2026-12-23T12:33:53.555Z",
+      "endReason": "interrupted"
+    },
+    {
+      "n": 2,
+      "pid": 6798,
+      "startedAt": "2026-12-23T12:34:18.084Z",
+      "lastBeat": "2026-12-23T12:34:43.088Z",
+      "endedAt": "2026-12-23T12:34:45.639Z",
+      "endReason": "finished",
+      "resumed": {
+        "reusedRoles": [
+          "p001/investigator",
+          "p001/fixer"
+        ],
+        "reusedSteps": 11,
+        "continuedAt": "p001/verifier/shared-claim"
+      }
+    }
+  ],
+  "patrols": [
+    {
+      "n": 1,
+      "startedAt": "2026-12-23T12:32:33.546Z",
+      "endedAt": "2026-12-23T12:34:45.620Z",
+      "status": "complete"
+    }
+  ],
+  "reusedSteps": 11
+}

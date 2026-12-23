@@ -4,11 +4,9 @@ import { join } from 'node:path'
 import { createStore } from '../crew/store.mjs'
 import { buildMorningReport } from './morning.mjs'
 import { buildLiveView, parseLog } from './shift-view.mjs'
-import { readShift } from './shifts.mjs'
+import { readShift } from './shift-state.mjs'
+import { NOW, savedShift, stamp } from './shift-fixture.mjs'
 import { startConsole } from './test-support/harness.mjs'
-
-const NOW = Date.parse('2026-12-23T03:00:00Z')
-const stamp = minutes => new Date(NOW - 60_000 * minutes).toISOString()
 
 function fakeSpawn() {
   const started = []
@@ -16,13 +14,6 @@ function fakeSpawn() {
   const exited = new Promise(done => { finish = done })
   let stopped = 0
   return { started, finish, stopped: () => stopped, spawnShift: ({ args }) => { started.push(args); return { stop: () => { stopped++ }, exited } } }
-}
-
-function savedShift(runsDir, id, { status = 'running', patrols = [], alive = false } = {}) {
-  const store = createStore(join(runsDir, id))
-  store.writeJson('shift.json', { id, createdAt: stamp(30), status, config: { durationMs: 3_600_000, intervalMs: 60_000, maxPatrols: 2, publish: false }, sessions: [{ n: 1, pid: 1, startedAt: stamp(20), lastBeat: stamp(5), endedAt: alive ? undefined : stamp(5), endReason: alive ? undefined : 'interrupted' }], patrols, reusedSteps: 0 })
-  if (alive) store.writeJson('shift.lock', { pid: process.pid })
-  return store
 }
 
 test('a shift starts only after a click, and publishing is never switched on', async () => {

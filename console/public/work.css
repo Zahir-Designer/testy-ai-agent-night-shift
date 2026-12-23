@@ -1,0 +1,45 @@
+/* The shift, job and morning report screens: a page with a large title, stacks, stages, facts, code and the log. */
+.page { padding: 40px 24px 56px; display: flex; flex-direction: column; gap: 32px; }
+.page h1 { font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -.024em; }
+.page h2 { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -.015em; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.stack-lg { display: flex; flex-direction: column; gap: 24px; }
+.lead { font-size: 16px; line-height: 24px; color: var(--text2); max-width: 46rem; }
+.muted { color: var(--text3); }
+.small { font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.row-between { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 4px; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+
+.stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.stage { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.stage.working { border-color: var(--heat); background: var(--heatFill); }
+.stage h3 { font-size: 15px; }
+.stage p { color: var(--text2); font-size: 13px; line-height: 18px; }
+.stage .state, .stage .tag { align-self: flex-start; }
+.stage .latest { color: var(--text); overflow-wrap: anywhere; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0; }
+.fact { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.fact dt { color: var(--text3); font: 400 12px/16px var(--mono); text-transform: uppercase; }
+.fact dd { margin: 4px 0 0; font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -.015em; }
+
+pre.code, pre.log { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow: auto; max-height: 26rem; white-space: pre; font-size: 12.5px; line-height: 18px; color: var(--text); }
+pre.log { max-height: 22rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre code { font: inherit; }
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.compare > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.problem { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.problem section { display: flex; flex-direction: column; gap: 10px; }
+.needs { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 10px; }
+
+@media (max-width: 560px) {
+  .page { padding: 24px 16px 40px; }
+  .panel, .problem { padding: 16px; }
+}
